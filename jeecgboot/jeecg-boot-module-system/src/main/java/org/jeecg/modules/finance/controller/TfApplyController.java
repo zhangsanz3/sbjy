@@ -1,0 +1,548 @@
+package org.jeecg.modules.finance.controller;
+
+import java.io.UnsupportedEncodingException;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.net.URLDecoder;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import net.sf.json.JSONObject;
+import org.apache.http.annotation.Contract;
+import org.jeecg.common.constant.WebsocketConst;
+import org.jeecg.common.util.DateUtils;
+import org.jeecg.modules.finance.entity.*;
+import org.jeecg.modules.finance.service.*;
+import org.jeecg.modules.message.websocket.WebSocket;
+import org.jeecg.modules.position.service.IFlowPositionUserService;
+import org.jeecg.modules.system.entity.SysAnnouncement;
+import org.jeecg.modules.system.entity.SysAnnouncementSend;
+import org.jeecg.modules.system.entity.SysDepart;
+import org.jeecg.modules.system.model.DepartIdModel;
+import org.jeecg.modules.system.service.ISysDepartService;
+import org.jeecg.modules.system.service.ISysUserDepartService;
+import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.extern.slf4j.Slf4j;
+import org.jeecgframework.poi.excel.ExcelImportUtil;
+import org.jeecgframework.poi.excel.def.NormalExcelConstants;
+import org.jeecgframework.poi.excel.entity.ExportParams;
+import org.jeecgframework.poi.excel.entity.ImportParams;
+import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
+import org.jeecg.common.system.vo.LoginUser;
+import org.apache.shiro.SecurityUtils;
+import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.modules.finance.vo.TfApplyPage;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.extern.slf4j.Slf4j;
+import com.alibaba.fastjson.JSON;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
+
+/**
+ * @Description: 请示
+ * @Author: jeecg-boot
+ * @Date:   2020-06-21
+ * @Version: V1.0
+ */
+@Api(tags="请示")
+@RestController
+@RequestMapping("/finance/tfApply")
+@Slf4j
+public class TfApplyController {
+	@Autowired
+	private ITfApplyService tfApplyService;
+	@Autowired
+	private IFlowPositionUserService flowPositionUserService;
+	@Autowired
+	private ISysDepartService sysDepartService;
+	@Autowired
+	private IFinanceService financeService;
+	@Autowired
+	private ITfTravelCityfeeService tfTravelCityfeeService;
+	@Autowired
+	private ITfTravelOtherService tfTravelOtherService;
+	@Autowired
+	private ITfTravelAllowanceService tfTravelAllowanceService;
+	@Autowired
+	private ITfTravelStayService tfTravelStayService;
+	@Autowired
+	private ITfTravelTrafficService tfTravelTrafficService;
+	@Autowired
+	private ITfTravelTripService tfTravelTripService;
+	@Autowired
+	private ISysUserDepartService sysUserDepartService;
+	@Autowired
+	private ITfBillmsgService tfBillmsgService;
+	@Autowired
+	private ITfContractManagementService tfContractManagementService;
+
+	/**
+	 * 分页列表查询
+	 *
+	 * @param tfApply
+	 * @param pageNo
+	 * @param pageSize
+	 * @param req
+	 * @return
+	 */
+	@AutoLog(value = "请示-分页列表查询")
+	@ApiOperation(value="请示-分页列表查询", notes="请示-分页列表查询")
+	@GetMapping(value = "/list")
+	@PermissionData(pageComponent = "finance/TfApplyList")
+	public Result<?> queryPageList(TfApply tfApply,
+								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+								   HttpServletRequest req) {
+		QueryWrapper<TfApply> queryWrapper = QueryGenerator.initQueryWrapper(tfApply, req.getParameterMap());
+		String userid = financeService.getLoginUser().getId();
+		//queryWrapper.eq("create_by",userid);
+		queryWrapper.orderByDesc("company","tfa_applytype","urgent","create_time","tfa_num");
+		Page<TfApply> page = new Page<TfApply>(pageNo, pageSize);
+		IPage<TfApply> pageList = tfApplyService.page(page, queryWrapper);
+		return Result.ok(pageList);
+	}
+
+	/**
+	 *   添加
+	 *
+	 * @param tfApplyPage
+	 * @return
+	 */
+	@AutoLog(value = "请示-添加")
+	@ApiOperation(value="请示-添加", notes="请示-添加")
+	@PostMapping(value = "/add")
+	public Result<?> add(@RequestBody TfApplyPage tfApplyPage) {
+		TfApply tfApply = new TfApply();
+		BeanUtils.copyProperties(tfApplyPage, tfApply);
+		tfApply.setTfaNum(createNum(tfApply.getCompany(),tfApply.getBsncode()));
+		tfApply.setFlowkey(financeService.getFlowKey(tfApply,tfApply.getBsncode(),null));
+		tfApplyService.saveMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());
+		return Result.ok("添加成功！");
+	}
+
+	/**
+	 * realedit
+	 * @param tfApplyPage
+	 * @return
+	 */
+	@AutoLog(value = "请示-编辑")
+	@ApiOperation(value="请示-编辑", notes="请示-编辑")
+	@PutMapping(value = "/edit")
+	public Result<?> edit(@RequestBody TfApplyPage tfApplyPage) {
+		TfApply tfApplyEntity = tfApplyService.getById(tfApplyPage.getId());
+		TfApply tfApply = new TfApply();
+		BeanUtils.copyProperties(tfApplyPage, tfApply);
+		if(tfApplyEntity==null) {
+			return Result.error("未找到对应数据");
+		}
+		if(tfApply.getFlowstatus().equals(Constants.FLOWABLE_DRAFT)){
+			if(StringUtils.isNotEmpty(tfApply.getTfaApplytype())) {
+				tfApply.setFlowkey(financeService.getFlowKey(tfApply,tfApply.getBsncode(),null));
+			}
+		}
+		tfApplyService.updateMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());
+		tfApplyService.updateById(tfApply);
+		return Result.ok("编辑成功!");
+	}
+
+	/**
+	 *   通过id删除
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "请示-通过id删除")
+	@ApiOperation(value="请示-通过id删除", notes="请示-通过id删除")
+	@DeleteMapping(value = "/delete")
+	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
+		tfApplyService.delMain(id);
+		return Result.ok("删除成功!");
+	}
+
+	/**
+	 *  批量删除
+	 *
+	 * @param ids
+	 * @return
+	 */
+	@AutoLog(value = "请示-批量删除")
+	@ApiOperation(value="请示-批量删除", notes="请示-批量删除")
+	@DeleteMapping(value = "/deleteBatch")
+	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		this.tfApplyService.delBatchMain(Arrays.asList(ids.split(",")));
+		return Result.ok("批量删除成功！");
+	}
+
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "请示-通过id查询")
+	@ApiOperation(value="请示-通过id查询", notes="请示-通过id查询")
+	@GetMapping(value = "/queryById")
+	public Result<?> queryById(@RequestParam(name="id",required=true) String id) {
+		if(StringUtil.isNotEmpty(id)) {
+			id = id.substring(id.indexOf("_")+1);
+		}
+		TfApply tfApply = tfApplyService.getById(id);
+		if(tfApply==null) {
+			return Result.error("未找到对应数据");
+		}
+		return Result.ok(tfApply);
+
+	}
+
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "市内交通费通过主表ID查询")
+	@ApiOperation(value="市内交通费主表ID查询", notes="市内交通费-通主表ID查询")
+	@GetMapping(value = "/queryTfTravelCityfeeByMainId")
+	public Result<?> queryTfTravelCityfeeListByMainId(@RequestParam(name="id",required=true) String id) {
+		List<TfTravelCityfee> tfTravelCityfeeList = tfTravelCityfeeService.selectByMainId(id);
+		return Result.ok(tfTravelCityfeeList);
+	}
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "差旅其他事项通过主表ID查询")
+	@ApiOperation(value="差旅其他事项主表ID查询", notes="差旅其他事项-通主表ID查询")
+	@GetMapping(value = "/queryTfTravelOtherByMainId")
+	public Result<?> queryTfTravelOtherListByMainId(@RequestParam(name="id",required=true) String id) {
+		List<TfTravelOther> tfTravelOtherList = tfTravelOtherService.selectByMainId(id);
+		return Result.ok(tfTravelOtherList);
+	}
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "出差补贴通过主表ID查询")
+	@ApiOperation(value="出差补贴主表ID查询", notes="出差补贴-通主表ID查询")
+	@GetMapping(value = "/queryTfTravelAllowanceByMainId")
+	public Result<?> queryTfTravelAllowanceListByMainId(@RequestParam(name="id",required=true) String id) {
+		List<TfTravelAllowance> tfTravelAllowanceList = tfTravelAllowanceService.selectByMainId(id);
+		return Result.ok(tfTravelAllowanceList);
+	}
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "住宿通过主表ID查询")
+	@ApiOperation(value="住宿主表ID查询", notes="住宿-通主表ID查询")
+	@GetMapping(value = "/queryTfTravelStayByMainId")
+	public Result<?> queryTfTravelStayListByMainId(@RequestParam(name="id",required=true) String id) {
+		List<TfTravelStay> tfTravelStayList = tfTravelStayService.selectByMainId(id);
+		return Result.ok(tfTravelStayList);
+	}
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "交通费通过主表ID查询")
+	@ApiOperation(value="交通费主表ID查询", notes="交通费-通主表ID查询")
+	@GetMapping(value = "/queryTfTravelTrafficByMainId")
+	public Result<?> queryTfTravelTrafficListByMainId(@RequestParam(name="id",required=true) String id) {
+		List<TfTravelTraffic> tfTravelTrafficList = tfTravelTrafficService.selectByMainId(id);
+		return Result.ok(tfTravelTrafficList);
+	}
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "差旅行程通过主表ID查询")
+	@ApiOperation(value="差旅行程主表ID查询", notes="差旅行程-通主表ID查询")
+	@GetMapping(value = "/queryTfTravelTripByMainId")
+	public Result<?> queryTfTravelTripListByMainId(@RequestParam(name="id",required=true) String id) {
+		List<TfTravelTrip> tfTravelTripList = tfTravelTripService.selectByMainId(id);
+		return Result.ok(tfTravelTripList);
+	}
+
+	/**
+	 * 依据请示编号获取请示信息
+	 */
+	@AutoLog(value = "通过请示编号查询信息")
+	@ApiOperation(value="通过请示编号查询信息", notes="通过请示编号查询信息")
+	@GetMapping(value = "/queryByApplyNum")
+	public Result<?> queryByApplyNum(@RequestParam(name="applynum",required=true) String applynum,@RequestParam(name="hasContract",required=false) String hasContract) {
+		QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
+		wrapper.eq("tfa_num",applynum);
+		TfApply apply = tfApplyService.getOne(wrapper);
+		if(apply==null) {
+			return Result.error("未找到对应数据");
+		}
+		//判断是否只有一个合同
+		if(StringUtil.isNotEmpty(hasContract)){
+			QueryWrapper<TfContractManagement> contractQueryWrapper = new QueryWrapper<TfContractManagement>();
+			contractQueryWrapper.eq("tfcm_applynum",applynum);
+			int count = tfContractManagementService .count(contractQueryWrapper);
+			if(count != 0){
+				return Result.error("请示编号已经存在,请不要重复添加!");
+			}
+		}
+		return Result.ok(apply);
+	}
+
+	public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
+		Map<String, Object> map = new HashMap<String, Object>();
+		String company = req.getParameter("company");
+		List<Map<String,Object>> maps  = flowPositionUserService.queryFlowUsers(company);
+		for (Map<String, Object> map2 : maps) {
+			map.put((String)map2.get("roleCode"), map2.get("userName"));
+		}
+		String id = req.getParameter("id");
+		TfApply apply = tfApplyService.getById(id);
+		map.put("gbmfzr", financeService.getgbmfzr(null));
+		map.put("headline", apply.getTfaTitle());
+		map.put("money",apply.getTfaApplytotal());
+		map.put("urgent",apply.getUrgent());
+		return map;
+	}
+	public Object getConfirmDetail(HttpServletRequest req,String id) {
+		TfApply lf = tfApplyService.getById(id);
+		return lf;
+	}
+	public Result<?> callback(HttpServletRequest req,String id) {
+		TfApply lf = tfApplyService.getById(id);
+		lf.setFlowstatus(Constants.FLOWABLE_CALLBACK);
+		tfApplyService.saveOrUpdate(lf);
+		System.out.println("===================leaveflow====callback======================");
+		return Result.ok();
+	}
+
+	/**
+	 * 审批前
+	 * @param req
+	 * @param data
+	 * @param id
+	 * @param entity
+	 */
+	public void getApplyMapAfter(HttpServletRequest req, net.sf.json.JSONObject data, String id, String entity) {
+		String flowid = (String) data.get("flowid");
+		String status = (String) data.get("status");
+		TfApply lf = tfApplyService.getById(id);
+		lf.setFlowid(flowid);
+		lf.setFlowstatus(status);
+		tfApplyService.saveOrUpdate(lf);
+	}
+
+	/**
+	 *  流程处理
+	 *
+	 * @return
+	 */
+	public Result<?> updatestatus(TfApply tfApply) {
+		tfApplyService.updateById(tfApply);
+		addPurchase(tfApply);
+		return Result.ok("编辑成功!");
+	}
+
+	private void addPurchase(TfApply apply){
+		String id = apply.getId();
+		if(StringUtils.isEmpty(id)) {
+			return;
+		}
+		apply = tfApplyService.getById(id);
+		String type = apply.getTfaPurchase();
+		if(type.equals(Constants.PURCHASE_NOTHING)){//没有
+			return;
+		}
+		String user  = null;
+//		if(type.equals(Constants.PURCHASE_DEP)){//部门自采
+//			user = financeService.getPurchaseDep(apply);
+//		}
+		if(type.equals(Constants.PURCHASE_PURCHASE_DEP)){//采购部自采
+			user = financeService.getPurchasePurchaseDep(apply);
+		}
+		TfBillmsg msg = new TfBillmsg();
+		String url = "/finance/tfApply/queryById?id="+apply.getId();//单据信息
+		msg.setBsncode(Constants.APPLY);
+		msg.setTfbInfotypeid(id);
+		msg.setTfbUrl(url);
+		msg.setTfbTitle(apply.getTfaTitle());
+		msg.setTfbContxt("您有物品需要采购");
+		msg.setTfbUser(user);
+		tfBillmsgService.save(msg);
+
+	}
+
+
+	/**
+	 * 审批完成
+	 */
+//	public String getApplyMapOver(String id) {
+//		TfApply apply = tfApplyService.getById(id);
+//		apply.setFlowstatus(Constants.FLOWABLE_PASS);
+//		updatestatus(apply);
+//		//1.采购推送=>
+//		String tfaPurchase = apply.getTfaPurchase();
+//		if(tfaPurchase.equals(Constants.PURCHASE_PURCHASE_DEP) && apply.getFlowstatus().equals(Constants.FLOWABLE_PASS)){//采购部自采
+////			pushPurchase(apply);
+//		}
+//		String url = "/finance/tfApply/queryById?id="+id;//单据信息
+//		return "success";
+//	}
+
+
+	private String createNum(String companyId ,String bsncode){
+		SysDepart depart = sysDepartService.getById(companyId);
+		return depart.getShortname() + "-QS-" + DateUtils.getYear() + "-" + StringUtil.getNum(tfApplyService.count(getnumwapper(companyId))+"");
+	}
+
+	private QueryWrapper getnumwapper(String company){
+		QueryWrapper<TfApply> wapper = new QueryWrapper<>();
+		wapper.eq("company",company);
+		return wapper;
+	}
+
+	/**
+	 * 获取请示单剩余金额
+	 */
+	@AutoLog(value = "获取请示单剩余金额")
+	@ApiOperation(value="获取请示单剩余金额", notes="获取请示单剩余金额")
+	@GetMapping(value = "/getapplusuramount")
+	public Result<?> getapplusuramount(@RequestParam(name="num",required=true) String applynum) {
+		QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
+		wrapper.eq("tfa_num", applynum);
+		TfApply apply = tfApplyService.getOne(wrapper);
+		if (apply == null) {
+			return Result.ok(null);
+		}
+		//获取请示单的流水
+		BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
+		BigDecimal real= apply.getTfaApplytotal().add(sur);
+		return Result.ok(real);
+	}
+
+
+	/**
+	 * 导出excel
+	 *
+	 * @param request
+	 */
+	@RequestMapping(value = "/exportXls")
+	public ModelAndView exportXls(HttpServletRequest request, TfApply tfApply) {
+		// Step.1 组装查询条件查询数据
+		QueryWrapper<TfApply> queryWrapper = QueryGenerator.initQueryWrapper(tfApply, request.getParameterMap());
+		LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+
+		//Step.2 获取导出数据
+		List<TfApply> queryList = tfApplyService.list(queryWrapper);
+		// 过滤选中数据
+		String selections = request.getParameter("selections");
+		List<TfApply> tfApplyList = new ArrayList<TfApply>();
+		if(oConvertUtils.isEmpty(selections)) {
+			tfApplyList = queryList;
+		}else {
+			List<String> selectionList = Arrays.asList(selections.split(","));
+			tfApplyList = queryList.stream().filter(item -> selectionList.contains(item.getId())).collect(Collectors.toList());
+		}
+
+		// Step.3 组装pageList
+		List<TfApplyPage> pageList = new ArrayList<TfApplyPage>();
+		for (TfApply main : tfApplyList) {
+			TfApplyPage vo = new TfApplyPage();
+			BeanUtils.copyProperties(main, vo);
+			List<TfTravelCityfee> tfTravelCityfeeList = tfTravelCityfeeService.selectByMainId(main.getId());
+			vo.setTfTravelCityfeeList(tfTravelCityfeeList);
+			List<TfTravelOther> tfTravelOtherList = tfTravelOtherService.selectByMainId(main.getId());
+			vo.setTfTravelOtherList(tfTravelOtherList);
+			List<TfTravelAllowance> tfTravelAllowanceList = tfTravelAllowanceService.selectByMainId(main.getId());
+			vo.setTfTravelAllowanceList(tfTravelAllowanceList);
+			List<TfTravelStay> tfTravelStayList = tfTravelStayService.selectByMainId(main.getId());
+			vo.setTfTravelStayList(tfTravelStayList);
+			List<TfTravelTraffic> tfTravelTrafficList = tfTravelTrafficService.selectByMainId(main.getId());
+			vo.setTfTravelTrafficList(tfTravelTrafficList);
+			List<TfTravelTrip> tfTravelTripList = tfTravelTripService.selectByMainId(main.getId());
+			vo.setTfTravelTripList(tfTravelTripList);
+			pageList.add(vo);
+		}
+
+		// Step.4 AutoPoi 导出Excel
+		ModelAndView mv = new ModelAndView(new JeecgEntityExcelView());
+		mv.addObject(NormalExcelConstants.FILE_NAME, "请示列表");
+		mv.addObject(NormalExcelConstants.CLASS, TfApplyPage.class);
+		mv.addObject(NormalExcelConstants.PARAMS, new ExportParams("请示数据", "导出人:"+sysUser.getRealname(), "请示"));
+		mv.addObject(NormalExcelConstants.DATA_LIST, pageList);
+		return mv;
+	}
+
+	/**
+	 * 通过excel导入数据
+	 *
+	 * @param request
+	 * @param response
+	 * @return
+	 */
+	@RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+	public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
+		MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
+		Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
+		for (Map.Entry<String, MultipartFile> entity : fileMap.entrySet()) {
+			MultipartFile file = entity.getValue();// 获取上传文件对象
+			ImportParams params = new ImportParams();
+			params.setTitleRows(2);
+			params.setHeadRows(1);
+			params.setNeedSave(true);
+			try {
+				List<TfApplyPage> list = ExcelImportUtil.importExcel(file.getInputStream(), TfApplyPage.class, params);
+				for (TfApplyPage page : list) {
+					TfApply po = new TfApply();
+					BeanUtils.copyProperties(page, po);
+					tfApplyService.saveMain(po, page.getTfTravelCityfeeList(),page.getTfTravelOtherList(),page.getTfTravelAllowanceList(),page.getTfTravelStayList(),page.getTfTravelTrafficList(),page.getTfTravelTripList());
+				}
+				return Result.ok("文件导入成功！数据行数:" + list.size());
+			} catch (Exception e) {
+				log.error(e.getMessage(),e);
+				return Result.error("文件导入失败:"+e.getMessage());
+			} finally {
+				try {
+					file.getInputStream().close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return Result.ok("文件导入失败！");
+	}
+
+
+
+
+}

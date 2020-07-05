@@ -1,0 +1,66 @@
+package org.jeecg.modules.finance.service;
+
+import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.modules.finance.entity.TfApply;
+
+import java.math.BigDecimal;
+import java.util.Map;
+
+public interface IFinanceService {
+
+    /**
+     * 得到编号
+     * @param bsncode
+     * @param companyid
+     * @param projectid
+     * @param size
+     */
+    public String getNum(String bsncode, String companyid, String projectid, String size) ;
+
+    String getprojectCode(String projectid);
+
+    /**
+     * 公司id得到简称
+     * @param companyid
+     * @return
+     */
+    public String companyShortName(String companyid);
+
+    String getFlowKeyByContractNum(String contractNum, String bsncode);
+
+    String getFlowKeyByApplyNum(String applyNum, String bsncode);
+
+    String getFlowKey(TfApply apply, String bsncode, String contractnum);
+
+    String outplanCode(String bsncode, TfApply apply, String contractnum);
+
+    String getCashierId(String tflCompany);
+
+    LoginUser getLoginUser();
+
+    String getgbmfzr(String userid);
+
+    void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum);
+
+    BigDecimal getLoanFlowingByContractNum(String contractid);
+
+    BigDecimal getReimbursementFlowingByContractNum(String contractid);
+
+    String getPurchaseDep(TfApply apply);
+
+    String getPurchasePurchaseDep(TfApply apply);
+
+    String getUserIdByCreateBy(String username);
+
+    BigDecimal getLoanFlowingByApplyNum(String id);
+
+    BigDecimal getReimbursementFlowingByApplyNum(String id);
+
+    BigDecimal getSurAmountByApplyNum(String applynum);
+
+    BigDecimal getSurAmountByContractNum(String contractnum);
+
+    String getApplyNumByContractNum(String tfnaContractno);
+
+    Map getDictByCode(String s);
+}

@@ -1,0 +1,368 @@
+package org.jeecg.modules.finance.service.impl;
+
+import lombok.val;
+import org.apache.http.annotation.Contract;
+import org.apache.shiro.SecurityUtils;
+import org.jeecg.common.system.vo.DictModel;
+import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.util.DateUtils;
+import org.jeecg.modules.finance.entity.TfApply;
+import org.jeecg.modules.finance.entity.TfContract;
+import org.jeecg.modules.finance.entity.TfContractManagement;
+import org.jeecg.modules.finance.entity.TfFinanceFlowing;
+import org.jeecg.modules.finance.mapper.FinanceMapper;
+import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.system.util.BigDecimalUtil;
+import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+
+import static javax.swing.text.html.HTML.Tag.SELECT;
+
+@Service
+public class IFinanceServiceImpl implements IFinanceService {
+
+    @Autowired
+    private FinanceMapper financeMapper;
+    /**
+     * 得到编号
+     *
+     * @param code
+     * @param companyid
+     * @param projectid
+     * @param count
+     */
+    @Override
+    public String getNum(String code, String companyid, String projectid, String count) {
+        String month = DateUtils.getMonth() +"";
+        if(month.length() == 1){
+            month = "0" + month;
+        }
+        return companyShortName(companyid) + "-" + getprojectCode(projectid) + "-" + code + "-" + DateUtils.getYear() + "-" + month + "-" + StringUtil.getNum(count);
+    }
+
+    @Override
+    public  String getprojectCode(String projectid) {
+        return financeMapper.getrojectCode(projectid);
+    }
+
+    @Override
+    public String companyShortName(String companyid){
+
+        return financeMapper.companyShortName(companyid);
+    }
+
+
+    /**
+     *
+     * @param contractNum
+     * @param bsncode
+     * @return
+     */
+    @Override
+    public String getFlowKeyByContractNum(String contractNum, String bsncode){
+        TfContractManagement constractManager = financeMapper.getConstractManager(contractNum);
+        return getFlowKeyByApplyNum(constractManager.getTfcmApplynum(),bsncode);
+    }
+
+    /**
+     *
+     * @param applyNum
+     * @param bsncode
+     * @return
+     */
+    @Override
+    public String getFlowKeyByApplyNum(String applyNum, String bsncode){
+       TfApply apply = financeMapper.getApplyByNum(applyNum);
+       return  getFlowKey(apply, apply.getBsncode(), null);
+    }
+
+
+    /**
+     * 审批流的key
+     * @param apply
+     * @param contractnum
+     * @return
+     */
+    @Override
+    public String getFlowKey(TfApply apply, String bsncode, String contractnum){
+        if(Constants.JT_COMPANY_ID.equals(apply.getCompany())){//集团审批
+            return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
+        }
+        if(StringUtil.isNotEmpty(apply.getTfaPlan()) && apply.getTfaPlan().equals(Constants.PLAN_OUT)){//计划外
+           return outplanCode(bsncode,apply,contractnum);
+        }
+        String [] ids = apply.getTfaApplytype().split(",");
+        String code = null;
+        for ( String id : ids) {
+            code =  financeMapper.getsysCategory(id);
+            if(StringUtil.isNotEmpty(code)){
+                break;
+            }
+        }
+
+
+        String pCode = companyShortName(apply.getCompany()).toLowerCase();
+        String flowKey = pCode + bsncode + code.replace("_","");
+        return flowKey.toLowerCase();
+    }
+
+    @Override
+    public String outplanCode(String bsncode, TfApply apply, String contractnum) {
+        Map<String,String> outmap = getDictByCode(Constants.OTUPLAN_APPROVAL_DICT);//计划外审批流
+        if (apply != null) {//
+            String[] ids = apply.getTfaApplytype().split(",");
+            String code = null;
+            for (String id : ids) {
+                code = financeMapper.getsysCategory(id);
+                if (StringUtil.isNotEmpty(code)) {
+                    break;
+                }
+            }
+            String outplancode = Constants.OUTSIDE_THE_PLAN + bsncode + code.replaceAll("_","");
+            return outmap.get(outplancode.toLowerCase());
+        } else {
+            TfContract contract = financeMapper.getContractByNum(contractnum);
+            Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
+            String val = map.get(contract.getTfcProjectclassify());
+            if (StringUtil.isNotEmpty(val)) {
+                String outplancode = Constants.OUTSIDE_THE_PLAN  + bsncode + val.replaceAll("_","");
+                return outmap.get(outplancode.toLowerCase());
+            }
+        }
+        return null;
+    }
+    @Override
+    public String getCashierId(String companyid) {
+        List<String> list = financeMapper.getCashierId(companyid,Constants.CASHIER);
+        if(list.size()==0){
+            return "";
+        }
+        Random rand = new Random();
+        return list.get(rand.nextInt(list.size()));
+    }
+
+    @Override
+    public LoginUser getLoginUser(){
+        LoginUser sysUser = (org.jeecg.common.system.vo.LoginUser) SecurityUtils.getSubject().getPrincipal();
+        return sysUser;
+    }
+
+    /**
+     * 获取某个用户的部门负责人
+     * @param userid
+     * @return
+     */
+    @Override
+    public String getgbmfzr(String userid){
+        if(StringUtil.isEmpty(userid)){
+            LoginUser sysUser = (org.jeecg.common.system.vo.LoginUser) SecurityUtils.getSubject().getPrincipal();
+            userid = sysUser.getId();
+        }
+        List<String> departids = getuserdep(userid);
+        if(departids.size()==0) {
+        	return "";
+        }
+
+        String depuser = null;
+        for (String depid : departids) {
+            String duid = financeMapper.getgbmfzr(depid);
+            if(StringUtil.isNotEmpty(duid)){
+                depuser = duid;
+                break;
+            }
+        }
+        return depuser;
+    }
+
+    @Override
+    public void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum) {
+        TfFinanceFlowing flowing = new TfFinanceFlowing();
+        flowing.setId(UUID.randomUUID().toString().replaceAll("-",""));
+        flowing.setCreateBy(getLoginUser().getUsername());
+        flowing.setCreateTime(new Date());
+        flowing.setTfffAmount(amount);
+        flowing.setTfffBsncode(bsncode);
+        flowing.setTfffInfotypeid(id);
+        flowing.setTfffCompany(company);
+        flowing.setTfffApplynum(applynum);
+        flowing.setTfffContractnum(contractnum);
+        financeMapper.saveflowing(flowing);
+    }
+
+    /**
+     *  获取借款流水
+     * @param contractid
+     * @return
+     */
+    @Override
+    public BigDecimal getLoanFlowingByContractNum(String contractid) {
+        List<BigDecimal> loanFlowingList = financeMapper.getLoanFlowingByContractNum(contractid);
+        BigDecimal all = BigDecimal.ZERO;
+        for (BigDecimal decimal: loanFlowingList) {
+            all = BigDecimalUtil.safeAdd(all,decimal);
+        }
+        return all;
+    }
+
+    /**
+     *
+     * 获取报销流水
+     * @param contractid
+     * @return
+     */
+    @Override
+    public BigDecimal getReimbursementFlowingByContractNum(String contractid) {
+        List<BigDecimal> loanFlowingList = financeMapper.getReimbursementFlowingByContractNum(contractid);
+        BigDecimal all = BigDecimal.ZERO;
+        for (BigDecimal decmal: loanFlowingList) {
+            all = BigDecimalUtil.safeAdd(all,decmal);
+        }
+        return all;
+    }
+
+    /**
+     * 推送部门=>
+     * 获取这个用户的部门的领导
+     * @param apply
+     * @return
+     */
+    @Override
+    public String getPurchaseDep(TfApply apply) {
+        return getgbmfzr(getUserIdByCreateBy(apply.getCreateBy()));
+    }
+
+    /**
+     * 获取某个公司的采购主管
+     * @param apply
+     * @return
+     */
+    @Override
+    public String getPurchasePurchaseDep(TfApply apply) {
+        List<String> users = getRealnameAndDepid(Constants.CGZG,apply.getCompany());;
+        if(users == null || users.size() == 0){
+            return "admin";
+        }
+        Random random = new Random();
+        return users.get(random.nextInt(users.size()));
+    }
+
+    /**
+     * 获取用户所在的部门
+     * @param username
+     * @return
+     */
+    public List<String> getuserdep(String username){
+        return financeMapper.getuserdep(getUserIdByCreateBy(username));
+    }
+
+    /**
+     * 通过用户username 得到用户id
+     * @param username
+     * @return
+     */
+    @Override
+    public String getUserIdByCreateBy(String username){
+        return financeMapper.getUserIdByCreateBy(username);
+    }
+
+    @Override
+    public BigDecimal getLoanFlowingByApplyNum(String id) {
+        List<BigDecimal> loanFlowingList = financeMapper.getLoanFlowingByApplyNum(id);
+        BigDecimal all = BigDecimal.ZERO;
+        for (BigDecimal decimal: loanFlowingList) {
+            all = BigDecimalUtil.safeAdd(all,decimal);
+        }
+        return all;
+    }
+
+    @Override
+    public BigDecimal getReimbursementFlowingByApplyNum(String id) {
+        List<BigDecimal> loanFlowingList = financeMapper.getReimbursementFlowingByApplyNum(id);
+        BigDecimal all = BigDecimal.ZERO;
+        for (BigDecimal decimal: loanFlowingList) {
+            all = BigDecimalUtil.safeAdd(all,decimal);
+        }
+        return all;
+    }
+
+
+    /**
+     * 根据职务编码获取
+     * realname,departid
+     * @return
+     */
+    private List<String> getRealnameAndDepid(String jobcode,String company){
+        return financeMapper.getRealnameAndDepidByJobCode(jobcode,company);
+    }
+
+    /**
+     * 获取请示单据的剩余金额通过请示编号
+     */
+    @Override
+    public BigDecimal getSurAmountByApplyNum(String applynum){
+        BigDecimal all = BigDecimal.ZERO;
+        List<BigDecimal> list = financeMapper.getSurAmountByApplyNum(applynum);
+        if(list == null || list.size()==0){
+            return all;
+        }
+        for (BigDecimal decimal : list) {
+            all = BigDecimalUtil.safeAdd(all,decimal);
+        }
+        return  all;
+    }
+
+    /**
+     * 获取合同单的剩余金额通过合同编号
+     */
+    @Override
+    public BigDecimal getSurAmountByContractNum(String contractnum){
+        BigDecimal all = BigDecimal.ZERO;
+        List<BigDecimal> list = financeMapper.getSurAmountByContractNum(contractnum);
+        if(list == null || list.size()==0){
+            return all;
+        }
+        for (BigDecimal decimal : list) {
+            all = BigDecimalUtil.safeAdd(all,decimal);
+        }
+        return  all;
+    }
+
+    /**
+     * 通过合同编号获取请示编号
+     * @return
+     */
+    @Override
+    public String getApplyNumByContractNum(String num) {
+        String applynum = financeMapper.getApplyNumByContractNum(num);
+        if(StringUtil.isEmpty(applynum)){
+            return "";
+        }
+        return  applynum;
+    }
+
+    /**
+     * 获取数据字典
+     * @return
+     */
+    @Override
+    public Map getDictByCode(String code) {
+        List<DictModel> list =  financeMapper.getDictByCode(code);
+        Map<String,String> map = new HashMap<>();
+        if(list == null || list.size() == 0){
+            return map;
+        }
+        for (DictModel model: list) {
+            map.put(model.getValue(),model.getText());
+        }
+        return map;
+    }
+
+
+}

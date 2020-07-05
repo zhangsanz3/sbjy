@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.finance.mapper.FinanceMapper">
+    <select id="getrojectCode" parameterType="String" resultType="java.lang.String">
+        select
+            tfp_code
+        from
+            tf_project
+        where
+            id = #{projectid}
+    </select>
+
+    <select id="companyShortName" parameterType="String" resultType="java.lang.String">
+        select
+            shortname
+        from
+            sys_depart
+        where
+            id = #{companyid}
+    </select>
+    <select id="getsysCategory" parameterType="String" resultType="java.lang.String">
+        select
+            apply_code
+        from
+            sys_category
+        where
+            id = #{id}
+    </select>
+
+    <select id="getConstractManager" parameterType="String" resultType="org.jeecg.modules.finance.entity.TfContractManagement">
+        select
+            tfcm_applynum
+        from
+            tf_contract_management
+        where
+            id = #{contractNum}
+    </select>
+    <select id="getApplyByNum" parameterType="String" resultType="org.jeecg.modules.finance.entity.TfApply">
+        select
+            *
+        from
+            tf_apply
+        where
+            tfa_num = #{applyNum}
+    </select>
+    <select id="getCashierId" parameterType="String" resultType="java.lang.String">
+        	select
+        	    u.id
+			from
+				sys_position r,
+				sys_user u,
+				flow_position_user p,
+				sys_depart d
+			where
+				p.userid = u.id
+			and
+				p.position = r.id
+			and
+				d.id = p.departid
+			and
+			   p.departid=#{companyid}
+			   and
+			   r.id = #{cashier}
+
+    </select>
+    <select id="getgbmfzr" parameterType="String" resultType="java.lang.String">
+        select
+            u.id
+        from
+            sys_user u
+        where
+        u.depart_ids LIKE
+            concat('%', #{departid,jdbcType=VARCHAR}, '%')
+        and
+        user_identity ='2'
+    </select>
+    <select id="getuserdep" resultType="java.lang.String">
+        select
+            ud.dep_id
+        from sys_depart d
+        join
+        sys_user_depart ud
+        on d.id = ud.dep_id
+        WHERE
+        d.org_type != '1'
+        and
+        ud.id = #{userid}
+    </select>
+    <insert id="saveflowing">
+        insert into
+        tf_finance_flowing
+        (id,create_by, create_time, tfff_amount, tfff_bsncode, tfff_infotypeid, tfff_company,tfff_contractnum,tfff_applynum)
+        values
+        (#{id},#{createBy},#{createTime}, #{tfffAmount},#{tfffBsncode},#{tfffInfotypeid},#{tfffCompany},#{tfffContractnum},#{tfffApplynum})
+    </insert>
+    <select id="getLoanFlowingByContractNum" resultType="java.math.BigDecimal">
+        SELECT
+            f.tfff_amount
+        FROM
+            tf_loan l
+        JOIN
+            tf_finance_flowing f
+        on
+            l.id = f.tfff_infotypeid
+        where
+            l.tfl_contractnum = #{contractnum}
+
+    </select>
+    <select id="getReimbursementFlowingByContractNum" resultType="java.math.BigDecimal">
+         SELECT
+            f.tfff_amount
+        FROM
+            tf_reimbursement r
+        JOIN
+            tf_finance_flowing f
+        on
+            r.id = f.tfff_infotypeid
+        where
+            r.tfr_contractno = #{contractnum}
+    </select>
+    <select id="getUserIdByCreateBy" resultType="java.lang.String">
+        SELECT
+            id
+        from
+            sys_user
+        where
+        username = #{username}
+
+    </select>
+    <select id="getRealnameAndDepidByJobCode" parameterType="String" resultType="java.lang.String">
+      SELECT
+	u.username
+        FROM
+	sys_position p
+	JOIN sys_user_positon su ON p.id = su.positionid
+	JOIN sys_user u ON u.id = su.userid
+	JOIN sys_user_depart ud ON ud.user_id = u.id
+	JOIN sys_depart d ON d.id = ud.dep_id
+        WHERE
+	p.CODE = #{jobcode}
+	AND d.id = #{company}
+    </select>
+    <select id="getLoanFlowingByApplyNum" resultType="java.math.BigDecimal">
+          SELECT
+            f.tfff_amount
+        FROM
+            tf_loan l
+        JOIN
+            tf_finance_flowing f
+        on
+            l.id = f.tfff_infotypeid
+        where
+            l.tfl_applynum = #{applynum}
+    </select>
+    <select id="getReimbursementFlowingByApplyNum" resultType="java.math.BigDecimal">
+        SELECT
+            f.tfff_amount
+        FROM
+            tf_reimbursement r
+        JOIN
+            tf_finance_flowing f
+        on
+            r.id = f.tfff_infotypeid
+        where
+            r.tfr_applynum = #{applynum}
+    </select>
+    <select id="getSurAmountByApplyNum" parameterType="String" resultType="java.math.BigDecimal">
+        select
+            tfff_amount
+         from
+         tf_finance_flowing
+         where
+        tfff_applynum = #{num}
+    </select>
+    <select id="getSurAmountByContractNum" parameterType="String" resultType="java.math.BigDecimal">
+        select
+            tfff_amount
+         from
+         tf_finance_flowing
+         where
+        tfff_contractnum = #{num}
+    </select>
+    <select id="getApplyNumByContractNum" parameterType="String" resultType="java.lang.String">
+        select
+        tfc_applynum
+        from
+        tf_contract
+        where
+        tfc_projectnum = #{num}
+    </select>
+    <!-- 通过字典code获取字典数据 -->
+    <select id="getDictByCode" parameterType="String"  resultType="org.jeecg.common.system.vo.DictModel">
+		   select s.item_value as "value",s.item_text as "text" from sys_dict_item s
+		   where dict_id = (select id from sys_dict where dict_code = #{code})
+		   order by s.sort_order asc
+	</select>
+    <select id="getContractByNum" resultType="org.jeecg.modules.finance.entity.TfContract">
+        select
+            *
+        from
+
+        tf_contract
+        where
+        tfc_projectnum =#{num}
+    </select>
+</mapper>

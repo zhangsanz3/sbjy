@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.position.mapper.FlowPositionUserMapper">	
+	<select id="queryFlowUsers" parameterType="String"  resultType="java.util.HashMap">
+			select r.name roleName,
+					r.code roleCode,
+					u.realname realName,
+					u.username userName,
+					d.depart_name departName
+			from 
+				sys_position r,
+				sys_user u,
+				flow_position_user p,
+				sys_depart d 
+			where 
+				p.userid = u.id
+			and
+				p.position = r.id 
+			and 
+				d.id = p.departid
+			and 
+			   p.departid=#{departid}
+	</select>
+</mapper>

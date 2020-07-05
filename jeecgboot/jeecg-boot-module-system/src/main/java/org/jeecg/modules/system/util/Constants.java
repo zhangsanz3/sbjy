@@ -1,0 +1,45 @@
+package org.jeecg.modules.system.util;
+
+public class Constants {
+
+	/*
+	 * 审批流程状态
+	 */
+	public static final String FLOWABLE_DRAFT = "0";// 草稿
+	public static final String FLOWABLE_RUNNING = "1";// 审核中
+	public static final String FLOWABLE_PASS = "2";// 审核通过
+	public static final String FLOWABLE_REFUSE = "3";// 驳回
+	public static final String FLOWABLE_CALLBACK = "4";// 撤销
+	public static final String FLOWABLE_REPULSE = "5";// 打回
+
+	public static final String OUTSIDE_THE_PLAN = "outplan";//计划外审批流
+	public static final String PLAN_OUT = "0";//计划外审批流状态
+	public static final String PLAN_IN = "1";//计划内审批流状态
+
+	public static final String JT_APPROVAL ="group_gl";//集团审批流
+	public static final String CASHIER = "1271975828129824769";//出纳职位的id
+	public static final String JT_COMPANY_ID = "c6d7cb4deeac411cb3384b1b31278596";//集团id
+	public static final String CGZG = "cgzg";//采购主管
+
+	public static final String STATUS_TODO = "0";//未处理
+
+	public static final String STATUS_OK = "1";//已处理
+
+	public static final String PURCHASE_NOTHING = "2";//无
+	public static final String PURCHASE_PURCHASE_DEP= "1";//采购部自采
+	public static final String PURCHASE_DEP = "1";//部门自采
+
+
+	public static final String LOAN = "loan";//借款
+	public static final String REIMBURSEMENT = "reimbursement";//报销
+	public static final String ACCOUNTS = "accounts";//核账
+    public static final String VALREPORT = "valreport";//产值上报
+	public static final String DEDUCTION = "deduction";//扣款单
+    public static final String SETTLEMENT = "settlement";//结算单
+	public static final String INCOME = "income";//收入
+	public static final String TICKETCOLLECTION = "ticketcollection";//收票
+	public static final String CAPITAL = "capital";//资金
+    public static final String APPLY = "apply";//请示
+    public static final String CONTRACT_TYPE_DICT = "hafcontractcode";//半截合同对应的请示类型的编码
+    public static final String OTUPLAN_APPROVAL_DICT = "otuplanapprovaldict";//计划外射你刘的code编码
+}

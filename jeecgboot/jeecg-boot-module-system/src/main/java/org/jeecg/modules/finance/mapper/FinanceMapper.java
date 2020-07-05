@@ -1,0 +1,55 @@
+package org.jeecg.modules.finance.mapper;
+
+import org.jeecg.common.system.vo.DictModel;
+import org.jeecg.modules.finance.entity.TfApply;
+import org.jeecg.modules.finance.entity.TfContract;
+import org.jeecg.modules.finance.entity.TfContractManagement;
+import org.jeecg.modules.finance.entity.TfFinanceFlowing;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+public interface FinanceMapper {
+
+    String getrojectCode(String projectid);
+
+    String companyShortName(String companyid);
+
+    String getsysCategory(String id);
+
+    TfContractManagement getConstractManager(String contractNum);
+
+    TfApply getApplyByNum(String applyNum);
+
+
+    List<String> getCashierId(String companyid, String cashier);
+
+    String getgbmfzr(String userid);
+
+    List<String> getuserdep(String userid);
+
+    void saveflowing(TfFinanceFlowing flowing);
+
+    List<BigDecimal> getLoanFlowingByContractNum(String contractid);
+
+    List<BigDecimal> getReimbursementFlowingByContractNum(String contractid);
+
+    String getUserIdByCreateBy(String username);
+
+    List<String> getRealnameAndDepidByJobCode(String jobcode, String company);
+
+    List<BigDecimal> getLoanFlowingByApplyNum(String id);
+
+    List<BigDecimal> getReimbursementFlowingByApplyNum(String id);
+
+    List<BigDecimal> getSurAmountByApplyNum(String num);
+
+    List<BigDecimal> getSurAmountByContractNum(String num);
+
+    String getApplyNumByContractNum(String num);
+
+    List<DictModel> getDictByCode(String code);
+
+    TfContract getContractByNum(String num);
+}
