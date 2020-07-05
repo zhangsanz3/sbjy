@@ -89,6 +89,9 @@ public class ProcessController {
 			String processKey = request.getParameter("processKey");
 			String bsncode = request.getParameter("bsncode");
 			List<FlowInterface> list = flowInterfaceService.list(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey));
+			if(list==null||list.size()==0) {
+				return Result.error("未找到审批流程，请联系管理员！");
+			}
 			if(list.size() == 1) {
 				flowInterface = list.get(0);
 			}else{
@@ -100,9 +103,6 @@ public class ProcessController {
 				}
 			}
 //			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey));
-			if(flowInterface==null) {
-				return Result.error("未找到对应数据");
-			}
 			message = processService.doStart(request,flowInterface);
 		} catch (Exception e) {
 			message = "未知错误，启动失败，请联系管理员！";
