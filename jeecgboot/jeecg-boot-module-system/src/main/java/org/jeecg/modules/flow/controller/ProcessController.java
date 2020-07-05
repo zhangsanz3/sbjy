@@ -106,7 +106,7 @@ public class ProcessController {
 			message = processService.doStart(request,flowInterface);
 		} catch (Exception e) {
 			message = "未知错误，启动失败，请联系管理员！";
-			Result.error(message);
+			return Result.error(message);
 		}
 		return Result.ok();
 	}
