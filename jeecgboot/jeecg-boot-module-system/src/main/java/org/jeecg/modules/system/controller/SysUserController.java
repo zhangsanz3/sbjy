@@ -157,7 +157,7 @@ public class SysUserController {
 			String password = oConvertUtils.randomGen(8);
 			//String password = user.getPassword();
 			user.setSalt(salt);
-			String passwordEncode = PasswordUtil.encrypt(user.getUsername(), user.getPassword(), salt);
+			String passwordEncode = PasswordUtil.encrypt(user.getUsername(), password, salt);
 			user.setPassword(passwordEncode);
 			user.setStatus(1);
 			user.setDelFlag(CommonConstant.DEL_FLAG_0);
