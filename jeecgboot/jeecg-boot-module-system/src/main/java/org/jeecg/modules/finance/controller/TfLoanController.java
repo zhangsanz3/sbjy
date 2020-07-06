@@ -18,6 +18,7 @@ import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.service.ISysDepartService;
 import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -106,14 +107,21 @@ public class TfLoanController {
 		BeanUtils.copyProperties(tfLoanPage, tfLoan);
 		String num = financeService.getNum("JK",tfLoanPage.getTflCompany(), tfLoanPage.getTflPname(),tfLoanService.count(getnumwapper(tfLoanPage.getTflCompany()))+"");
 		tfLoan.setTflNum(num);
-		tfLoan.setFlowkey(Constants.LOAN);
+		tfLoan.setFlowkey(getflowkey(tfLoan));
 		tfLoanService.saveMain(tfLoan, tfLoanPage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
 
+	 private String getflowkey(TfLoan tfLoan) {
+		if(StringUtil.isNotEmpty(tfLoan.getTflApplynum())){
+			return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(tfLoan.getTflApplynum()));
+		}else{
+			return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(tfLoan.getTflContractnum()),null);
+		}
+	 }
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfLoan> wapper = new QueryWrapper<>();
-		 wapper.eq("tfl_lcompany", company);
+		 wapper.eq("tfl_company", company);
 		 return wapper;
 	 }
 
@@ -151,7 +159,7 @@ public class TfLoanController {
 		if(tfLoanEntity==null) {
 			return Result.error("未找到对应数据");
 		}
-		tfLoan.setFlowkey(Constants.LOAN);
+		tfLoan.setFlowkey(getflowkey(tfLoan));
 		tfLoanService.updateMain(tfLoan, tfLoanPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}
@@ -285,7 +293,11 @@ public class TfLoanController {
 		 }
 		 String id = req.getParameter("id");
 		 TfLoan loan = tfLoanService.getById(id);
-		 map.put("gbmfzr", financeService.getgbmfzr(null));
+		 String gbmfzr = financeService.getgbmfzr(null);
+//		 if(StringUtil.isEmpty(gbmfzr)){
+//			 gbmfzr = "";
+//		 }
+		 map.put("gbmfzr", gbmfzr);
 		 map.put("headline", loan.getTflTitle());
 		 map.put("urgent",loan.getUrgent());
 		 return map;

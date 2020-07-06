@@ -2,6 +2,8 @@ package org.jeecg.modules.finance.service;
 
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.finance.entity.TfApply;
+import org.jeecg.modules.finance.entity.TfContract;
+import org.jeecg.modules.finance.entity.TfLoan;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -29,6 +31,12 @@ public interface IFinanceService {
     String getFlowKeyByContractNum(String contractNum, String bsncode);
 
     String getFlowKeyByApplyNum(String applyNum, String bsncode);
+
+    TfApply getApplyByNum(String applyNum);
+
+    TfContract getContractByNum(String contractnum);
+
+    String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply);
 
     String getFlowKey(TfApply apply, String bsncode, String contractnum);
 

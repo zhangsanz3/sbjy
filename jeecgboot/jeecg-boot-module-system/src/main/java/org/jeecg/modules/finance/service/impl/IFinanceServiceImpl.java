@@ -6,10 +6,7 @@ import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
-import org.jeecg.modules.finance.entity.TfApply;
-import org.jeecg.modules.finance.entity.TfContract;
-import org.jeecg.modules.finance.entity.TfContractManagement;
-import org.jeecg.modules.finance.entity.TfFinanceFlowing;
+import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.mapper.FinanceMapper;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.system.util.BigDecimalUtil;
@@ -44,7 +41,7 @@ public class IFinanceServiceImpl implements IFinanceService {
         if(month.length() == 1){
             month = "0" + month;
         }
-        return companyShortName(companyid) + "-" + getprojectCode(projectid) + "-" + code + "-" + DateUtils.getYear() + "-" + month + "-" + StringUtil.getNum(count);
+        return companyShortName(companyid) + "-" + (StringUtil.isEmpty(projectid)?"":getprojectCode(projectid) + "-" )+ code + "-" + DateUtils.getYear() + "-" + month + "-" + StringUtil.getNum(count);
     }
 
     @Override
@@ -79,10 +76,49 @@ public class IFinanceServiceImpl implements IFinanceService {
      */
     @Override
     public String getFlowKeyByApplyNum(String applyNum, String bsncode){
-       TfApply apply = financeMapper.getApplyByNum(applyNum);
-       return  getFlowKey(apply, apply.getBsncode(), null);
+       TfApply apply = getApplyByNum(applyNum);
+       return  getFlowKey(apply, bsncode, null);
     }
 
+    @Override
+    public TfApply getApplyByNum(String applyNum) {
+        return financeMapper.getApplyByNum(applyNum);
+    }
+    @Override
+    public TfContract getContractByNum(String contractnum) {
+        return financeMapper.getContractByNum(contractnum);
+    }
+    /**
+     * 获取flowkey
+     * 适用于半截合同的借款和报销
+     * 和正常的借款和报销
+     *
+     * =======================>借款使用的是报销的审批流
+     * @param contract
+     * @return
+     */
+    @Override
+    public String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply){
+        //正常的审批流
+        if(apply != null){
+            return getFlowKey(apply, Constants.REIMBURSEMENT, null);
+        }
+        /**
+         *半截合同的借款和报销
+         */
+        String flowKey = null;
+        if(Constants.JT_COMPANY_ID.equals(contract.getTfcCompany())){//集团审批
+            return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT).toLowerCase();
+        }
+        ///生成合同编码,没有计划外的审批
+        Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
+        String code = map.get(contract.getTfcProjectclassify());
+        if (StringUtil.isNotEmpty(code)) {
+            String pCode = companyShortName(apply.getCompany()).toLowerCase();
+            flowKey = pCode + Constants.REIMBURSEMENT + code.replace("_","");
+        }
+        return flowKey.toLowerCase();
+    }
 
     /**
      * 审批流的key
@@ -128,7 +164,7 @@ public class IFinanceServiceImpl implements IFinanceService {
             String outplancode = Constants.OUTSIDE_THE_PLAN + bsncode + code.replaceAll("_","");
             return outmap.get(outplancode.toLowerCase());
         } else {
-            TfContract contract = financeMapper.getContractByNum(contractnum);
+            TfContract contract = getContractByNum(contractnum);
             Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
             String val = map.get(contract.getTfcProjectclassify());
             if (StringUtil.isNotEmpty(val)) {
@@ -138,6 +174,9 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         return null;
     }
+
+
+
     @Override
     public String getCashierId(String companyid) {
         List<String> list = financeMapper.getCashierId(companyid,Constants.CASHIER);
@@ -167,7 +206,7 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         List<String> departids = getuserdep(userid);
         if(departids.size()==0) {
-        	return "";
+        	return null;
         }
 
         String depuser = null;

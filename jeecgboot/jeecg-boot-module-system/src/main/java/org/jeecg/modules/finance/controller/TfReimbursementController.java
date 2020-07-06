@@ -121,7 +121,7 @@ public class TfReimbursementController {
 		BeanUtils.copyProperties(tfReimbursementPage, tfReimbursement);
 		String num = financeService.getNum("BX",tfReimbursementPage.getCompany(), tfReimbursementPage.getProjectname(),tfReimbursementService.count(getnumwapper(tfReimbursementPage.getCompany()))+"");
 		tfReimbursement.setTfrNum(num);
-		tfReimbursement.setFlowkey(checkAmount(tfReimbursement));
+		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
 		tfReimbursementService.saveMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
@@ -167,7 +167,7 @@ public class TfReimbursementController {
 		if(tfReimbursementEntity==null) {
 			return Result.error("未找到对应数据");
 		}
-		tfReimbursement.setFlowkey(checkAmount(tfReimbursement));
+		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
 		tfReimbursementService.updateMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}
@@ -358,7 +358,7 @@ public class TfReimbursementController {
 	  * 提交前进行预算校验
 	  * @param lf
 	  */
-	 private String checkAmount(TfReimbursement lf){
+	 private boolean checkAmount(TfReimbursement lf){
 	 	//得到申请单据或者合同单据的剩余金额
 		 String applynum = lf.getTfrApplynum();
 		 BigDecimal suramount = BigDecimal.ZERO;
@@ -386,22 +386,41 @@ public class TfReimbursementController {
 		 //报销金额
 		 BigDecimal ramount = lf.getTfrAmount();
 		 if(surdecimal.compareTo(ramount) < 0){//预算不满足,走预算外
-		 	return financeService.outplanCode(Constants.REIMBURSEMENT,apply,lf.getTfrContractno());
+		 	return false;
 		 }else{
-			return financeService.getFlowKey(apply,Constants.REIMBURSEMENT,lf.getTfrContractno());
+			return true;
 		}
 	 }
+	 private String getFlowKey(TfReimbursement lf) {
+		 if(StringUtil.isEmpty(lf.getTfrApplynum())){//半截合同
+			 TfContract contract = getContract(lf.getTfrContractno());
+			 BigDecimal initamount = contract.getTfcAmount();
+			 BigDecimal spanamount = financeService.getSurAmountByContractNum(lf.getTfrContractno());//合同花费金额
+			 BigDecimal surdecimal = BigDecimalUtil.safeAdd(initamount,spanamount);
+			 if(surdecimal.compareTo(surdecimal) < 0) {//预算不满足,走预算外
+				 Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+				 String code = map.get(contract.getTfcProjectclassify());
+				 String outplancode = Constants.OUTSIDE_THE_PLAN + Constants.REIMBURSEMENT + code.replaceAll("_","");
+				 return outplancode.toLowerCase();
+			 }
+			 return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(lf.getTfrContractno()),null);
+		 }else{
+			 TfApply apply = getapply(lf.getTfrApplynum());
+			 BigDecimal spanamount =  financeService.getSurAmountByApplyNum(lf.getTfrApplynum());//请示花费金额
+			 BigDecimal surdecimal = BigDecimalUtil.safeAdd(apply.getTfaApplytotal(),spanamount);
+			 if(surdecimal.compareTo(surdecimal) < 0) {//预算不满足,走预算外
+				 return financeService.outplanCode(Constants.REIMBURSEMENT,apply,lf.getTfrContractno());
+			 }
+			 return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(lf.getTfrApplynum()));
+		 }
+	 }
 
-	 public String getFlowKey(String planType, String companyid, String bsncode, String code){
-		 if(Constants.JT_COMPANY_ID.equals(companyid)){//集团审批
-			 return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
+	 private String getflowkey(TfReimbursement lf) {
+		 if(StringUtil.isNotEmpty(lf.getTfrApplynum())){
+			 return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(lf.getTfrApplynum()));
+		 }else{
+			 return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(lf.getTfrContractno()),null);
 		 }
-		 if(StringUtil.isNotEmpty(planType) && planType.equals(Constants.PLAN_OUT)){//计划外
-			 return Constants.OUTSIDE_THE_PLAN + code.toLowerCase().replace("_","");
-		 }
-		 String pCode = financeService.companyShortName(companyid).toLowerCase();
-		 String flowKey = pCode + bsncode + code.replace("_","");
-		 return flowKey.toLowerCase();
 	 }
 
 	 private TfContract getContract(String num){

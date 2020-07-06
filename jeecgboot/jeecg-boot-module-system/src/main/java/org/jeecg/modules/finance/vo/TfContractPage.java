@@ -115,7 +115,7 @@ public class TfContractPage {
     private java.lang.String tfcInvoicetype;
     /**税率*/
     @Excel(name = "税率", width = 15, dicCode = "taxrate")
-    @Dict(dicCode = "taxrate")
+    @Dict(dicCode = "valuetax")
     @ApiModelProperty(value = "税率")
     private java.lang.String tfcTaxes;
     /**付款条件*/

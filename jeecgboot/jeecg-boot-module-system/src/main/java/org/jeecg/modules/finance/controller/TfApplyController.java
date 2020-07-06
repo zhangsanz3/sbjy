@@ -328,7 +328,10 @@ public class TfApplyController {
 		}
 		String id = req.getParameter("id");
 		TfApply apply = tfApplyService.getById(id);
-		map.put("gbmfzr", financeService.getgbmfzr(null));
+		String gbmfzr = financeService.getgbmfzr(null);
+		if(StringUtil.isNotEmpty(gbmfzr)){
+			map.put("gbmfzr", gbmfzr);
+		}
 		map.put("headline", apply.getTfaTitle());
 		map.put("money",apply.getTfaApplytotal());
 		map.put("urgent",apply.getUrgent());
