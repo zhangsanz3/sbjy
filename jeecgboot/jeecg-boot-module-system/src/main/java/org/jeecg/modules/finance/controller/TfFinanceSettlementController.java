@@ -186,6 +186,22 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	}
 
 
+	@AutoLog(value = "通过合同编号查询合同单,并校验是否存在该合同编号")
+	@ApiOperation(value="通过合同编号查询合同单,并校验是否存在该合同编号", notes="通过合同编号查询合同单,并校验是否存在该合同编号")
+	@GetMapping(value = "/queryContractByNum")
+	public Result<?> queryContractByNum(@RequestParam(name="num",required=true) String num) {
+		QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper<>();
+		wapper.eq("tffs_contract", num);
+		int count = tfFinanceSettlementService.count(wapper);
+		if(count > 0){
+			return Result.error("该合同已经结算!");
+		}
+		TfContract contract = financeService.getContractByNum(num);
+		if(contract==null) {
+			return Result.error("未找到合同单据数据");
+		}
+		return Result.ok(contract);
+	}
 
 	public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
 		Map<String, Object> map = new HashMap<String, Object>();
