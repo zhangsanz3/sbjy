@@ -83,6 +83,10 @@ public class TsFlowformtask implements Serializable {
     private java.lang.Integer tsfTimes;
 	/**流程key*/
 	@Excel(name = "流程key", width = 15)
-    @ApiModelProperty(value = "流程key")
-    private java.lang.String tsfProcesskey;
+	@ApiModelProperty(value = "流程key")
+	private java.lang.String tsfProcesskey;
+	/**业务编码*/
+	@Excel(name = "业务编码", width = 15)
+	@ApiModelProperty(value = "业务编码")
+	private java.lang.String tsfBsncode;
 }

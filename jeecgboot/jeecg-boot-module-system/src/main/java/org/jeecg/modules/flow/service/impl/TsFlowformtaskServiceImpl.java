@@ -12,6 +12,7 @@ import org.jeecg.modules.flow.entity.TsFlowformtask;
 import org.jeecg.modules.flow.mapper.TsFlowformtaskMapper;
 import org.jeecg.modules.flow.service.IFlowInterfaceService;
 import org.jeecg.modules.flow.service.ITsFlowformtaskService;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.core.util.ApplicationContextUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,8 +39,13 @@ public class TsFlowformtaskServiceImpl extends ServiceImpl<TsFlowformtaskMapper,
 			tsFlowformtaskEntity.setTsfRunning("1");
 			saveOrUpdate(tsFlowformtaskEntity);
 			String processkey = tsFlowformtaskEntity.getTsfProcesskey();
-			
-			FlowInterface doStartTnterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processkey));
+			String bsncode = tsFlowformtaskEntity.getTsfBsncode();
+			FlowInterface doStartTnterface = new FlowInterface();
+			if(StringUtil.isEmpty(bsncode)) {
+				doStartTnterface= flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processkey));
+			}else {
+				doStartTnterface= flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processkey).eq(FlowInterface::getBsnCode, bsncode));
+			}
 			String BrforMethod = doStartTnterface.getStartingMethod() + "Over";
 			Object obj = ApplicationContextUtil.getContext().getBean(doStartTnterface.getStartingClass());
 			Method m = null;

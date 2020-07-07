@@ -88,20 +88,11 @@ public class ProcessController {
 			String id = request.getParameter("id");
 			String processKey = request.getParameter("processKey");
 			String bsncode = request.getParameter("bsncode");
-			List<FlowInterface> list = flowInterfaceService.list(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey));
-			if(list==null||list.size()==0) {
+			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey).eq(FlowInterface::getBsnCode, bsncode));
+			if(flowInterface==null) {
 				return Result.error("未找到审批流程，请联系管理员！");
 			}
-			if(list.size() == 1) {
-				flowInterface = list.get(0);
-			}else{
-				for (FlowInterface  inface :list ) {
-					if(bsncode.equals(inface.getBsnCode())){
-						flowInterface = inface;
-						break;
-					}
-				}
-			}
+			
 //			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey));
 			message = processService.doStart(request,flowInterface);
 		} catch (Exception e) {
