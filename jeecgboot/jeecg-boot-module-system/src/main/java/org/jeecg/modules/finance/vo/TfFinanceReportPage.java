@@ -98,7 +98,9 @@ public class TfFinanceReportPage {
 	@ApiModelProperty(value = "流程状态")
 	@Dict(dicCode = "flowstatus")
 	private java.lang.String flowstatus;
-	
+	@Excel(name = "所属年月", width = 15)
+	@ApiModelProperty(value = "所属年月")
+	private java.lang.String tffrDate;
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;

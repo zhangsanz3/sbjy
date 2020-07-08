@@ -110,4 +110,15 @@ public class TfCostobject implements Serializable {
 	@Excel(name = "权限", width = 15)
 	@ApiModelProperty(value = "权限")
 	private java.lang.String sys_org_code;
+	//==================================>产值上报
+	@Excel(name = "乙方单位", width = 15)
+	@ApiModelProperty(value = "乙方单位")
+	private java.lang.String tfcoPartb;
+	@Excel(name = "合同编号", width = 15)
+	@ApiModelProperty(value = "合同编号")
+	private java.lang.String tfcoContractnum;
+	@Excel(name = "合同内容", width = 15)
+	@ApiModelProperty(value = "合同内容")
+	private java.lang.String tfcoContext;
+
 }
