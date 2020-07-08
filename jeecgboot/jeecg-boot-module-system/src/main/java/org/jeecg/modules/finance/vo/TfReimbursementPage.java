@@ -90,9 +90,9 @@ public class TfReimbursementPage {
 	@ApiModelProperty(value = "支付方式")
 	private java.lang.String tfrPaymentmethod;
 	/**预计支付日期*/
-	@Excel(name = "预计支付日期", width = 15, format = "yyyy-MM-dd")
-	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
-	@DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+	@Excel(name = "预计支付日期", width = 15, format = "yyyy-MM-dd ")
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+	@DateTimeFormat(pattern="yyyy-MM-dd")
 	@ApiModelProperty(value = "预计支付日期")
 	private java.util.Date tfrPaymentDate;
 	/**计划*/
