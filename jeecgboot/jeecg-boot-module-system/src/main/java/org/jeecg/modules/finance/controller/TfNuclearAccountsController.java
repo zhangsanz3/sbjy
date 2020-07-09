@@ -12,8 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import net.sf.json.JSONObject;
 import org.jeecg.modules.finance.entity.*;
-import org.jeecg.modules.finance.service.IFinanceService;
-import org.jeecg.modules.finance.service.ITfStandingBookService;
+import org.jeecg.modules.finance.service.*;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -27,8 +26,6 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.vo.TfNuclearAccountsPage;
-import org.jeecg.modules.finance.service.ITfNuclearAccountsService;
-import org.jeecg.modules.finance.service.ITfCostobjectService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -66,6 +63,8 @@ public class TfNuclearAccountsController {
 	 private ITfStandingBookService tfStandingBookService;
 	 @Autowired
 	 private IFlowPositionUserService flowPositionUserService;
+	 @Autowired
+	 private ITfLoanService tfLoanService;
 
 	/**
 	 * 分页列表查询
@@ -217,6 +216,38 @@ public class TfNuclearAccountsController {
 		return Result.ok(tfCostobjectList);
 	}
 
+	 /**
+	  * 依据借款编号获取请示信息
+	  */
+	 @AutoLog(value = "通过借款编号查询信息")
+	 @ApiOperation(value="通过借款编号查询信息", notes="通过借款编号查询信息")
+	 @GetMapping(value = "/queryByLoanNum")
+	 public Result<?> queryByLoanNum(@RequestParam(name="loannum",required=true) String loannum) {
+	 	if(hasloaninaccount(loannum)){
+			return Result.error("该单据已经在核账!");
+		}
+		 QueryWrapper<TfLoan> wrapper = new QueryWrapper<TfLoan>();
+		 wrapper.eq("tfl_num",loannum);
+		 TfLoan loan = tfLoanService.getOne(wrapper);
+		 if(loan==null) {
+			 return Result.error("未找到对应数据");
+		 }
+		 return Result.ok(loan);
+	 }
+
+	 /**
+	  * 一个借款对一个核账单
+	  * @param loannum
+	  * @return
+	  */
+	 private boolean hasloaninaccount(String loannum) {
+		 QueryWrapper<TfNuclearAccounts> wrapper = new QueryWrapper<TfNuclearAccounts>();
+		 wrapper.eq("tfna_loannum",loannum);
+		 if(tfNuclearAccountsService.count(wrapper) > 0){
+		 	return true;
+		 }
+		 return false;
+	 }
 
 	 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
 		 Map<String, Object> map = new HashMap<String, Object>();
