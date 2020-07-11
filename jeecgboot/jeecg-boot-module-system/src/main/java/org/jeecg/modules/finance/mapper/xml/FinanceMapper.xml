@@ -203,4 +203,31 @@
         where
         tfc_projectnum =#{num}
     </select>
+    <select id="getAllUser" resultType="org.jeecg.modules.system.entity.SysUser">
+        select
+         *
+        from
+        sys_user
+    </select>
+    <select id="getAllcompany" resultType="org.jeecg.modules.system.entity.SysDepart">
+        select
+          *
+        from
+        sys_depart
+        where
+        org_type = '1'
+    </select>
+    <select id="getpartb" resultType="org.jeecg.modules.finance.entity.TfFinanceRelationship">
+        select
+            *
+        from
+        tf_finance_relationship
+
+    </select>
+    <select id="getproject" resultType="org.jeecg.modules.finance.entity.TfProject">
+        select
+          *
+        from
+        tf_project
+    </select>
 </mapper>

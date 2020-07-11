@@ -44,6 +44,9 @@ public class TfCostobject implements Serializable {
 	@ApiModelProperty(value = "成本对象")
 	private java.lang.String tfcoName;
 	/**预算科目*/
+
+
+
 	@Excel(name = "预算科目", width = 15)
 	@ApiModelProperty(value = "预算科目")
 	private java.lang.String tfcoBudget;

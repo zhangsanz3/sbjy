@@ -13,6 +13,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.TfFinancePending;
+import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfFinancePendingService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -51,7 +52,8 @@ import org.jeecg.common.aspect.annotation.PermissionData;
 public class TfFinancePendingController extends JeecgController<TfFinancePending, ITfFinancePendingService> {
 	@Autowired
 	private ITfFinancePendingService tfFinancePendingService;
-	
+	@Autowired
+ 	private IFinanceService financeService;
 	/**
 	 * 分页列表查询
 	 *
@@ -70,6 +72,7 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinancePending> queryWrapper = QueryGenerator.initQueryWrapper(tfFinancePending, req.getParameterMap());
+		financeService.cansee(queryWrapper);
 		Page<TfFinancePending> page = new Page<TfFinancePending>(pageNo, pageSize);
 		IPage<TfFinancePending> pageList = tfFinancePendingService.page(page, queryWrapper);
 		return Result.ok(pageList);

@@ -1,10 +1,9 @@
 package org.jeecg.modules.finance.mapper;
 
 import org.jeecg.common.system.vo.DictModel;
-import org.jeecg.modules.finance.entity.TfApply;
-import org.jeecg.modules.finance.entity.TfContract;
-import org.jeecg.modules.finance.entity.TfContractManagement;
-import org.jeecg.modules.finance.entity.TfFinanceFlowing;
+import org.jeecg.modules.finance.entity.*;
+import org.jeecg.modules.system.entity.SysDepart;
+import org.jeecg.modules.system.entity.SysUser;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -52,4 +51,12 @@ public interface FinanceMapper {
     List<DictModel> getDictByCode(String code);
 
     TfContract getContractByNum(String num);
+
+    List<SysUser> getAllUser();
+
+    List<SysDepart> getAllcompany();
+
+    List<TfFinanceRelationship> getpartb();
+
+    List<TfProject> getproject();
 }

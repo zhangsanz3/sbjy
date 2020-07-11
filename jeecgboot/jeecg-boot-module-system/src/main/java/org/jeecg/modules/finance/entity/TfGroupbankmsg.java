@@ -57,8 +57,8 @@ public class TfGroupbankmsg implements Serializable {
     @ApiModelProperty(value = "公司名称")
     private java.lang.String tfgCompany;
 	/**银行卡号*/
-	@Excel(name = "银行帐号", width = 15)
-    @ApiModelProperty(value = "银行帐号")
+	@Excel(name = "银行卡号", width = 15)
+    @ApiModelProperty(value = "银行卡号")
     private java.lang.String tfgBanknum;
 	/**开户行*/
 	@Excel(name = "开户行", width = 15)

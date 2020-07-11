@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.val;
 import org.apache.http.annotation.Contract;
 import org.apache.shiro.SecurityUtils;
@@ -9,6 +10,8 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.mapper.FinanceMapper;
 import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.system.entity.SysDepart;
+import org.jeecg.modules.system.entity.SysUser;
 import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
@@ -403,5 +406,51 @@ public class IFinanceServiceImpl implements IFinanceService {
         return map;
     }
 
+    @Override
+    public Map<String, String> getUserMap() {
+       Map<String, String> map = new HashMap<>();
+       List<SysUser>list =  financeMapper.getAllUser();
+        for (SysUser user: list) {
+            map.put(user.getRealname(),user.getId());
+        }
+        return map;
+    }
 
+    @Override
+    public Map<String, String> companyMap() {
+        Map<String, String> map = new HashMap<>();
+        List<SysDepart> list = financeMapper.getAllcompany();
+        for (SysDepart dep: list) {
+            map.put(dep.getDepartName(),dep.getId());
+        }
+        return map;
+    }
+
+    @Override
+    public Map<String, String> getpartBmap() {
+        Map<String, String> map = new HashMap<>();
+        List<TfFinanceRelationship> list = financeMapper.getpartb();
+        for (TfFinanceRelationship partb : list) {
+            map.put(partb.getCompany(),partb.getId());
+        }
+        return map;
+    }
+
+    @Override
+    public Map<String, String> projectmap() {
+        Map<String, String> map = new HashMap<>();
+        List<TfProject> list = financeMapper.getproject();
+        for (TfProject p : list) {
+            map.put(p.getTfpFullname(),p.getId());
+        }
+        return map;
+    }
+
+    @Override
+    public void cansee(QueryWrapper<?> queryWrapper) {
+        if(getLoginUser().getRealname().equals("admin")){
+            return;
+        }
+        queryWrapper.eq("create_by",getLoginUser().getUsername());
+    }
 }

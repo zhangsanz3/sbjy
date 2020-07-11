@@ -86,6 +86,7 @@ public class TfFinanceReportController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinanceReport> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceReport, req.getParameterMap());
+		financeService.cansee(queryWrapper);
 		Page<TfFinanceReport> page = new Page<TfFinanceReport>(pageNo, pageSize);
 		queryWrapper.orderByDesc("company","create_time");
 		IPage<TfFinanceReport> pageList = tfFinanceReportService.page(page, queryWrapper);

@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.finance.entity.TfApply;
 import org.jeecg.modules.finance.entity.TfContract;
@@ -71,4 +72,14 @@ public interface IFinanceService {
     String getApplyNumByContractNum(String tfnaContractno);
 
     Map getDictByCode(String s);
+
+    Map<String, String> getUserMap();
+
+    Map<String, String> companyMap();
+
+    Map<String, String> getpartBmap();
+
+    Map<String, String> projectmap();
+
+    void cansee(QueryWrapper<?> queryWrapper);
 }

@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,6 +27,8 @@ import org.jeecg.modules.finance.service.ITfContractService;
 import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.util.ExcelUtil;
+import org.jeecgframework.poi.util.PoiElUtil;
+import org.jeecgframework.poi.util.PoiPublicUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -34,6 +37,8 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
@@ -240,6 +245,71 @@ public class TfContractManagementController extends JeecgController<TfContractMa
         return super.importExcel(request, response, TfContractManagement.class);
     }
 
+
+	 public static void main(String[] args) throws IOException {
+		 FileInputStream in = new FileInputStream("C:\\Users\\Rabbit\\Desktop\\哈尔滨盛邦基业旅游发展有限公司合同台账 2020.6月.xlsx");
+		 Workbook book = new XSSFWorkbook(in);
+		 Sheet sheet = book.getSheetAt(0);
+		 int rowsize = sheet.getLastRowNum();
+		 Map<Integer,String> titlemap = new HashMap<>();
+		 List<Map<String,String>> datalist = new ArrayList<>();
+		 for (int i = 0; i < rowsize; i++) {
+			 Row row = sheet.getRow(i);
+			 Map<String,String> data = new HashMap<>();
+			 for (int j = 0; j < row.getLastCellNum(); j++) {
+				 Cell cell = row.getCell(j);
+				 String cellval = getKeyValue(cell);
+				 if(i ==0){
+					 if(cellval == null){
+						 continue;
+					 }
+					 if(cellval.equals("已付款")){
+						 cellval = "已付金额";
+					 }
+					 if(cellval.equals("未付款")){
+						 cellval = "未付金额";
+					 }
+					 cellval = cellval.trim();
+					 titlemap.put(j,cellval);
+					 continue;
+				 }
+				 String str = titlemap.get(j);
+
+				 if(!StringUtil.isNotEmpty(str)){
+					 continue;
+				 }
+				 if(!StringUtil.isNotEmpty(cellval)){
+					 cellval = "";
+				 }
+				 str = titlemap.get(j).replaceAll("；",";");
+				 cellval = cellval.replaceAll("；","");
+//				 cellval = cellval.replaceAll("%","&");
+//				 if(str.equals("合同签字人")){
+//					str = "创建人";
+//					cellval =
+//				 }
+//				 cellval
+				 data.put(str,cellval);
+			 }
+			 //生成管理合同数据
+			 TfContractManagement manager = new TfContractManagement();
+			 getMap(TfContractManagement.class,manager,data);
+//			 tfContractManagementService.save(manager);
+			 //生成合同数据
+			 TfContract contract = new TfContract();
+			 getMap(TfContract.class,contract,data);
+//			 tfContractService.save(contract);
+			 //生成合同台账数据
+			 TfStandingBook contractbook = new TfStandingBook();
+			 getMap(TfStandingBook.class,contractbook,data);
+//			 tfStandingBookService.save(contractbook);
+			 if(data.isEmpty()){
+				 continue;
+			 }
+			 datalist.add(data);
+		 }
+
+	 }
 	 /**
 	  *
 	  * 合同导入
@@ -254,10 +324,12 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 for (Part p: parts) {
 			 part = p;
 		 }
-//		 Map<String,String> usermap = financeService.getUserMap();
-//		 Map<String,String> companymap = financeService.companyMap();
-		 Map<String,String> invoicecode = financeService.getDictByCode("");//发票
-
+		 usermap = financeService.getUserMap();
+		 companymap = financeService.companyMap();
+		 projectmap = financeService.projectmap();
+		 invoicecode = financeService.getDictByCode("Invoicetype");//发票
+		 companymap = financeService.getDictByCode("contracttype");//合同分类
+		 partbmap = financeService.getpartBmap();//合作单位
 
 		 String filename = part.getName();
 		 Workbook book = new XSSFWorkbook(part.getInputStream());
@@ -271,6 +343,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 for (int j = 0; j < row.getLastCellNum(); j++) {
 				 Cell cell = row.getCell(j);
 				 String cellval = getKeyValue(cell);
+				 cellval = cellval.trim();
 				 if(i ==0){
 				 	if(cellval == null){
 				 		continue;
@@ -320,29 +393,19 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 datalist.add(data);
 		 }
 		 int i = 0;
-		 for (Map<String,String> li : datalist) {
-
-
+//		 for (Map<String,String> li : datalist) {
 //			 System.out.println(i++ + "-->"+JSONObject.toJSONString(li));
-		 }
+//		 }
 //		 System.out.println(JSONArray.toJSONString(datalist));
 
 		 return Result.ok();
 	 }
 
 
-	 public static void main(String[] args) {
-		 String str = "3.0E-4";
-		 BigDecimal decimal = new BigDecimal(str);
-		 DecimalFormat df = new DecimalFormat();
-		 String style = "0.00E000";
-		 df.applyPattern(style);
-		 System.out.printf(df.format(str));
-	 }
-
 	 private static String getKeyValue(Cell cell) {
-
-
+		 if(cell == null) {
+			 return null;
+		 }
 		 Object obj = null;
 		 switch (cell.getCellType()) {
 			 case Cell.CELL_TYPE_STRING:
@@ -351,76 +414,91 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 case Cell.CELL_TYPE_BOOLEAN:
 				 obj = cell.getBooleanCellValue();
 				 break;
-			 case Cell.CELL_TYPE_NUMERIC:
-					if(DateUtil.isCellDateFormatted(cell)){//日期
-						obj = String.valueOf(cell.getNumericCellValue());
-					}else{
-//						String formatType = cell.getCellStyle().getDataFormatString();
-//						obj = getKeyValue(cell);
-//						System.out.printf(obj.toString());
-
-						obj = cell.getNumericCellValue();
-
-					}
-				 break;
+			 case Cell.CELL_TYPE_NUMERIC://时间,日期,数字
+				 if(DateUtil.isCellDateFormatted(cell)) {//日期类型
+					 obj = cell.getDateCellValue();
+					 break;
+				 }
+				 if(cell.getCellStyle().getDataFormatString().indexOf("%") != -1) {
+					 obj = cell.getNumericCellValue()*100+"%";
+					 break;
+				 }
 			 case Cell.CELL_TYPE_FORMULA:
 				 try {
 					 obj = String.valueOf(cell.getNumericCellValue());
-					 System.out.printf(obj.toString());
 				 } catch (IllegalStateException e) {
 					 obj = String.valueOf(cell.getRichStringCellValue());
-					 System.out.printf(obj.toString());
 				 }
-//				 obj = cell.getCellFormula();
 				 break;
+		 }
+		 if(obj != null) {
+			 if(obj.toString().indexOf("E") != -1) {
+				 BigDecimal bd1 = new BigDecimal(obj.toString());
+				 obj = bd1.toPlainString();
+			 }
+			 if(obj.toString().contains(".0%")) {
+				 obj = obj.toString().replace(".0%","%");
+			 }
 		 }
 		 return obj == null ? null : obj.toString().trim();
 	 }
-
-	 private String formatcell(Cell cell){
-		 String cellStr = "";
-		 if(cell != null) {
-String formatType = cell.getCellStyle().getDataFormatString(); // 如果是百分数，类型结果可能为 0%（保留整数） 或 0.00%（保留2位小数）；                            
-if (formatType.indexOf("%") != -1) {// 判断如果含百分号，则认为百分数类型
-// System.out.println(cols.get(j) + "数据类型：" + formatType );
-				 int baifenshuxiaoshuwei = 0;
-				 if(formatType.indexOf(".")!=-1) { // 判断包含小数点
-       baifenshuxiaoshuwei = formatType.substring(formatType.indexOf("."), formatType.indexOf("%")).length()-1; // 获取小数位数
-					 cellStr = "#.";
-					 for(int weishu=0;weishu<baifenshuxiaoshuwei;weishu++) {
-          cellStr += "0";
-					 }
-					 cellStr = new DecimalFormat(cellStr).format(cell.getNumericCellValue()*100) + "%"; // 保留对应位数百分号
-					 if(cellStr.startsWith(".")) {// 如果以.开头的，前面加0拼接；
-          cellStr = "0" + cellStr;
-					 }
-				 } else { // 不含小数点，直接四舍五入整数；
-       cellStr = Math.round(cell.getNumericCellValue()*100)+"%";
-				 }
-//System.out.println(cellStr);
-			 }else {// 普通类型                        
-				 cellStr = ExcelUtil.getCellValue(cell); // 自定义的读取其它格式数据的函数
-			 }
-		 }
-		 return cellStr;
-	 }
+	 private static Map<String,String> usermap = new HashMap<>();
+	 private static Map<String,String> companymap = new HashMap<>();
+	 private static Map<String,String> projectmap = new HashMap<>();
+	 private static Map<String,String> invoicecode = new HashMap<>();
+	 private static Map<String,String> contracttype = new HashMap<>();
+	 private static Map<String,String> partbmap = new HashMap<>();
 	 
-	 public void getMap(Class clazz, Object obj,Map<String,String> dataMap){
-		 Field[]  fields = clazz.getFields();
+	 public static void getMap(Class clazz, Object obj,Map<String,String> dataMap){
+		 Field[]  fields = PoiPublicUtil.getClassFields(clazz);
 		 ReflectHelper reflectHelper = new ReflectHelper(obj);
 		 for (Field field: fields ) {
-			 ApiModelProperty pro = field.getAnnotation(ApiModelProperty.class);
+		 	ApiModelProperty pro = field.getAnnotation(ApiModelProperty.class);
+			 if(pro == null){
+			 	continue;
+			 }
 			 String fieldname = pro.value();
 			 if(StringUtil.isEmpty(fieldname)){
 			 	continue;
 			 }
 			 try {
-				 reflectHelper.setMethodValue(fieldname,dataMap.get(fieldname));
+			 	String val = dataMap.get(fieldname);
+				 System.out.println("------>" + val);
+			 	if(fieldname.equals("发票类型")){
+					val = invoicecode.get(val);
+				}
+				 if(fieldname.equals("合同分类")){
+					 val = contracttype.get(val);
+				 }
+				 if(fieldname.equals("公司名称")){
+					 val = companymap.get(val);
+				 }
+				 if(fieldname.equals("项目名称")){
+					 val = projectmap.get(val);
+				 }
+				 if(fieldname.equals("乙方单位")){
+					 val = invoicecode.get(val);
+				 }
+				 System.out.println(val);
+				 reflectHelper.setMethodValue(fieldname,val);
 			 }catch (Exception e){
 			 	continue;
 			 }
-
 		 }
+		 System.out.println(JSONObject.toJSONString(obj,true));
 	 }
 
-}
+//	 public static void main(String[] args) {
+//		 TfContractManagement obj = new TfContractManagement();
+//		 Field[]  fields = PoiPublicUtil.getClassFields(TfContractManagement.class);
+//		 ReflectHelper reflectHelper = new ReflectHelper(obj);
+//		 for (Field field: fields ) {
+//			 ApiModelProperty pro = field.getAnnotation(ApiModelProperty.class);
+//			 if(pro ==null){
+//			 	continue;
+//			 }
+//			 System.out.println(pro.value());
+//		 }
+//	 }
+
+ }

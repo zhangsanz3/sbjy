@@ -82,6 +82,7 @@ public class TfSealController extends JeecgController<TfSeal, ITfSealService> {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfSeal> queryWrapper = QueryGenerator.initQueryWrapper(tfSeal, req.getParameterMap());
+		financeService.cansee(queryWrapper);
 		Page<TfSeal> page = new Page<TfSeal>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tfs_company","create_time");
 		IPage<TfSeal> pageList = tfSealService.page(page, queryWrapper);

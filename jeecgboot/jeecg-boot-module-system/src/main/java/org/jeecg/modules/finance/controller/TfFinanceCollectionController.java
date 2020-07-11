@@ -86,6 +86,7 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinanceCollection> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceCollection, req.getParameterMap());
+		financeService.cansee(queryWrapper);
 		Page<TfFinanceCollection> page = new Page<TfFinanceCollection>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tffc_company","create_time");
 		IPage<TfFinanceCollection> pageList = tfFinanceCollectionService.page(page, queryWrapper);

@@ -14,6 +14,7 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.TfFinanceIncome;
 import org.jeecg.modules.finance.entity.TfFinancePurchase;
+import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfFinancePurchaseService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -51,7 +52,8 @@ import org.jeecg.common.aspect.annotation.PermissionData;
 public class TfFinancePurchaseController extends JeecgController<TfFinancePurchase, ITfFinancePurchaseService> {
 	@Autowired
 	private ITfFinancePurchaseService tfFinancePurchaseService;
-
+	@Autowired
+	private IFinanceService financeService;
 	/**
 	 * 分页列表查询
 	 *
@@ -70,6 +72,7 @@ public class TfFinancePurchaseController extends JeecgController<TfFinancePurcha
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinancePurchase> queryWrapper = QueryGenerator.initQueryWrapper(tfFinancePurchase, req.getParameterMap());
+		financeService.cansee(queryWrapper);
 		Page<TfFinancePurchase> page = new Page<TfFinancePurchase>(pageNo, pageSize);
 		IPage<TfFinancePurchase> pageList = tfFinancePurchaseService.page(page, queryWrapper);
 		return Result.ok(pageList);

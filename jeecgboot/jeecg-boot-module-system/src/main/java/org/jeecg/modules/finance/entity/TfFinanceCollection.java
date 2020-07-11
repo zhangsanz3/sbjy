@@ -67,10 +67,12 @@ public class TfFinanceCollection implements Serializable {
 	/**公司名称*/
 	@Excel(name = "公司名称", width = 15)
     @ApiModelProperty(value = "公司名称")
+    @Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     private java.lang.String tffcCompany;
 	/**项目名称*/
 	@Excel(name = "项目名称", width = 15)
     @ApiModelProperty(value = "项目名称")
+    @Dict(dictTable = "tf_project", dicText = "tfp_name", dicCode = "id")
     private java.lang.String tffcPname;
 	/**合同编号*/
 	@Excel(name = "合同编号", width = 15)

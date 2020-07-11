@@ -115,8 +115,7 @@ public class TfApplyController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfApply> queryWrapper = QueryGenerator.initQueryWrapper(tfApply, req.getParameterMap());
-		String userid = financeService.getLoginUser().getId();
-		//queryWrapper.eq("create_by",userid);
+		financeService.cansee(queryWrapper);
 		queryWrapper.orderByDesc("company","tfa_applytype","urgent","create_time","tfa_num");
 		Page<TfApply> page = new Page<TfApply>(pageNo, pageSize);
 		IPage<TfApply> pageList = tfApplyService.page(page, queryWrapper);
@@ -332,6 +331,7 @@ public class TfApplyController {
 		if(StringUtil.isNotEmpty(gbmfzr)){
 			map.put("gbmfzr", gbmfzr);
 		}
+
 		map.put("headline", apply.getTfaTitle());
 		map.put("money",apply.getTfaApplytotal());
 		map.put("urgent",apply.getUrgent());
