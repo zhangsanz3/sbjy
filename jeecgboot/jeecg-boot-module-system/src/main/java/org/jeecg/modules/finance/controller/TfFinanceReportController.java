@@ -134,7 +134,7 @@ public class TfFinanceReportController {
 		 tfFinanceReportService.updateById(lf);
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			lf = tfFinanceReportService.getById(lf.getId());
-			 addAmountByBook(lf.getTffrContract(),lf);
+			 addAmountByBook(lf);
 		 }
 		 return Result.ok("成功!");
 	 }
@@ -268,28 +268,35 @@ public class TfFinanceReportController {
 
 	 /***
 	  * 添加产值上报
-	  * @param tfsbCnum
 	  * @param tfFinanceReport
 	  */
-	 private void addAmountByBook(String tfsbCnum, TfFinanceReport tfFinanceReport){
-		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
-		 wrapper.eq("tfsb_cnum",tfsbCnum);
-		 tfStandingBookService.getOne(wrapper);
-		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-		 wrapper.setEntity(book);
-		 book.setTfsbOval(BigDecimalUtil.safeAdd(tfFinanceReport.getTffrAppval(), book.getTfsbOval()));
-		 //录入产值上报子表
-		 List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(tfFinanceReport.getId());
-		 for (TfCostobject obj : tfCostobjectList) {
+	 private void addAmountByBook(TfFinanceReport tfFinanceReport){
+		 List<TfCostobject> costlist = getcostlist(tfFinanceReport);
+		 for (TfCostobject costentity: costlist) {
+			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
+//			 wrapper.eq("tfsb_cnum",costentity.getTfcoContractnum());
+			 wrapper.eq("tfsb_cnum","ASHP-JA-2020-000012");
+			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
+			 BigDecimal oval = BigDecimalUtil.safeAdd(BigDecimal.ZERO,costentity.getTfcoMpval(), book.getTfsbOval());
+			 book.setTfsbOval(oval);
+			 wrapper.setEntity(book);
+			 //录入产值上报子表
 			 TfCostobject costboot = new TfCostobject();
 			 costboot.setTfcoInfotypeid(book.getId());
-			 costboot.setTfcoName(obj.getTfcoName());
-			 costboot.setTfcoMpval(obj.getTfcoMpval());
+			 costboot.setTfcoName(costentity.getTfcoName());
+			 costboot.setTfcoMpval(costentity.getTfcoMpval());
 			 tfCostobjectService.save(costboot);
+			 tfStandingBookService.updateById(book);
 		 }
-		 tfStandingBookService.update(wrapper);
+
+
 	 }
 
+	 private List<TfCostobject> getcostlist(TfFinanceReport tfFinanceReport) {
+		 QueryWrapper<TfCostobject> wrapper = new QueryWrapper<TfCostobject>();
+		 wrapper.eq("tfco_infotypeid",tfFinanceReport.getId());
+		 return tfCostobjectService.list(wrapper);
+	 }
 
 
 	 @AutoLog(value = "获取某个成本对象的数据")

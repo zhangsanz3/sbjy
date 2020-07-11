@@ -1,46 +1,44 @@
 package org.jeecg.modules.finance.controller;
 
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.util.*;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.Part;
-
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFDataFormat;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
+import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.ReflectHelper;
-import org.jeecg.modules.finance.entity.TfApply;
 import org.jeecg.modules.finance.entity.TfContract;
 import org.jeecg.modules.finance.entity.TfContractManagement;
 import org.jeecg.modules.finance.entity.TfStandingBook;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfContractManagementService;
-
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.extern.slf4j.Slf4j;
-
 import org.jeecg.modules.finance.service.ITfContractService;
 import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.system.util.StringUtil;
-import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecgframework.poi.util.ExcelUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import org.jeecg.common.aspect.annotation.AutoLog;
-import org.jeecg.common.aspect.annotation.PermissionData;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.util.*;
 
  /**
  * @Description: 合同管理
@@ -256,6 +254,11 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 for (Part p: parts) {
 			 part = p;
 		 }
+//		 Map<String,String> usermap = financeService.getUserMap();
+//		 Map<String,String> companymap = financeService.companyMap();
+		 Map<String,String> invoicecode = financeService.getDictByCode("");//发票
+
+
 		 String filename = part.getName();
 		 Workbook book = new XSSFWorkbook(part.getInputStream());
 		 Sheet sheet = book.getSheetAt(0);
@@ -281,7 +284,23 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 					 titlemap.put(j,cellval);
 				 	continue;
 				 }
-				 data.put(titlemap.get(j),cellval);
+				 String str = titlemap.get(j);
+
+				 if(!StringUtil.isNotEmpty(str)){
+				 	continue;
+				 }
+				 if(!StringUtil.isNotEmpty(cellval)){
+					 cellval = "";
+				 }
+				 str = titlemap.get(j).replaceAll("；",";");
+				 cellval = cellval.replaceAll("；","");
+//				 cellval = cellval.replaceAll("%","&");
+//				 if(str.equals("合同签字人")){
+//					str = "创建人";
+//					cellval =
+//				 }
+//				 cellval
+				 data.put(str,cellval);
 			 }
 			 //生成管理合同数据
 			 TfContractManagement manager = new TfContractManagement();
@@ -295,13 +314,35 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 TfStandingBook contractbook = new TfStandingBook();
 			 getMap(TfStandingBook.class,contractbook,data);
 //			 tfStandingBookService.save(contractbook);
+			 if(data.isEmpty()){
+				 continue;
+			 }
 			 datalist.add(data);
 		 }
-		 System.out.printf(JSONArray.toJSONString(datalist));
+		 int i = 0;
+		 for (Map<String,String> li : datalist) {
+
+
+//			 System.out.println(i++ + "-->"+JSONObject.toJSONString(li));
+		 }
+//		 System.out.println(JSONArray.toJSONString(datalist));
 
 		 return Result.ok();
 	 }
+
+
+	 public static void main(String[] args) {
+		 String str = "3.0E-4";
+		 BigDecimal decimal = new BigDecimal(str);
+		 DecimalFormat df = new DecimalFormat();
+		 String style = "0.00E000";
+		 df.applyPattern(style);
+		 System.out.printf(df.format(str));
+	 }
+
 	 private static String getKeyValue(Cell cell) {
+
+
 		 Object obj = null;
 		 switch (cell.getCellType()) {
 			 case Cell.CELL_TYPE_STRING:
@@ -311,7 +352,16 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				 obj = cell.getBooleanCellValue();
 				 break;
 			 case Cell.CELL_TYPE_NUMERIC:
-				 obj = cell.getNumericCellValue();
+					if(DateUtil.isCellDateFormatted(cell)){//日期
+						obj = String.valueOf(cell.getNumericCellValue());
+					}else{
+//						String formatType = cell.getCellStyle().getDataFormatString();
+//						obj = getKeyValue(cell);
+//						System.out.printf(obj.toString());
+
+						obj = cell.getNumericCellValue();
+
+					}
 				 break;
 			 case Cell.CELL_TYPE_FORMULA:
 				 try {
@@ -327,6 +377,34 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 return obj == null ? null : obj.toString().trim();
 	 }
 
+	 private String formatcell(Cell cell){
+		 String cellStr = "";
+		 if(cell != null) {
+String formatType = cell.getCellStyle().getDataFormatString(); // 如果是百分数，类型结果可能为 0%（保留整数） 或 0.00%（保留2位小数）；                            
+if (formatType.indexOf("%") != -1) {// 判断如果含百分号，则认为百分数类型
+// System.out.println(cols.get(j) + "数据类型：" + formatType );
+				 int baifenshuxiaoshuwei = 0;
+				 if(formatType.indexOf(".")!=-1) { // 判断包含小数点
+       baifenshuxiaoshuwei = formatType.substring(formatType.indexOf("."), formatType.indexOf("%")).length()-1; // 获取小数位数
+					 cellStr = "#.";
+					 for(int weishu=0;weishu<baifenshuxiaoshuwei;weishu++) {
+          cellStr += "0";
+					 }
+					 cellStr = new DecimalFormat(cellStr).format(cell.getNumericCellValue()*100) + "%"; // 保留对应位数百分号
+					 if(cellStr.startsWith(".")) {// 如果以.开头的，前面加0拼接；
+          cellStr = "0" + cellStr;
+					 }
+				 } else { // 不含小数点，直接四舍五入整数；
+       cellStr = Math.round(cell.getNumericCellValue()*100)+"%";
+				 }
+//System.out.println(cellStr);
+			 }else {// 普通类型                        
+				 cellStr = ExcelUtil.getCellValue(cell); // 自定义的读取其它格式数据的函数
+			 }
+		 }
+		 return cellStr;
+	 }
+	 
 	 public void getMap(Class clazz, Object obj,Map<String,String> dataMap){
 		 Field[]  fields = clazz.getFields();
 		 ReflectHelper reflectHelper = new ReflectHelper(obj);
