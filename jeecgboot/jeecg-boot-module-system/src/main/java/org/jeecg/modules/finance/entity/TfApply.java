@@ -151,4 +151,10 @@ public class TfApply implements Serializable {
 	@Excel(name = "权限", width = 15)
 	@ApiModelProperty(value = "权限")
 	private java.lang.String sys_org_code;
+	/**权限*/
+	@Excel(name = "经办部门", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
+	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @ApiModelProperty(value = "经办部门")
+	private java.lang.String jingban;
+	
 }

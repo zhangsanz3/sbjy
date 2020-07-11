@@ -16,6 +16,8 @@ import org.jeecg.modules.flow.service.IProcessService;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.entity.SysCheckRule;
 import org.jeecg.modules.system.entity.SysPermission;
+import org.jeecg.modules.system.entity.SysUser;
+import org.jeecg.modules.system.service.ISysUserService;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.HttpUtil;
 import org.jeecg.modules.system.util.JsonUtils;
@@ -46,6 +48,9 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 	private static final Logger logger = LoggerFactory.getLogger(ProcessServiceImpl.class);
 	@Autowired
 	private IFlowPositionUserService flowPositionUserService;
+	@Autowired
+	private ISysUserService sysUserService;
+	
 	@Transactional
 	@Override
     public String doStart(HttpServletRequest request, FlowInterface flowInterface) {
@@ -53,18 +58,35 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 		String processKey = request.getParameter("processKey");
 		String bsncode = request.getParameter("bsncode");
 		String company = request.getParameter("company");//根据公司id查找流程人员
+		String jingban = request.getParameter("jingban");//经办部门id
+		String zhuban = request.getParameter("zhuban");//预算所属部门id
 		String message = "发起成功";
 		Map<String, Object> map = new HashMap<String, Object>();
 		try {
 			/**
 			 * 取流程人员，可自定义
 			 * */
-			String userDefine = request.getParameter("userdefine");
-			if(StringUtil.isEmpty(userDefine)) {
+			if(StringUtil.isNotEmpty(company)) {
 				List<Map<String,Object>> maps  = flowPositionUserService.queryFlowUsers(company);
 				for (Map<String, Object> map2 : maps) {
 					map.put((String)map2.get("roleCode"), map2.get("userName"));
 				}
+			}
+			if(StringUtil.isNotEmpty(jingban)) {//经办部门负责人
+				String jbbmfzr = "";
+				List<SysUser> users =  sysUserService.list(new LambdaQueryWrapper<SysUser>().like(SysUser::getDepartIds, jingban));
+				if(users!=null) {
+					jbbmfzr = users.get(0).getId();
+				}
+				map.put("gbmfzr", jbbmfzr);
+			}
+			if(StringUtil.isNotEmpty(zhuban)) {//主管部门负责人
+				String zgbufzr = "";
+				List<SysUser> users =  sysUserService.list(new LambdaQueryWrapper<SysUser>().like(SysUser::getDepartIds, zhuban));
+				if(users!=null) {
+					zgbufzr = users.get(0).getId();
+				}
+				map.put("zgbufzr", zgbufzr);
 			}
 			/**
 			 * 处理不同ProcessKey的业务

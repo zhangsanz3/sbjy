@@ -148,5 +148,10 @@ public class TfApplyPage {
 	@ExcelCollection(name="差旅行程")
 	@ApiModelProperty(value = "差旅行程")
 	private List<TfTravelTrip> tfTravelTripList;
+	/**权限*/
+	@Excel(name = "经办部门", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
+	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @ApiModelProperty(value = "经办部门")
+	private java.lang.String jingban;
 	
 }

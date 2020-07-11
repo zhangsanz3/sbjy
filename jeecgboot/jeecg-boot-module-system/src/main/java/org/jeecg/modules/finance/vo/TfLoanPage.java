@@ -141,5 +141,9 @@ public class TfLoanPage {
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;
+	@Excel(name = "经办部门", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
+	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @ApiModelProperty(value = "经办部门")
+	private java.lang.String jingban;
 	
 }

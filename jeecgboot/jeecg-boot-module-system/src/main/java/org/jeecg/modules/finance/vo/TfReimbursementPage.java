@@ -201,5 +201,9 @@ public class TfReimbursementPage {
 	@ExcelCollection(name="预算科目")
 	@ApiModelProperty(value = "预算科目")
 	private List<TfCostobject> tfCostobjectList;
+	@Excel(name = "经办部门", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
+	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @ApiModelProperty(value = "经办部门")
+	private java.lang.String jingban;
 
 }
