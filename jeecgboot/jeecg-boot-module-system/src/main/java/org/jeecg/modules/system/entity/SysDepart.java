@@ -82,6 +82,7 @@ public class SysDepart implements Serializable {
 	/**更新人*/
 	private String updateBy;
 	/**简称*/
+	@Excel(name="简称/别名",width=15)
 	private String shortname;
 	/**更新日期*/
 	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")

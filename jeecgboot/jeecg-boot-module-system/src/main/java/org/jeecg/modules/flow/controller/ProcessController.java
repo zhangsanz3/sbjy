@@ -96,6 +96,7 @@ public class ProcessController {
 //			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey));
 			message = processService.doStart(request,flowInterface);
 		} catch (Exception e) {
+			e.printStackTrace();
 			message = "未知错误，启动失败，请联系管理员！";
 			return Result.error(message);
 		}

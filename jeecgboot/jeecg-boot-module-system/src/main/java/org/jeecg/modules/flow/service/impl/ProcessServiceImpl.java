@@ -75,16 +75,16 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			if(StringUtil.isNotEmpty(jingban)) {//经办部门负责人
 				String jbbmfzr = "";
 				List<SysUser> users =  sysUserService.list(new LambdaQueryWrapper<SysUser>().like(SysUser::getDepartIds, jingban));
-				if(users!=null) {
-					jbbmfzr = users.get(0).getId();
+				if(users!=null&&users.size()>0) {
+					jbbmfzr = users.get(0).getUsername();
 				}
 				map.put("gbmfzr", jbbmfzr);
 			}
 			if(StringUtil.isNotEmpty(zhuban)) {//主管部门负责人
 				String zgbufzr = "";
 				List<SysUser> users =  sysUserService.list(new LambdaQueryWrapper<SysUser>().like(SysUser::getDepartIds, zhuban));
-				if(users!=null) {
-					zgbufzr = users.get(0).getId();
+				if(users!=null&&users.size()>0) {
+					zgbufzr = users.get(0).getUsername();
 				}
 				map.put("zgbufzr", zgbufzr);
 			}
