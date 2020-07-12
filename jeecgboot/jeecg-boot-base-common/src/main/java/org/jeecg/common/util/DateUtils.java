@@ -654,4 +654,23 @@ public class DateUtils extends PropertyEditorSupport {
         calendar.setTime(getDate());
         return calendar.get(timeType);
     }
+    /**
+     * 任意类型的字符串转时间格式
+     * @param date
+     * @return
+     * @throws ParseException
+     */
+    public static Date parseStringToDate(String date) throws ParseException {
+        Date result;
+        String parse = date.replaceFirst("[0-9]{4}([^0-9]?)", "yyyy$1");
+        parse = parse.replaceFirst("^[0-9]{2}([^0-9]?)", "yy$1");
+        parse = parse.replaceFirst("([^0-9]?)[0-9]{1,2}([^0-9]?)", "$1MM$2");
+        parse = parse.replaceFirst("([^0-9]?)[0-9]{1,2}( ?)", "$1dd$2");
+        parse = parse.replaceFirst("( )[0-9]{1,2}([^0-9]?)", "$1HH$2");
+        parse = parse.replaceFirst("([^0-9]?)[0-9]{1,2}([^0-9]?)", "$1mm$2");
+        parse = parse.replaceFirst("([^0-9]?)[0-9]{1,2}([^0-9]?)", "$1ss$2");
+        DateFormat format = new SimpleDateFormat(parse);
+        result = format.parse(date);
+        return result;
+    }
 }

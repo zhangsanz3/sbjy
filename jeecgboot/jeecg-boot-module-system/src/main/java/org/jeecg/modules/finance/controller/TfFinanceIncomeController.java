@@ -102,7 +102,7 @@ public class TfFinanceIncomeController {
 		BeanUtils.copyProperties(tfFinanceIncomePage, tfFinanceIncome);
 		String num = financeService.getNum("JS",tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiPname(),tfFinanceIncomeService.count(getnumwapper(tfFinanceIncome.getTffiCompany()))+"");
 		tfFinanceIncome.setTffiNum(num);
-		tfFinanceIncome.setFlowkey(financeService.companyShortName(tfFinanceIncome.getTffiCompany()).toLowerCase()+ Constants.INCOME);
+		tfFinanceIncome.setFlowkey(financeService.getshortflowkey(tfFinanceIncome.getTffiCompany(),Constants.INCOME));
 		tfFinanceIncomeService.saveMain(tfFinanceIncome, tfFinanceIncomePage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}

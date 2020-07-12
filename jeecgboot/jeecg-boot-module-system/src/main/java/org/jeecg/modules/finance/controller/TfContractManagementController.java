@@ -43,6 +43,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.text.ParseException;
 import java.util.*;
 
  /**
@@ -245,71 +246,6 @@ public class TfContractManagementController extends JeecgController<TfContractMa
         return super.importExcel(request, response, TfContractManagement.class);
     }
 
-
-	 public static void main(String[] args) throws IOException {
-		 FileInputStream in = new FileInputStream("C:\\Users\\Rabbit\\Desktop\\哈尔滨盛邦基业旅游发展有限公司合同台账 2020.6月.xlsx");
-		 Workbook book = new XSSFWorkbook(in);
-		 Sheet sheet = book.getSheetAt(0);
-		 int rowsize = sheet.getLastRowNum();
-		 Map<Integer,String> titlemap = new HashMap<>();
-		 List<Map<String,String>> datalist = new ArrayList<>();
-		 for (int i = 0; i < rowsize; i++) {
-			 Row row = sheet.getRow(i);
-			 Map<String,String> data = new HashMap<>();
-			 for (int j = 0; j < row.getLastCellNum(); j++) {
-				 Cell cell = row.getCell(j);
-				 String cellval = getKeyValue(cell);
-				 if(i ==0){
-					 if(cellval == null){
-						 continue;
-					 }
-					 if(cellval.equals("已付款")){
-						 cellval = "已付金额";
-					 }
-					 if(cellval.equals("未付款")){
-						 cellval = "未付金额";
-					 }
-					 cellval = cellval.trim();
-					 titlemap.put(j,cellval);
-					 continue;
-				 }
-				 String str = titlemap.get(j);
-
-				 if(!StringUtil.isNotEmpty(str)){
-					 continue;
-				 }
-				 if(!StringUtil.isNotEmpty(cellval)){
-					 cellval = "";
-				 }
-				 str = titlemap.get(j).replaceAll("；",";");
-				 cellval = cellval.replaceAll("；","");
-//				 cellval = cellval.replaceAll("%","&");
-//				 if(str.equals("合同签字人")){
-//					str = "创建人";
-//					cellval =
-//				 }
-//				 cellval
-				 data.put(str,cellval);
-			 }
-			 //生成管理合同数据
-			 TfContractManagement manager = new TfContractManagement();
-			 getMap(TfContractManagement.class,manager,data);
-//			 tfContractManagementService.save(manager);
-			 //生成合同数据
-			 TfContract contract = new TfContract();
-			 getMap(TfContract.class,contract,data);
-//			 tfContractService.save(contract);
-			 //生成合同台账数据
-			 TfStandingBook contractbook = new TfStandingBook();
-			 getMap(TfStandingBook.class,contractbook,data);
-//			 tfStandingBookService.save(contractbook);
-			 if(data.isEmpty()){
-				 continue;
-			 }
-			 datalist.add(data);
-		 }
-
-	 }
 	 /**
 	  *
 	  * 合同导入
@@ -327,8 +263,8 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 usermap = financeService.getUserMap();
 		 companymap = financeService.companyMap();
 		 projectmap = financeService.projectmap();
-		 invoicecode = financeService.getDictByCode("Invoicetype");//发票
-		 companymap = financeService.getDictByCode("contracttype");//合同分类
+		 invoicecode = reversal(financeService.getDictByCode("Invoicetype"));//发票
+		 contracttype = reversal(financeService.getDictByCode("contracttype"));//合同分类
 		 partbmap = financeService.getpartBmap();//合作单位
 
 		 String filename = part.getName();
@@ -336,29 +272,43 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 Sheet sheet = book.getSheetAt(0);
 		 int rowsize = sheet.getLastRowNum();
 		 Map<Integer,String> titlemap = new HashMap<>();
-		 List<Map<String,String>> datalist = new ArrayList<>();
+		 List<Map<String,Object>> datalist = new ArrayList<>();
 		 for (int i = 0; i < rowsize; i++) {
 			Row row = sheet.getRow(i);
-			Map<String,String> data = new HashMap<>();
+			Map<String,Object> data = new HashMap<>();
 			 for (int j = 0; j < row.getLastCellNum(); j++) {
 				 Cell cell = row.getCell(j);
+				 if(i != 0 && j == 22 && StringUtil.isNotEmpty(cell)){
+					 String str = titlemap.get(j);
+					 try{
+						 data.put(str,cell.getDateCellValue());
+					 }catch (Exception e){
+
+					 }
+					 continue;
+				 }
 				 String cellval = getKeyValue(cell);
-				 cellval = cellval.trim();
 				 if(i ==0){
-				 	if(cellval == null){
-				 		continue;
-					}
-				 	if(cellval.equals("已付款")){
-						cellval = "已付金额";
-					}
+					 if(cellval == null){
+						 continue;
+					 }
+					 cellval = cellval.trim();
+					 if(cellval.equals("已付款")){
+						 cellval = "已付金额";
+					 }
 					 if(cellval.equals("未付款")){
 						 cellval = "未付金额";
 					 }
+					 if(cellval.equals("合同签字人")){
+					 	cellval = "创建人";
+					 }
+					 if(cellval.equals("合同签订时间")){
+						 cellval = "签订时间";
+					 }
 					 titlemap.put(j,cellval);
-				 	continue;
+					 continue;
 				 }
 				 String str = titlemap.get(j);
-
 				 if(!StringUtil.isNotEmpty(str)){
 				 	continue;
 				 }
@@ -372,21 +322,36 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 //					str = "创建人";
 //					cellval =
 //				 }
-//				 cellval
-				 data.put(str,cellval);
+				 Object dataval = cellval;
+				 if(StringUtil.isNotEmpty(cellval)){
+					 if(str.contains("金额") || str.equals("合同不含税价") || str.equals("进项税额") || str.equals("发票不含税价") || str.equals("发票进项税")){
+						 dataval = new BigDecimal(cellval);
+					 }
+					 if(str.equals("签订时间")){
+						 try {
+							 dataval = DateUtils.parseStringToDate(str);
+						 } catch (ParseException e) {
+							 e.printStackTrace();
+						 }
+					 }
+				 }
+				 data.put(str,dataval);
+			 }
+			 if(data.isEmpty()) {
+				 continue;
 			 }
 			 //生成管理合同数据
 			 TfContractManagement manager = new TfContractManagement();
 			 getMap(TfContractManagement.class,manager,data);
-//			 tfContractManagementService.save(manager);
+			 tfContractManagementService.save(manager);
 			 //生成合同数据
 			 TfContract contract = new TfContract();
 			 getMap(TfContract.class,contract,data);
-//			 tfContractService.save(contract);
+			 tfContractService.save(contract);
 			 //生成合同台账数据
 			 TfStandingBook contractbook = new TfStandingBook();
 			 getMap(TfStandingBook.class,contractbook,data);
-//			 tfStandingBookService.save(contractbook);
+			 tfStandingBookService.save(contractbook);
 			 if(data.isEmpty()){
 				 continue;
 			 }
@@ -401,15 +366,32 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 return Result.ok();
 	 }
 
+	 private Map<String, String> reversal(Map<String, String> map) {
+		 Map<String, String> result = new HashMap<>();
+	 	Set<String> set = map.keySet();
+		 for (String key: set) {
+			 result.put(map.get(key),key);
+		 }
+	 	return result;
+	 }
+
 
 	 private static String getKeyValue(Cell cell) {
 		 if(cell == null) {
 			 return null;
 		 }
 		 Object obj = null;
+
 		 switch (cell.getCellType()) {
 			 case Cell.CELL_TYPE_STRING:
 				 obj = cell.getStringCellValue();
+//				 if(obj.toString().contains("年") && obj.toString().length() < 10){
+//					 try {
+//						 obj = DateUtils.parseStringToDate(obj.toString());
+//					 } catch (ParseException e) {
+//						 obj = cell.getStringCellValue();
+//					 }
+//				 }
 				 break;
 			 case Cell.CELL_TYPE_BOOLEAN:
 				 obj = cell.getBooleanCellValue();
@@ -448,8 +430,11 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	 private static Map<String,String> invoicecode = new HashMap<>();
 	 private static Map<String,String> contracttype = new HashMap<>();
 	 private static Map<String,String> partbmap = new HashMap<>();
-	 
-	 public static void getMap(Class clazz, Object obj,Map<String,String> dataMap){
+
+	 public static void getMap(Class clazz, Object obj,Map<String,Object> dataMap){
+	 	if(dataMap == null){
+	 		return;
+		}
 		 Field[]  fields = PoiPublicUtil.getClassFields(clazz);
 		 ReflectHelper reflectHelper = new ReflectHelper(obj);
 		 for (Field field: fields ) {
@@ -462,8 +447,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 	continue;
 			 }
 			 try {
-			 	String val = dataMap.get(fieldname);
-				 System.out.println("------>" + val);
+				 Object val = dataMap.get(fieldname);
+			 	if(!StringUtil.isNotEmpty(val)){
+			 		continue;
+				}
 			 	if(fieldname.equals("发票类型")){
 					val = invoicecode.get(val);
 				}
@@ -476,11 +463,13 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				 if(fieldname.equals("项目名称")){
 					 val = projectmap.get(val);
 				 }
-				 if(fieldname.equals("乙方单位")){
-					 val = invoicecode.get(val);
+				 if(fieldname.equals("乙方单位")) {
+					 val = partbmap.get(val);
 				 }
-				 System.out.println(val);
-				 reflectHelper.setMethodValue(fieldname,val);
+				 if(fieldname.equals("创建人")) {
+					 val = usermap.get(val);
+				 }
+				 reflectHelper.setMethodValue(field.getName(),val);
 			 }catch (Exception e){
 			 	continue;
 			 }

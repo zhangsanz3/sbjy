@@ -453,4 +453,9 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         queryWrapper.eq("create_by",getLoginUser().getUsername());
     }
+
+    @Override
+    public String getshortflowkey(String company, String bsncode) {
+        return (companyShortName(company) + bsncode).toLowerCase();
+    }
 }

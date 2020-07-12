@@ -82,4 +82,6 @@ public interface IFinanceService {
     Map<String, String> projectmap();
 
     void cansee(QueryWrapper<?> queryWrapper);
+
+    String getshortflowkey(String company, String bsncode);
 }

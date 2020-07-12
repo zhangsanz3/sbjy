@@ -105,7 +105,7 @@ public class TfNuclearAccountsController {
 		BeanUtils.copyProperties(tfNuclearAccountsPage, tfNuclearAccounts);
 		String num = financeService.getNum("HZ",tfNuclearAccountsPage.getTfnaCompany(), tfNuclearAccountsPage.getTfnaPname(),tfNuclearAccountsService.count(getnumwapper(tfNuclearAccountsPage.getTfnaCompany()))+"");
 		tfNuclearAccounts.setTfnaNum(num);
-		tfNuclearAccounts.setFlowkey(Constants.ACCOUNTS);
+		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
 		tfNuclearAccountsService.saveMain(tfNuclearAccounts, tfNuclearAccountsPage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
