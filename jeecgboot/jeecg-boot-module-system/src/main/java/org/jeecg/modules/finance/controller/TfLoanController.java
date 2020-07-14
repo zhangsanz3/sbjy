@@ -139,7 +139,7 @@ public class TfLoanController {
 			 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum());
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
-			 addCashier(lf);
+			 addMsg(lf);
 		 }
 		 return Result.ok("成功!");
 	 }
@@ -339,23 +339,15 @@ public class TfLoanController {
 	 /**
 	  * 添加到出纳表
 	  */
-	 private void addCashier(TfLoan loan ){
-	 	if(loan == null){
-	 		loan = tfLoanService.getById(loan.getId());
-		}
-		 TfFinancePending pending = new TfFinancePending();
-		 pending.setTffpAmount(loan.getTflAmount());
-		 pending.setTffpBilltype(loan.getBsncode());
-		 pending.setTffpCompany(loan.getTflCompany());
-		 String cashierId = financeService.getCashierId(loan.getTflCompany());
-
-		 pending.setTffpUser(cashierId);
-		 pending.setTffpStatus(Constants.STATUS_TODO);
-		 pending.setTffpTitle(loan.getTflTitle());
-		 pending.setTffpNum(loan.getTflNum());
-		 tfFinancePendingService.save(pending);
+	 private void addMsg(TfLoan loan) {
+		 if (loan == null) {
+			 loan = tfLoanService.getById(loan.getId());
+		 }
+		 //出纳
+		 financeService.addCashierTodo(loan.getTflAmount(), loan.getBsncode(), loan.getTflCompany(), loan.getTflTitle(), loan.getTflNum());
+		 //提醒
+		 financeService.tipmsg(loan.getId(),loan.getTflNum(),loan.getTflTitle(),loan.getCreateBy(),loan.getBsncode(),null);
 	 }
-
     /**
     * 通过excel导入数据
     *

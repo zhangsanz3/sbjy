@@ -19,6 +19,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
 import org.jeecg.modules.finance.entity.TfBillmsg;
+import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfBillmsgService;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
@@ -49,7 +50,8 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 public class TfBillmsgController extends JeecgController<TfBillmsg, ITfBillmsgService> {
 	@Autowired
 	private ITfBillmsgService tfBillmsgService;
-	
+	 @Autowired
+	 private IFinanceService financeService;
 	/**
 	 * 分页列表查询
 	 *
@@ -68,6 +70,7 @@ public class TfBillmsgController extends JeecgController<TfBillmsg, ITfBillmsgSe
 								   HttpServletRequest req) {
 		QueryWrapper<TfBillmsg> queryWrapper = QueryGenerator.initQueryWrapper(tfBillmsg, req.getParameterMap());
 		Page<TfBillmsg> page = new Page<TfBillmsg>(pageNo, pageSize);
+		financeService.cansee(queryWrapper);
 		IPage<TfBillmsg> pageList = tfBillmsgService.page(page, queryWrapper);
 		return Result.ok(pageList);
 	}

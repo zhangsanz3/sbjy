@@ -59,4 +59,8 @@ public interface FinanceMapper {
     List<TfFinanceRelationship> getpartb();
 
     List<TfProject> getproject();
+
+    void savebillmsg(TfBillmsg msg);
+
+    void savePending(TfFinancePending pending);
 }

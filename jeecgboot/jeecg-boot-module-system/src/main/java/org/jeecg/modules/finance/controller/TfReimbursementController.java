@@ -147,7 +147,7 @@ public class TfReimbursementController {
 			 financeService.addFlowing(lf.getTfrAmount(),lf.getBsncode(),lf.getId(),lf.getCompany(),lf.getTfrApplynum(),lf.getTfrContractno());
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
-			 addCashier(lf);
+			 addMsg(lf);
 		 }
 		 return Result.ok("成功!");
 	 }
@@ -452,16 +452,11 @@ public class TfReimbursementController {
 	 /**
 	  * 添加到出纳表
 	  */
-	 private void addCashier(TfReimbursement tfReimbursement ){
-		 TfFinancePending pending = new TfFinancePending();
-		 pending.setTffpAmount(tfReimbursement.getTfrAmount());
-		 pending.setTffpBilltype(tfReimbursement.getBsncode());
-		 pending.setTffpCompany(tfReimbursement.getCompany());
-		 pending.setTffpUser(financeService.getCashierId(tfReimbursement.getCompany()));
-		 pending.setTffpStatus(Constants.STATUS_TODO);
-		 pending.setTffpTitle(tfReimbursement.getTfrTitle());
-		 pending.setTffpNum(tfReimbursement.getTfrNum());
-		 tfFinancePendingService.save(pending);
+	 private void addMsg(TfReimbursement lf ){
+		 //出纳
+		 financeService.addCashierTodo(lf.getTfrAmount(), lf.getBsncode(), lf.getCompany(), lf.getTfrTitle(), lf.getTfrNum());
+		 //提醒
+		 financeService.tipmsg(lf.getId(),lf.getTfrNum(),lf.getTfrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
 	 }
 
     /**

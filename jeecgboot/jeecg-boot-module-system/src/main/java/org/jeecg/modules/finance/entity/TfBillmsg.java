@@ -82,6 +82,9 @@ public class TfBillmsg implements Serializable {
     @Excel(name = "业务类型", width = 15)
     @ApiModelProperty(value = "业务类型")
     private java.lang.String bsncode;
-
+    /**编号*/
+    @Excel(name = "编号", width = 15)
+    @ApiModelProperty(value = "编号")
+    private java.lang.String tfbNum;
 
 }

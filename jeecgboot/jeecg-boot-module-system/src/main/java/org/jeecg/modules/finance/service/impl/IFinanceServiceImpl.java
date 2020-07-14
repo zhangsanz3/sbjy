@@ -458,4 +458,53 @@ public class IFinanceServiceImpl implements IFinanceService {
     public String getshortflowkey(String company, String bsncode) {
         return (companyShortName(company) + bsncode).toLowerCase();
     }
+
+    /**
+     * 单据审批玩提醒
+     * @param infotypeid
+     * @param num
+     * @param title
+     * @param createBy
+     * @param bsncode
+     * @param url
+     */
+    @Override
+    public void tipmsg(String infotypeid, String num, String title, String createBy, String bsncode, String url){
+       try{
+           TfBillmsg msg = new TfBillmsg();
+           msg.setId(UUID.randomUUID().toString().replaceAll("-",""));
+           msg.setBsncode(bsncode);
+           msg.setTfbInfotypeid(infotypeid);
+           msg.setTfbUrl(url);
+           msg.setTfbTitle(title);
+           msg.setTfbContxt("您的单据审批完成!");
+           msg.setTfbUser(createBy);
+           msg.setTfbNum(num);
+           financeMapper.savebillmsg(msg);
+       }catch (Exception e){
+
+       }
+    }
+
+    /**
+     * 出纳待办
+     */
+    @Override
+    public void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num){
+        try{
+            TfFinancePending pending = new TfFinancePending();
+            pending.setId(UUID.randomUUID().toString().replaceAll("-",""));
+            pending.setTffpAmount(amount);
+            pending.setTffpBilltype(bsncode);
+            pending.setTffpCompany(companyid);
+            pending.setTffpUser(getCashierId(companyid));
+            pending.setTffpStatus(Constants.STATUS_TODO);
+            pending.setTffpTitle(title);
+            pending.setTffpNum(num);
+            financeMapper.savePending(pending);
+        }catch (Exception e){
+
+        }
+
+    }
 }

@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.controller;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -122,6 +123,12 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		lf =  tfFinanceSettlementService.getById(lf.getId());
 		if(lf.equals(Constants.FLOWABLE_PASS)){//
 			addAmountByBook(lf.getTffsContract(), lf);
+			//出纳
+			financeService.addCashierTodo(lf.getTffsAmount(), lf.getBsncode(), lf.getTffsCompany(), lf.getTffsTitle(), lf.getTffsNum());
+			//提醒
+			if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+				financeService.tipmsg(lf.getId(),lf.getTffsNum(),lf.getTffsTitle(),lf.getCreateBy(),lf.getBsncode(),null);
+			}
 		}
 		return Result.ok("成功!");
 	}

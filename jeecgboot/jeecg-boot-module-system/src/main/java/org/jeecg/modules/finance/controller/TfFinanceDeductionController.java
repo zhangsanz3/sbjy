@@ -122,7 +122,14 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 	 public Result<?> updatestatus(TfFinanceDeduction tfFinanceDeduction) {
 		 tfFinanceDeductionService.updateById(tfFinanceDeduction);
 		 //入合同台账
+		 tfFinanceDeduction = tfFinanceDeductionService.getById(tfFinanceDeduction.getId());
 		 addbook(tfFinanceDeduction);
+		 //出纳
+		 financeService.addCashierTodo(tfFinanceDeduction.getTffdAmount(), tfFinanceDeduction.getBsncode(), tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffcTitle(), tfFinanceDeduction.getTffcNum());
+		 //提醒
+		 if(tfFinanceDeduction.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+			 financeService.tipmsg(tfFinanceDeduction.getId(),tfFinanceDeduction.getTffcNum(),tfFinanceDeduction.getTffcTitle(),tfFinanceDeduction.getCreateBy(),tfFinanceDeduction.getBsncode(),null);
+		 }
 		 return Result.ok("成功!");
 	 }
 
@@ -244,7 +251,6 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 //	 }
 
 	 private void addbook(TfFinanceDeduction lf){
-		 lf = tfFinanceDeductionService.getById(lf.getId());
 		 //入合同台账
 		 String contractnum = lf.getTffdCnum();
 		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();

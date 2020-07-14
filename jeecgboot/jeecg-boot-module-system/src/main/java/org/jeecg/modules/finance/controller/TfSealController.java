@@ -110,8 +110,11 @@ public class TfSealController extends JeecgController<TfSeal, ITfSealService> {
 	  *
 	  * @return
 	  */
-	 public Result<?> updatestatus(TfSeal tfSeal) {
-		 tfSealService.updateById(tfSeal);
+	 public Result<?> updatestatus(TfSeal lf) {
+		 tfSealService.updateById(lf);
+		 lf = tfSealService.getById(lf.getId());
+		 //提醒
+		 financeService.tipmsg(lf.getId(),lf.getTfsNum(),lf.getTfsTitle(),lf.getCreateBy(),lf.getBsncode(),null);
 		 return Result.ok("成功!");
 	 }
 

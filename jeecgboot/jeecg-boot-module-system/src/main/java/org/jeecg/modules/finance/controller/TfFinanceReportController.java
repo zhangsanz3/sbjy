@@ -136,11 +136,27 @@ public class TfFinanceReportController {
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			lf = tfFinanceReportService.getById(lf.getId());
 			 addAmountByBook(lf);
+			 //出纳
+			 List<TfCostobject> costlist = getcostlist(lf);
+			 BigDecimal allamount = getcostall(costlist);
+			 financeService.addCashierTodo(BigDecimal.ZERO, lf.getBsncode(), lf.getCompany(), lf.getTffrTitle(), lf.getTffrNum());
+			 //提醒
+			 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+				 financeService.tipmsg(lf.getId(),lf.getTffrNum(),lf.getTffrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
+			 }
 		 }
 		 return Result.ok("成功!");
 	 }
 
-	/**
+	 private BigDecimal getcostall(List<TfCostobject> costlist) {
+	 	BigDecimal all = BigDecimal.ZERO;
+		 for ( TfCostobject costobj : costlist) {
+			 all = BigDecimalUtil.safeAdd(all,costobj.getTfcoCumulativeval());
+		 }
+	 	return all;
+	 }
+
+	 /**
 	 *  编辑
 	 *
 	 * @param tfFinanceReportPage

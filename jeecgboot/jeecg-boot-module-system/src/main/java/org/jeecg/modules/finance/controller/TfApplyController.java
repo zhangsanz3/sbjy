@@ -372,16 +372,23 @@ public class TfApplyController {
 	 */
 	public Result<?> updatestatus(TfApply tfApply) {
 		tfApplyService.updateById(tfApply);
-		addPurchase(tfApply);
+		String id = tfApply.getId();
+		if(StringUtils.isNotEmpty(id)) {
+			tfApply = tfApplyService.getById(id);
+			addPurchase(tfApply);
+			//出纳
+			financeService.addCashierTodo(tfApply.getTfaApplytotal(), tfApply.getBsncode(), tfApply.getCompany(), tfApply.getTfaTitle(), tfApply.getTfaNum());
+			//提醒
+			if(tfApply.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+				financeService.tipmsg(tfApply.getId(),tfApply.getTfaNum(),tfApply.getTfaTitle(),tfApply.getCreateBy(),tfApply.getBsncode(),null);
+			}
+		}
+
+
 		return Result.ok("编辑成功!");
 	}
 
 	private void addPurchase(TfApply apply){
-		String id = apply.getId();
-		if(StringUtils.isEmpty(id)) {
-			return;
-		}
-		apply = tfApplyService.getById(id);
 		String type = apply.getTfaPurchase();
 		if(type.equals(Constants.PURCHASE_NOTHING)){//没有
 			return;
@@ -396,7 +403,7 @@ public class TfApplyController {
 		TfBillmsg msg = new TfBillmsg();
 		String url = "/finance/tfApply/queryById?id="+apply.getId();//单据信息
 		msg.setBsncode(Constants.APPLY);
-		msg.setTfbInfotypeid(id);
+		msg.setTfbInfotypeid(apply.getId());
 		msg.setTfbUrl(url);
 		msg.setTfbTitle(apply.getTfaTitle());
 		msg.setTfbContxt("您有物品需要采购");

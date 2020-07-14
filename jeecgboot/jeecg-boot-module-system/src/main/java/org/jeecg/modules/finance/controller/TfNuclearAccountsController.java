@@ -124,7 +124,12 @@ public class TfNuclearAccountsController {
 	 public Result<?> updatestatus(TfNuclearAccounts lf) {
 		 tfNuclearAccountsService.updateById(lf);
 		 lf = tfNuclearAccountsService.getById(lf.getId());
-		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){}
+		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+		 	//出纳
+			 financeService.addCashierTodo(lf.getTfnaAuditedamount(), lf.getBsncode(), lf.getTfnaCompany(), lf.getTfnaTitle(), lf.getTfnaNum());
+			 //提醒
+			 financeService.tipmsg(lf.getId(),lf.getTfnaNum(),lf.getTfnaTitle(),lf.getCreateBy(),lf.getBsncode(),null);
+		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE) || lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK)){
 			 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
 		 	//添加到流水

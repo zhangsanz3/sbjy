@@ -84,4 +84,8 @@ public interface IFinanceService {
     void cansee(QueryWrapper<?> queryWrapper);
 
     String getshortflowkey(String company, String bsncode);
+
+    void tipmsg(String infotypeid, String num, String title, String createBy, String bsncode, String url);
+
+    void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num);
 }

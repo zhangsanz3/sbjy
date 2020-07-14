@@ -123,7 +123,14 @@ public class TfContractController {
 	  */
 	 public Result<?> updatestatus(TfContract tfContract) {
 		 tfContractService.updateById(tfContract);
+		 tfContract = tfContractService.getById(tfContract.getId());
 		 addContract(tfContract);
+		 //出纳
+		 financeService.addCashierTodo(tfContract.getTfcAmount(), tfContract.getBsncode(), tfContract.getTfcCompany(), tfContract.getTfcContractname(), tfContract.getTfcProjectnum());
+		 //提醒
+		 if(tfContract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+			 financeService.tipmsg(tfContract.getId(),tfContract.getTfcProjectnum(),tfContract.getTfcContractname(),tfContract.getCreateBy(),tfContract.getBsncode(),null);
+		 }
 		 return Result.ok("编辑成功!");
 	 }
 
@@ -252,7 +259,6 @@ public class TfContractController {
 	  * 审批完成后入合同台账
 	  */
 	 private void addContract(TfContract TfContract){
-		 TfContract = tfContractService.getById(TfContract.getId());
 		 try {
 			 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
 			 queryWrapper.eq("tfsb_cnum",TfContract.getTfcProjectnum());
