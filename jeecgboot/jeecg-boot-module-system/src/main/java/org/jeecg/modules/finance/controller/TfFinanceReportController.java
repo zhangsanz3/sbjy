@@ -275,8 +275,7 @@ public class TfFinanceReportController {
 		 List<TfCostobject> costlist = getcostlist(tfFinanceReport);
 		 for (TfCostobject costentity: costlist) {
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
-//			 wrapper.eq("tfsb_cnum",costentity.getTfcoContractnum());
-			 wrapper.eq("tfsb_cnum","ASHP-JA-2020-000012");
+			 wrapper.eq("tfsb_cnum",costentity.getTfcoContractnum());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 			 BigDecimal oval = BigDecimalUtil.safeAdd(BigDecimal.ZERO,costentity.getTfcoMpval(), book.getTfsbOval());
 			 book.setTfsbOval(oval);
