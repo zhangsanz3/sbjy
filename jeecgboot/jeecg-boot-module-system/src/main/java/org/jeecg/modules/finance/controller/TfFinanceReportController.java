@@ -319,11 +319,11 @@ public class TfFinanceReportController {
 	 @ApiOperation(value="获取某个成本对象的数据", notes="获取某个成本对象的数据")
 	 @GetMapping(value = "/queryCostByCostObj")
 	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum, @RequestParam(name="costObj",required=true) String costObj) {
-		 QueryWrapper<TfContract> wrapper = new QueryWrapper<TfContract>();
-		 wrapper.eq("tfc_projectnum",contractnum);
-		 tfContractService.getOne(wrapper);
-		 TfContract tfContract = tfContractService.getOne(wrapper);
-		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(tfContract.getId(), costObj);
+//		 QueryWrapper<TfContract> wrapper = new QueryWrapper<TfContract>();
+//		 wrapper.eq("tfc_projectnum",contractnum);
+//		 tfContractService.getOne(wrapper);
+//		 TfContract tfContract = tfContractService.getOne(wrapper);
+		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(contractnum, costObj);
 		 BigDecimal tfcoMrepval = BigDecimal.ZERO; //本月上报产值
 		 BigDecimal tfcoMpval = BigDecimal.ZERO; //本月审核产值
 		 for (TfCostobject costobj :  costlist) {

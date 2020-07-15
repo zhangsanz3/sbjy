@@ -13,7 +13,7 @@
 		FROM  tf_costobject
 		WHERE
 			 tfco_infotypeid = #{mainId} 	</select>
-    <select id="queryCostByCostObj" resultType="org.jeecg.modules.finance.entity.TfCostobject">
+    <select id="queryCostByCostObj" parameterType="java.lang.String" resultType="org.jeecg.modules.finance.entity.TfCostobject">
 		 SELECT
 			o.*
 		 FROM
@@ -22,9 +22,9 @@
 		 tf_costobject o
 		 on r.id = o.tfco_infotypeid
 		 WHERE
-		 r.tffr_contract =#{id}
+		 o.tfco_contractnum = #{id}
 		 and
-		 o.tfco_name =#{obj}
+		 o.tfco_name = #{obj}
 		 and
 		 r.flowstatus = '2'
 	</select>

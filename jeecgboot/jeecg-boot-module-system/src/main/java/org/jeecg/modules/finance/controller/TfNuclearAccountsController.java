@@ -157,7 +157,7 @@ public class TfNuclearAccountsController {
 		if(tfNuclearAccountsEntity==null) {
 			return Result.error("未找到对应数据");
 		}
-		tfNuclearAccounts.setFlowkey(Constants.ACCOUNTS);
+		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
 		tfNuclearAccountsService.updateMain(tfNuclearAccounts, tfNuclearAccountsPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}
