@@ -331,7 +331,7 @@ public class TfApplyController {
 		if(StringUtil.isNotEmpty(gbmfzr)){
 			map.put("gbmfzr", gbmfzr);
 		}
-
+		map.put("plan", apply.getTfaPlan());//预算内外
 		map.put("headline", apply.getTfaTitle());
 		map.put("money",apply.getTfaApplytotal());
 		map.put("urgent",apply.getUrgent());
