@@ -106,16 +106,22 @@ public class IFinanceServiceImpl implements IFinanceService {
         if(apply != null){
             return getFlowKey(apply, Constants.REIMBURSEMENT, null);
         }
+
         /**
          *半截合同的借款和报销
          */
+        //合同类型获取请示类型
+        Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
+        String code = map.get(contract.getTfcProjectclassify());
         String flowKey = null;
         if(Constants.JT_COMPANY_ID.equals(contract.getTfcCompany())){//集团审批
+            String [] codearr = code.split(",");
+            if(codearr.length == 2 && codearr[1].equals(Constants.GZSB)){//集团的特殊审批流
+                return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT+codearr[1]).toLowerCase();
+            }
             return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT).toLowerCase();
         }
         ///生成合同编码,没有计划外的审批
-        Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
-        String code = map.get(contract.getTfcProjectclassify());
         if (StringUtil.isNotEmpty(code)) {
             String pCode = companyShortName(apply.getCompany()).toLowerCase();
             flowKey = pCode + Constants.REIMBURSEMENT + code.replace("_","");
@@ -131,12 +137,6 @@ public class IFinanceServiceImpl implements IFinanceService {
      */
     @Override
     public String getFlowKey(TfApply apply, String bsncode, String contractnum){
-        if(Constants.JT_COMPANY_ID.equals(apply.getCompany())){//集团审批
-            return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
-        }
-        if(StringUtil.isNotEmpty(apply.getTfaPlan()) && apply.getTfaPlan().equals(Constants.PLAN_OUT)){//计划外
-           return outplanCode(bsncode,apply,contractnum);
-        }
         String [] ids = apply.getTfaApplytype().split(",");
         String code = null;
         for ( String id : ids) {
@@ -145,6 +145,17 @@ public class IFinanceServiceImpl implements IFinanceService {
                 break;
             }
         }
+        if(Constants.JT_COMPANY_ID.equals(apply.getCompany())){//集团审批
+            String [] codearr = code.split(",");
+            if(codearr.length == 2 && codearr[1].equals(Constants.GZSB)){//集团的特殊审批流
+                return (Constants.JT_APPROVAL.replace("_","")+bsncode+codearr[1]).toLowerCase();
+            }
+            return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
+        }
+        if(StringUtil.isNotEmpty(apply.getTfaPlan()) && apply.getTfaPlan().equals(Constants.PLAN_OUT)){//计划外
+           return outplanCode(bsncode,apply,contractnum);
+        }
+
 
 
         String pCode = companyShortName(apply.getCompany()).toLowerCase();
