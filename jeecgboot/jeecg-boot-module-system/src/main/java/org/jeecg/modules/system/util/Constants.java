@@ -42,4 +42,5 @@ public class Constants {
     public static final String APPLY = "apply";//请示
     public static final String CONTRACT_TYPE_DICT = "hafcontractcode";//半截合同对应的请示类型的编码
     public static final String OTUPLAN_APPROVAL_DICT = "otuplanapprovaldict";//计划外射你刘的code编码
+    public static final String SP = "SP";//收票管理
 }

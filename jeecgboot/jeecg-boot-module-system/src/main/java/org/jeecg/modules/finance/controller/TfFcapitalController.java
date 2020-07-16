@@ -97,9 +97,10 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 	@ApiOperation(value="资金-添加", notes="资金-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFcapital tfFcapital) {
-		String num = financeService.getNum("ZJ",tfFcapital.getTffcCompany(),tfFcapital.getTffcProjectname(),tfFcapitalService.count(getnumwapper(tfFcapital.getTffcCompany()))+"");
-		tfFcapital.setTffcNum(num);
-		String flowkey = financeService.companyShortName(tfFcapital.getTffcCompany())+ Constants.CAPITAL + tfFcapital.getTffcFundCategory();
+			String num = financeService.getNum("ZJ",tfFcapital.getTffcCompany(),tfFcapital.getTffcProjectname(),tfFcapitalService.count(getnumwapper(tfFcapital.getTffcCompany()))+"");
+			tfFcapital.setTffcNum(num);
+//		String flowkey = financeService.companyShortName(tfFcapital.getTffcCompany())+ Constants.CAPITAL + tfFcapital.getTffcFundCategory();
+		String 	flowkey = financeService.getshortflowkey(tfFcapital.getTffcCompany(),Constants.CAPITAL) + tfFcapital.getTffcFundCategory();
 		tfFcapital.setFlowkey(flowkey.toLowerCase());
 		tfFcapitalService.save(tfFcapital);
 		return Result.ok("添加成功！");

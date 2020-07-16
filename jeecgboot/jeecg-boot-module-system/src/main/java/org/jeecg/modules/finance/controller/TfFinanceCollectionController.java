@@ -103,8 +103,8 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 	@ApiOperation(value="收票管理-添加", notes="收票管理-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFinanceCollection tfFinanceCollection) {
-		tfFinanceCollection.setTffcnum(financeService.getNum(tfFinanceCollection.getBsncode(),tfFinanceCollection.getTffcCompany(),tfFinanceCollection.getTffcPname(),tfFinanceCollectionService.count(getnumwapper(tfFinanceCollection.getTffcCompany()))+""));
-		tfFinanceCollection.setFlowkey(Constants.TICKETCOLLECTION);
+		tfFinanceCollection.setTffcnum(financeService.getNum(Constants.SP,tfFinanceCollection.getTffcCompany(),tfFinanceCollection.getTffcPname(),tfFinanceCollectionService.count(getnumwapper(tfFinanceCollection.getTffcCompany()))+""));
+		tfFinanceCollection.setFlowkey(financeService.getshortflowkey(tfFinanceCollection.getTffcCompany(),Constants.TICKETCOLLECTION));
 		tfFinanceCollectionService.save(tfFinanceCollection);
 		return Result.ok("添加成功！");
 	}
