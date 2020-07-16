@@ -37,7 +37,7 @@ public class Constants {
 	public static final String DEDUCTION = "deduction";//扣款单
     public static final String SETTLEMENT = "settlement";//结算单
 	public static final String INCOME = "income";//收入
-	public static final String TICKETCOLLECTION = "ticketcollection";//收票
+	public static final String TICKETCOLLECTION = "collection";//收票
 	public static final String CAPITAL = "capital";//资金
     public static final String APPLY = "apply";//请示
     public static final String CONTRACT_TYPE_DICT = "hafcontractcode";//半截合同对应的请示类型的编码
