@@ -103,8 +103,23 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		String num = financeService.getNum("JS",tfFinanceSettlement.getTffsCompany(), tfFinanceSettlement.getTffsPname(),tfFinanceSettlementService.count(getnumwapper(tfFinanceSettlement.getTffsCompany()))+"");
 		tfFinanceSettlement.setTffsNum(num);
 		tfFinanceSettlement.setFlowkey(Constants.SETTLEMENT);
+		tfFinanceSettlement.setCodekey(getcodekey(tfFinanceSettlement));
 		tfFinanceSettlementService.save(tfFinanceSettlement);
 		return Result.ok("添加成功！");
+	}
+
+	/**
+	 *
+	 * @param tfFinanceSettlement
+	 * @return
+	 */
+	private String getcodekey(TfFinanceSettlement tfFinanceSettlement) {
+		TfContract contract = financeService.getContractByNum(tfFinanceSettlement.getTffsContract());
+		if(contract == null){
+			return null;
+		}
+		return contract.getFlowkey();
+
 	}
 
 	private QueryWrapper getnumwapper(String company) {

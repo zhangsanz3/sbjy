@@ -124,4 +124,7 @@ public class TfFinanceSettlement implements Serializable {
     @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
+    //编码
+    @ApiModelProperty(value = "权限条件的查询值")
+    private java.lang.String codekey;
 }

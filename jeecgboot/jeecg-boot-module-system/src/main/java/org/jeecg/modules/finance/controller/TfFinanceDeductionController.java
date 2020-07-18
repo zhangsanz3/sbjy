@@ -15,10 +15,7 @@ import net.sf.json.JSONObject;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
-import org.jeecg.modules.finance.entity.TfApply;
-import org.jeecg.modules.finance.entity.TfFinanceCollection;
-import org.jeecg.modules.finance.entity.TfFinanceDeduction;
-import org.jeecg.modules.finance.entity.TfStandingBook;
+import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfFinanceDeductionService;
 
@@ -106,9 +103,24 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		String num = financeService.getNum("KK",tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffdPname(),tfFinanceDeductionService.count(getnumwapper(tfFinanceDeduction.getTffdCompany()))+"");
 		tfFinanceDeduction.setTffcNum(num);
 		tfFinanceDeduction.setFlowkey(Constants.DEDUCTION);
+		tfFinanceDeduction.setCodekey(getcodekey(tfFinanceDeduction));
 		tfFinanceDeductionService.save(tfFinanceDeduction);
 		return Result.ok("添加成功！");
 	}
+
+	 /**
+	  * 获取合同的flowkey
+	  * @param tfFinanceDeduction
+	  * @return
+	  */
+	 private String getcodekey(TfFinanceDeduction tfFinanceDeduction) {
+		 TfContract contract = financeService.getContractByNum(tfFinanceDeduction.getTffdCnum());
+		 if(contract == null){
+		 	return null;
+		 }
+		 return contract.getFlowkey();
+	 }
+
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceDeduction> wapper = new QueryWrapper<>();
 		 wapper.eq("tffd_company",company);

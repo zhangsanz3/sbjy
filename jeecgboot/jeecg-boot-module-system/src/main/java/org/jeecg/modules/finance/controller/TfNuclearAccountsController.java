@@ -15,6 +15,7 @@ import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -106,9 +107,30 @@ public class TfNuclearAccountsController {
 		String num = financeService.getNum("HZ",tfNuclearAccountsPage.getTfnaCompany(), tfNuclearAccountsPage.getTfnaPname(),tfNuclearAccountsService.count(getnumwapper(tfNuclearAccountsPage.getTfnaCompany()))+"");
 		tfNuclearAccounts.setTfnaNum(num);
 		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
+		tfNuclearAccounts.setCodekey(getcodekey(tfNuclearAccounts));
 		tfNuclearAccountsService.saveMain(tfNuclearAccounts, tfNuclearAccountsPage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
+
+	 /**
+	  * 获取编码
+	  * @param tfNuclearAccounts
+	  * @return
+	  *
+	  */
+	 private String getcodekey(TfNuclearAccounts tfNuclearAccounts) {
+		//取借款的flowkey
+		 try{
+			 String loannum = tfNuclearAccounts.getTfnaLoannum();
+			 QueryWrapper<TfLoan> wrapper = new QueryWrapper<TfLoan>();
+			 wrapper.eq("tfl_num",loannum);
+			 TfLoan loan = tfLoanService.getOne(wrapper);
+			 return loan.getFlowkey();
+		 }catch (Exception e){
+
+		 }
+		return null;
+	 }
 
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfNuclearAccounts> wapper = new QueryWrapper<>();

@@ -122,4 +122,8 @@ public class TfNuclearAccounts implements Serializable {
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "经办部门")
 	private java.lang.String jingban;
+
+    //编码
+    @ApiModelProperty(value = "权限条件的查询值")
+    private java.lang.String codekey;
 }
