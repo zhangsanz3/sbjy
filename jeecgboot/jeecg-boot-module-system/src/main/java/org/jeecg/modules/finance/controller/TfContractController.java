@@ -304,7 +304,9 @@ public class TfContractController {
 		 }else{
 			 map.put("money",0);
 		 }
-		 map.put("urgent",contract.getUrgent());
+		 map.put("urgent",contract.getUrgent());//加急
+		 map.put("projectname",contract.getTfcProjectname());//项目名称
+		 map.put("company",contract.getTfcCompany());//公司名称
 		 return map;
 	 }
 	 public Object getConfirmDetail(HttpServletRequest req,String id) {

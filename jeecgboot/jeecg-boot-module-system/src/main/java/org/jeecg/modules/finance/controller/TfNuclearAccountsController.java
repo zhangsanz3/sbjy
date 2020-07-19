@@ -289,6 +289,9 @@ public class TfNuclearAccountsController {
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", accounts.getTfnaTitle());
 		 map.put("urgent",accounts.getUrgent());
+		 map.put("projectname",accounts.getTfnaPname());//项目名称
+		 map.put("company",accounts.getTfnaCompany());//公司名称
+		 map.put("money",accounts.getTfnaAuditedamount());//核账金额
 		 return map;
 	 }
 

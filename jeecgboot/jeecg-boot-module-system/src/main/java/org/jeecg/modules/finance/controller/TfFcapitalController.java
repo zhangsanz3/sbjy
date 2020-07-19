@@ -180,7 +180,9 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 		 TfFcapital fcapital = tfFcapitalService.getById(id);
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", fcapital.getTffcTitle());
-
+		 map.put("projectname",fcapital.getTffcProjectname());//项目名称
+		 map.put("company",fcapital.getTffcCompany());//公司名称
+		 map.put("money",fcapital.getTffcAmount());//金额
 		 return map;
 	 }
 	 public Object getConfirmDetail(HttpServletRequest req,String id) {

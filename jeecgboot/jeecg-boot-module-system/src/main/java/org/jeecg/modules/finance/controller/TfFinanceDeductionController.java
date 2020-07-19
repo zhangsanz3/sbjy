@@ -221,7 +221,8 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		 TfFinanceDeduction tfFinanceDeduction = tfFinanceDeductionService.getById(id);
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", tfFinanceDeduction.getTffcTitle());
-
+		 map.put("projectname",tfFinanceDeduction.getTffdPname());//项目名称
+		 map.put("company",company);//公司名称
 		 return map;
 	 }
 	 public Object getConfirmDetail(HttpServletRequest req,String id) {

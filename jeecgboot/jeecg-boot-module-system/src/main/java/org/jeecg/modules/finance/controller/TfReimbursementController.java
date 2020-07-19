@@ -323,6 +323,9 @@ public class TfReimbursementController {
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", lf.getTfrTitle());
 		 map.put("urgent",lf.getUrgent());
+		 map.put("projectname",lf.getProjectname());//项目名称
+		 map.put("company",lf.getCompany());//公司名称
+		 map.put("money",lf.getTfrAmount());//金额
 		 return map;
 	 }
 

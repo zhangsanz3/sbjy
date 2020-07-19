@@ -208,7 +208,9 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 TfFinanceCollection tfFinanceCollection = tfFinanceCollectionService.getById(id);
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", tfFinanceCollection.getTffcTitle());
-
+		 map.put("projectname",tfFinanceCollection.getTffcPname());//项目名称
+		 map.put("company",tfFinanceCollection.getTffcCompany());//公司名称
+		 map.put("money",tfFinanceCollection.getTffcInvoiceamount());//发票金额
 		 return map;
 	 }
 	 public Object getConfirmDetail(HttpServletRequest req,String id) {

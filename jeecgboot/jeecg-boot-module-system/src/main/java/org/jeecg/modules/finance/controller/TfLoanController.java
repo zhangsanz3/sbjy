@@ -301,6 +301,9 @@ public class TfLoanController {
 		 map.put("gbmfzr", gbmfzr);
 		 map.put("headline", loan.getTflTitle());
 		 map.put("urgent",loan.getUrgent());
+		 map.put("projectname",loan.getTflPname());//项目名称
+		 map.put("company",loan.getTflCompany());//公司名称
+		 map.put("money",loan.getTflAmount());//借款金额
 		 return map;
 	 }
 

@@ -237,7 +237,9 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		TfFinanceSettlement tfFinanceSettlement = tfFinanceSettlementService.getById(id);
 		map.put("gbmfzr", financeService.getgbmfzr(null));
 		map.put("headline", tfFinanceSettlement.getTffsTitle());
-
+		map.put("projectname",tfFinanceSettlement.getTffsPname());//项目名称
+		map.put("company",tfFinanceSettlement.getTffsCompany());//公司名称
+		map.put("money",tfFinanceSettlement.getTffsSamount());//结算金额
 		return map;
 	}
 	public Object getConfirmDetail(HttpServletRequest req,String id) {

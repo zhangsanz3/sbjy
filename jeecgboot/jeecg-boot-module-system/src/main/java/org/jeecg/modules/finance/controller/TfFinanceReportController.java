@@ -252,6 +252,9 @@ public class TfFinanceReportController {
 		 TfFinanceReport tfFinanceReport = tfFinanceReportService.getById(id);
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", tfFinanceReport.getTffrTitle());
+		 map.put("projectname",tfFinanceReport.getProjectname());//项目名称
+		 map.put("company",tfFinanceReport.getCompany());//公司名称
+		 map.put("money",tfFinanceReport.getTffrRval());//假上报产值金额
 		 return map;
 	 }
 

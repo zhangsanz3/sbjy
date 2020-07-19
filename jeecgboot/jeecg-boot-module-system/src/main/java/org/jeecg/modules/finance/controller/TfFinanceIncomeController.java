@@ -181,7 +181,9 @@ public class TfFinanceIncomeController {
 		 TfFinanceIncome tfFinanceIncomeEntity = tfFinanceIncomeService.getById(id);
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", tfFinanceIncomeEntity.getTffiTitle());
-
+		 map.put("projectname",tfFinanceIncomeEntity.getTffiPname());//项目名称
+		 map.put("company",tfFinanceIncomeEntity.getTffiCompany());//公司名称
+		 map.put("money",tfFinanceIncomeEntity.getTffiAmount());//金额
 		 return map;
 	 }
 	 public Object getConfirmDetail(HttpServletRequest req,String id) {

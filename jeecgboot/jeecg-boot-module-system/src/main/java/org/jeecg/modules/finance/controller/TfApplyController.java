@@ -332,9 +332,11 @@ public class TfApplyController {
 			map.put("gbmfzr", gbmfzr);
 		}
 		map.put("plan", apply.getTfaPlan());//计划内外
-		map.put("headline", apply.getTfaTitle());
-		map.put("money",apply.getTfaApplytotal());
-		map.put("urgent",apply.getUrgent());
+		map.put("headline", apply.getTfaTitle());//标题
+		map.put("money",apply.getTfaApplytotal());//金额
+		map.put("urgent",apply.getUrgent());//加急
+		map.put("projectname",apply.getProjectname());//项目名称
+		map.put("company",apply.getCompany());//公司名称
 		return map;
 	}
 	public Object getConfirmDetail(HttpServletRequest req,String id) {

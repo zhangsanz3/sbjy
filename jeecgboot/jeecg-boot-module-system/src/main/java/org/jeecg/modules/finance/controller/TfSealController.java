@@ -189,7 +189,8 @@ public class TfSealController extends JeecgController<TfSeal, ITfSealService> {
 		 TfSeal tfSeal = tfSealService.getById(id);
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", tfSeal.getTfsTitle());
-
+		 map.put("projectname","");//项目名称
+		 map.put("company",tfSeal.getTfsCompany());//公司名称
 		 return map;
 	 }
 	 public Object getConfirmDetail(HttpServletRequest req,String id) {
