@@ -8,6 +8,9 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+
+import io.swagger.annotations.ApiModelProperty;
+
 import org.jeecg.common.aspect.annotation.Dict;
 import org.jeecgframework.poi.excel.annotation.Excel;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -144,4 +147,9 @@ public class SysAnnouncement implements Serializable {
      * 摘要
      */
     private java.lang.String msgAbstract;
+    
+    @Excel(name = "附件", width = 15)
+    @ApiModelProperty(value = "附件")
+	@Dict(dictTable = "attachment", dicText = "GROUP_CONCAT(path)", dicCode = "infopath")
+    private java.lang.String attachment;
 }

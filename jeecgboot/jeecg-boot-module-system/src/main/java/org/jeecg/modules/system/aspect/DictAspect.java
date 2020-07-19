@@ -26,6 +26,7 @@ import org.jeecg.modules.finance.entity.TfLoan;
 import org.jeecg.modules.finance.entity.TfNuclearAccounts;
 import org.jeecg.modules.finance.entity.TfReimbursement;
 import org.jeecg.modules.finance.vo.TfApplyPage;
+import org.jeecg.modules.system.entity.SysAnnouncement;
 import org.jeecg.modules.system.service.ISysDictService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -193,6 +194,8 @@ public class DictAspect {
 		}else if(result instanceof TfFinanceIncome) {//需要什么加什么
 			res = true;
 		}else if(result instanceof TfFinanceCollection) {//需要什么加什么
+			res = true;
+		}else if(result instanceof SysAnnouncement) {//需要什么加什么
 			res = true;
 		}
 		return res;
