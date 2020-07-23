@@ -2,6 +2,8 @@ package org.jeecg.common.system.query;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+
+import cn.hutool.db.sql.Wrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.apache.shiro.SecurityUtils;
@@ -123,8 +125,8 @@ public class QueryGenerator {
 				
 				//数据权限查询
 				if(!isAdmin&&ruleMap.containsKey(name)) {
-					if(i>0) {queryWrapper.or();}
-					addRuleToQueryWrapper(ruleMap.get(name), name, origDescriptors[i].getPropertyType(), queryWrapper);
+						if(i>0) {queryWrapper.or();}
+						addRuleToQueryWrapper(ruleMap.get(name), name, origDescriptors[i].getPropertyType(), queryWrapper);
 				}
 				
 				// 添加 判断是否有区间值
@@ -179,6 +181,7 @@ public class QueryGenerator {
 				log.error(e.getMessage(), e);
 			}
 		}
+	
 		// 排序逻辑 处理 
 		doMultiFieldsOrder(queryWrapper, parameterMap);
 				
@@ -518,12 +521,16 @@ public class QueryGenerator {
 			if (propertyType.equals(String.class)) {
 				String rules =  converRuleValue(dataRule.getRuleValue());
 				String[] rs = rules.split(",");
-				if(rs==null) {
+				if(rs==null||rules.equals("#{chargeDeparts}")) {//管理部门为空的时候，排除
 					return;
 				}
-				for(int i = 0;i<rs.length;i++) {
-					if(i>0) {queryWrapper.or();}
-					addEasyQuery(queryWrapper, name, rule, rs[i]);
+				if(rule.getCondition().equals("in")) {
+					addEasyQuery(queryWrapper, name, rule, rs);
+				}else {
+					for(int i = 0;i<rs.length;i++) {
+						if(i>0) {queryWrapper.or();}
+						addEasyQuery(queryWrapper, name, rule, rs[i]);
+					}
 				}
 			}else if (propertyType.equals(Date.class)) {
 				String dateStr =converRuleValue(dataRule.getRuleValue());

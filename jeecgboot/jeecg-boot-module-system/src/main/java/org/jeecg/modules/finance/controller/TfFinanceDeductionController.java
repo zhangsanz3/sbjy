@@ -83,7 +83,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinanceDeduction> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceDeduction, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfFinanceDeduction> page = new Page<TfFinanceDeduction>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tffd_company","create_time");
 		IPage<TfFinanceDeduction> pageList = tfFinanceDeductionService.page(page, queryWrapper);

@@ -83,7 +83,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinanceSettlement> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceSettlement, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfFinanceSettlement> page = new Page<TfFinanceSettlement>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tffs_company","create_time");
 		IPage<TfFinanceSettlement> pageList = tfFinanceSettlementService.page(page, queryWrapper);

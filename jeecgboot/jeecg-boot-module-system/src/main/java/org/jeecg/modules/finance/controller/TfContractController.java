@@ -86,7 +86,7 @@ public class TfContractController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfContract> queryWrapper = QueryGenerator.initQueryWrapper(tfContract, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfContract> page = new Page<TfContract>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tfc_company","tfc_projectclassify","create_time");
 		IPage<TfContract> pageList = tfContractService.page(page, queryWrapper);

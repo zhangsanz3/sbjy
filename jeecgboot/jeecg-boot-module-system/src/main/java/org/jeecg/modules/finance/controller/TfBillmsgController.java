@@ -70,7 +70,7 @@ public class TfBillmsgController extends JeecgController<TfBillmsg, ITfBillmsgSe
 								   HttpServletRequest req) {
 		QueryWrapper<TfBillmsg> queryWrapper = QueryGenerator.initQueryWrapper(tfBillmsg, req.getParameterMap());
 		Page<TfBillmsg> page = new Page<TfBillmsg>(pageNo, pageSize);
-		financeService.cansee(queryWrapper);
+		
 		IPage<TfBillmsg> pageList = tfBillmsgService.page(page, queryWrapper);
 		return Result.ok(pageList);
 	}

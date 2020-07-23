@@ -100,7 +100,7 @@ public class TfReimbursementController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfReimbursement> queryWrapper = QueryGenerator.initQueryWrapper(tfReimbursement, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfReimbursement> page = new Page<TfReimbursement>(pageNo, pageSize);
 		queryWrapper.orderByDesc("company","create_time");
 		IPage<TfReimbursement> pageList = tfReimbursementService.page(page, queryWrapper);

@@ -72,7 +72,7 @@ public class TfFinancePurchaseController extends JeecgController<TfFinancePurcha
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinancePurchase> queryWrapper = QueryGenerator.initQueryWrapper(tfFinancePurchase, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfFinancePurchase> page = new Page<TfFinancePurchase>(pageNo, pageSize);
 		IPage<TfFinancePurchase> pageList = tfFinancePurchaseService.page(page, queryWrapper);
 		return Result.ok(pageList);

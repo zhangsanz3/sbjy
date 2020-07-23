@@ -11,6 +11,8 @@ public class SysUserCacheInfo {
 	private String sysUserName;
 	
 	private String sysOrgCode;
+
+	private String sysCompany;
 	
 	private List<String> sysMultiOrgCode;
 	
@@ -72,6 +74,14 @@ public class SysUserCacheInfo {
 
 	public void setDepartids(String departids) {
 		this.departids = departids;
+	}
+
+	public String getSysCompany() {
+		return sysCompany;
+	}
+
+	public void setSysCompany(String sysCompany) {
+		this.sysCompany = sysCompany;
 	}
 
 }

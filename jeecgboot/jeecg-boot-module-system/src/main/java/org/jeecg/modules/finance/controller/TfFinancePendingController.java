@@ -72,7 +72,7 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFinancePending> queryWrapper = QueryGenerator.initQueryWrapper(tfFinancePending, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfFinancePending> page = new Page<TfFinancePending>(pageNo, pageSize);
 		IPage<TfFinancePending> pageList = tfFinancePendingService.page(page, queryWrapper);
 		return Result.ok(pageList);

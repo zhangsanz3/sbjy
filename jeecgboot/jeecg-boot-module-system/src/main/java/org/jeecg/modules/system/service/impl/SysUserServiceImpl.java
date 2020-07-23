@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
+import net.sf.saxon.expr.instruct.ForEach;
+
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CacheConstant;
 import org.jeecg.common.constant.CommonConstant;
@@ -136,7 +138,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	@CacheEvict(value= {CacheConstant.SYS_USERS_CACHE}, allEntries=true)
 	@Transactional
 	public void editUserWithRole(SysUser user, String roles) {
-		this.updateById(user);
+		//this.updateById(user);
 		//先删后加
 		sysUserRoleMapper.delete(new QueryWrapper<SysUserRole>().lambda().eq(SysUserRole::getUserId, user.getId()));
 		if(oConvertUtils.isNotEmpty(roles)) {
@@ -221,6 +223,27 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			}
 		}
 		info.setSysMultiOrgCode(sysMultiOrgCode);
+		try {
+			
+			String company = "";
+			for (SysDepart dpt : list) {
+				company += dpt.getOrgCode().substring(0, 3) +",";
+			}
+			company = company.substring(0,company.lastIndexOf(",")+1);
+			List<SysDepart> departss =sysDepartMapper.selectList(new QueryWrapper<SysDepart>().lambda().in(SysDepart::getOrgCode, company.split(",")));
+			
+			String companys = "";
+			for (SysDepart dpt : departss) {
+				companys += dpt.getId() +",";
+			}
+			companys = companys.substring(0,companys.lastIndexOf(",")+1);
+			info.setSysCompany(companys);
+		} catch (Exception e) {
+			// TODO: handle exception
+			e.printStackTrace();
+			info.setSysCompany("");
+		}
+		
 		
 		String departids = user.getDepartIds();
 		if(StringUtil.isNotEmpty(departids)) {
@@ -253,10 +276,15 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 		Map<String, String> res = new HashMap<String, String>();
 		list.forEach(item -> {
+					String shortname = item.getShortname();
+					
+					if(StringUtil.isEmpty(shortname)||shortname.indexOf("-")==-1) {
+						shortname = item.getDepartName();
+					}
 					if (res.get(item.getUserId()) == null) {
-						res.put(item.getUserId(), item.getDepartName());
+						res.put(item.getUserId(), shortname);
 					} else {
-						res.put(item.getUserId(), res.get(item.getUserId()) + "," + item.getDepartName());
+						res.put(item.getUserId(), res.get(item.getUserId()) + "," + shortname);
 					}
 				}
 		);
@@ -332,11 +360,20 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	@Transactional(rollbackFor = Exception.class)
 	@CacheEvict(value={CacheConstant.SYS_USERS_CACHE}, allEntries=true)
 	public void editUserWithDepart(SysUser user, String departs) {
-		this.updateById(user);  //更新角色的时候已经更新了一次了，可以再跟新一次
+		 //更新角色的时候已经更新了一次了，可以再跟新一次
 		String[] arr = {};
 		if(oConvertUtils.isNotEmpty(departs)){
 			arr = departs.split(",");
 		}
+		String orgCode = "";
+		if(arr.length>0) {
+			List<SysDepart> departss =sysDepartMapper.selectList(new QueryWrapper<SysDepart>().lambda().in(SysDepart::getId, arr));
+			for(SysDepart dep:departss) {
+				orgCode += dep.getOrgCode()+",";
+			}
+		}
+		user.setOrgCode(orgCode);
+		this.updateById(user); 
 		//查询已关联部门
 		List<SysUserDepart> userDepartList = sysUserDepartMapper.selectList(new QueryWrapper<SysUserDepart>().lambda().eq(SysUserDepart::getUserId, user.getId()));
 		if(userDepartList != null && userDepartList.size()>0){

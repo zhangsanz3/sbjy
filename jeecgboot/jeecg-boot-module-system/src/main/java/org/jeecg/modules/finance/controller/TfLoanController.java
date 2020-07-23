@@ -87,7 +87,7 @@ public class TfLoanController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfLoan> queryWrapper = QueryGenerator.initQueryWrapper(tfLoan, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfLoan> page = new Page<TfLoan>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tfl_company","create_time");
 		IPage<TfLoan> pageList = tfLoanService.page(page, queryWrapper);

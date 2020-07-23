@@ -85,7 +85,7 @@ public class TfNuclearAccountsController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfNuclearAccounts> queryWrapper = QueryGenerator.initQueryWrapper(tfNuclearAccounts, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfNuclearAccounts> page = new Page<TfNuclearAccounts>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tfna_company","create_time");
 		IPage<TfNuclearAccounts> pageList = tfNuclearAccountsService.page(page, queryWrapper);

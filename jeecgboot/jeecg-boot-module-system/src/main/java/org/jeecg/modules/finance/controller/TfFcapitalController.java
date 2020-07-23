@@ -80,7 +80,7 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfFcapital> queryWrapper = QueryGenerator.initQueryWrapper(tfFcapital, req.getParameterMap());
-		financeService.cansee(queryWrapper);
+		
 		Page<TfFcapital> page = new Page<TfFcapital>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tffc_company","tffc_fund_category","create_time");
 		IPage<TfFcapital> pageList = tfFcapitalService.page(page, queryWrapper);

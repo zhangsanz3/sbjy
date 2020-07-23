@@ -219,6 +219,17 @@ public class JwtUtil {
 		else if (key.equals(DataBaseConstant.BPM_STATUS)|| key.toLowerCase().equals(DataBaseConstant.BPM_STATUS_TABLE)) {
 			returnValue = "1";
 		}
+		//流程状态默认值（默认未发起）
+		else if (key.equals("sys_company")) {
+			String company = user.getSysCompany();
+			String[] companys = company.split(",");
+			String rValue = "";
+			for (String string : companys) {
+				rValue += "'"+string+"',";
+			}
+			rValue = rValue.substring(0, rValue.lastIndexOf(","));
+			returnValue = rValue;
+		}
 		else if (key.equals("chargeDeparts")) {//上级权限
 			returnValue = user.getDepartids();
 		}

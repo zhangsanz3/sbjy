@@ -115,7 +115,6 @@ public class TfApplyController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfApply> queryWrapper = QueryGenerator.initQueryWrapper(tfApply, req.getParameterMap());
-		financeService.cansee(queryWrapper);
 		queryWrapper.orderByDesc("company","tfa_applytype","urgent","create_time","tfa_num");
 		Page<TfApply> page = new Page<TfApply>(pageNo, pageSize);
 		IPage<TfApply> pageList = tfApplyService.page(page, queryWrapper);
