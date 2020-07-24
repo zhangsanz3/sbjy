@@ -179,6 +179,7 @@ public class TfReimbursementPage {
 	/**预算类型*/
 	@Excel(name = "预算类型", width = 15)
 	@ApiModelProperty(value = "预算类型")
+	@Dict(dicCode = "budgetny")
 	private java.lang.String tfrBudgettype;
 	@ExcelCollection(name="差旅行程")
 	@ApiModelProperty(value = "差旅行程")
