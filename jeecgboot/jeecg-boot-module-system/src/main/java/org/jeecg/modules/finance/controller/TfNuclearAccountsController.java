@@ -148,7 +148,7 @@ public class TfNuclearAccountsController {
 		 lf = tfNuclearAccountsService.getById(lf.getId());
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 		 	//出纳
-			 financeService.addCashierTodo(lf.getTfnaAuditedamount(), lf.getBsncode(), lf.getTfnaCompany(), lf.getTfnaTitle(), lf.getTfnaNum());
+			 financeService.addCashierTodo(lf.getTfnaAuditedamount(), lf.getBsncode(), lf.getTfnaCompany(), lf.getTfnaTitle(), lf.getTfnaNum(),lf.getId());
 			 //提醒
 			 financeService.tipmsg(lf.getId(),lf.getTfnaNum(),lf.getTfnaTitle(),lf.getCreateBy(),lf.getBsncode(),null);
 		 }

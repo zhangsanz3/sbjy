@@ -44,4 +44,5 @@ public class Constants {
     public static final String OTUPLAN_APPROVAL_DICT = "otuplanapprovaldict";//计划外射你刘的code编码
     public static final String SP = "SP";//收票管理
     public static final String GZSB = "gzsb";//工资社保类型
+    public static final String Y = "1";//是
 }

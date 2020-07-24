@@ -96,7 +96,7 @@ public class TfFinanceCollection implements Serializable {
     private java.math.BigDecimal tffcTax;
 	/**票面税率*/
 	@Excel(name = "票面税率", width = 15, dicCode = "taxrate")
-	@Dict(dicCode = "taxrate")
+	@Dict(dicCode = "valuetax")
     @ApiModelProperty(value = "票面税率")
     private java.lang.String tffcTaxamount;
 	/**发票内容*/

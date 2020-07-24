@@ -457,7 +457,7 @@ public class TfReimbursementController {
 	  */
 	 private void addMsg(TfReimbursement lf ){
 		 //出纳
-		 financeService.addCashierTodo(lf.getTfrAmount(), lf.getBsncode(), lf.getCompany(), lf.getTfrTitle(), lf.getTfrNum());
+		 financeService.addCashierTodo(lf.getTfrAmount(), lf.getBsncode(), lf.getCompany(), lf.getTfrTitle(), lf.getTfrNum(),lf.getId());
 		 //提醒
 		 financeService.tipmsg(lf.getId(),lf.getTfrNum(),lf.getTfrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
 	 }

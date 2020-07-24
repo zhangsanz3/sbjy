@@ -501,7 +501,7 @@ public class IFinanceServiceImpl implements IFinanceService {
      * 出纳待办
      */
     @Override
-    public void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num){
+    public void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num, String infotypeid){
         try{
             TfFinancePending pending = new TfFinancePending();
             pending.setId(UUID.randomUUID().toString().replaceAll("-",""));
@@ -512,6 +512,7 @@ public class IFinanceServiceImpl implements IFinanceService {
             pending.setTffpStatus(Constants.STATUS_TODO);
             pending.setTffpTitle(title);
             pending.setTffpNum(num);
+            pending.setTffpInfotypeid(infotypeid);
             financeMapper.savePending(pending);
         }catch (Exception e){
 

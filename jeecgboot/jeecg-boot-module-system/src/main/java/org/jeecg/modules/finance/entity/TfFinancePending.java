@@ -85,4 +85,9 @@ public class TfFinancePending implements Serializable {
     @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
+    /**业务id*/
+    @Excel(name = "业务id", width = 15)
+    @ApiModelProperty(value = "业务id")
+    private java.lang.String tffpInfotypeid;
+
 }

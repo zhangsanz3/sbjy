@@ -347,7 +347,7 @@ public class TfLoanController {
 			 loan = tfLoanService.getById(loan.getId());
 		 }
 		 //出纳
-		 financeService.addCashierTodo(loan.getTflAmount(), loan.getBsncode(), loan.getTflCompany(), loan.getTflTitle(), loan.getTflNum());
+		 financeService.addCashierTodo(loan.getTflAmount(), loan.getBsncode(), loan.getTflCompany(), loan.getTflTitle(), loan.getTflNum(),loan.getId());
 		 //提醒
 		 financeService.tipmsg(loan.getId(),loan.getTflNum(),loan.getTflTitle(),loan.getCreateBy(),loan.getBsncode(),null);
 	 }

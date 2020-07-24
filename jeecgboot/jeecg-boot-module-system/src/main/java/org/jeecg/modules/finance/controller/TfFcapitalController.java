@@ -119,7 +119,7 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 		 tfFcapitalService.updateById(tfFcapital);
 		 tfFcapital = tfFcapitalService.getById(tfFcapital.getId());
 		 //出纳
-		 financeService.addCashierTodo(tfFcapital.getTffcAmount(), tfFcapital.getBsncode(), tfFcapital.getTffcCompany(), tfFcapital.getTffcTitle(), tfFcapital.getTffcNum());
+		 financeService.addCashierTodo(tfFcapital.getTffcAmount(), tfFcapital.getBsncode(), tfFcapital.getTffcCompany(), tfFcapital.getTffcTitle(), tfFcapital.getTffcNum(),tfFcapital.getId());
 		 //提醒
 		 if(tfFcapital.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfFcapital.getId(),tfFcapital.getTffcNum(),tfFcapital.getTffcTitle(),tfFcapital.getCreateBy(),tfFcapital.getBsncode(),null);

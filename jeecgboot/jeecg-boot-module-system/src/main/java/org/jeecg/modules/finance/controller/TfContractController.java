@@ -126,7 +126,7 @@ public class TfContractController {
 		 tfContract = tfContractService.getById(tfContract.getId());
 		 addContract(tfContract);
 		 //出纳
-		 financeService.addCashierTodo(tfContract.getTfcAmount(), tfContract.getBsncode(), tfContract.getTfcCompany(), tfContract.getTfcContractname(), tfContract.getTfcProjectnum());
+		 financeService.addCashierTodo(tfContract.getTfcAmount(), tfContract.getBsncode(), tfContract.getTfcCompany(), tfContract.getTfcContractname(), tfContract.getTfcProjectnum(),tfContract.getId());
 		 //提醒
 		 if(tfContract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfContract.getId(),tfContract.getTfcProjectnum(),tfContract.getTfcContractname(),tfContract.getCreateBy(),tfContract.getBsncode(),null);

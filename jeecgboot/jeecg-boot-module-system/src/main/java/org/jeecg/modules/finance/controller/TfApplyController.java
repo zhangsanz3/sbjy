@@ -298,18 +298,28 @@ public class TfApplyController {
 	@AutoLog(value = "通过请示编号查询信息")
 	@ApiOperation(value="通过请示编号查询信息", notes="通过请示编号查询信息")
 	@GetMapping(value = "/queryByApplyNum")
-	public Result<?> queryByApplyNum(@RequestParam(name="applynum",required=true) String applynum,@RequestParam(name="hasContract",required=false) String hasContract) {
+	public Result<?> queryByApplyNum(@RequestParam(name="applynum",required=true) String applynum,
+									 @RequestParam(name="hasContract",required=false) String hasContract,
+									 @RequestParam(name="needchack",required=false) String needchack) {
 		QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
 		wrapper.eq("tfa_num",applynum);
 		TfApply apply = tfApplyService.getOne(wrapper);
 		if(apply==null) {
 			return Result.error("未找到对应数据");
 		}
+		QueryWrapper<TfContractManagement> contractQueryWrapper = new QueryWrapper<TfContractManagement>();
+		contractQueryWrapper.eq("tfcm_applynum",applynum);
+		int count = tfContractManagementService .count(contractQueryWrapper);
+		if(StringUtil.isNotEmpty(needchack)){
+			//需要签订合同
+			if(StringUtil.isNotEmpty(apply.getTfaHascontract()) && apply.getTfaHascontract().equals(Constants.Y)) {
+				if(count == 0){
+					return Result.error("请添加合同!");
+				}
+			}
+		}
 		//判断是否只有一个合同
 		if(StringUtil.isNotEmpty(hasContract)){
-			QueryWrapper<TfContractManagement> contractQueryWrapper = new QueryWrapper<TfContractManagement>();
-			contractQueryWrapper.eq("tfcm_applynum",applynum);
-			int count = tfContractManagementService .count(contractQueryWrapper);
 			if(count != 0){
 				return Result.error("请示编号已经存在,请不要重复添加!");
 			}
@@ -378,15 +388,13 @@ public class TfApplyController {
 			tfApply = tfApplyService.getById(id);
 			addPurchase(tfApply);
 			//出纳
-			financeService.addCashierTodo(tfApply.getTfaApplytotal(), tfApply.getBsncode(), tfApply.getCompany(), tfApply.getTfaTitle(), tfApply.getTfaNum());
+			financeService.addCashierTodo(tfApply.getTfaApplytotal(), tfApply.getBsncode(), tfApply.getCompany(), tfApply.getTfaTitle(), tfApply.getTfaNum(), tfApply.getId());
 			//提醒
 			if(tfApply.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 				financeService.tipmsg(tfApply.getId(),tfApply.getTfaNum(),tfApply.getTfaTitle(),tfApply.getCreateBy(),tfApply.getBsncode(),null);
 			}
 		}
-
-
-		return Result.ok("编辑成功!");
+		return Result.ok();
 	}
 
 	private void addPurchase(TfApply apply){

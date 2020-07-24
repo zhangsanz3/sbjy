@@ -87,5 +87,5 @@ public interface IFinanceService {
 
     void tipmsg(String infotypeid, String num, String title, String createBy, String bsncode, String url);
 
-    void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num);
+    void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num, String infotypeid);
 }

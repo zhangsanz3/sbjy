@@ -121,7 +121,7 @@ public class TfFinanceIncomeController {
 	 public Result<?> updatestatus(TfFinanceIncome tfFinanceIncome) {
 		 tfFinanceIncomeService.updateById(tfFinanceIncome);
 		 tfFinanceIncome = tfFinanceIncomeService.getById(tfFinanceIncome.getId());//出纳
-		 financeService.addCashierTodo(tfFinanceIncome.getTffiAmount(), tfFinanceIncome.getBsncode(), tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiTitle(), tfFinanceIncome.getTffiNum());
+		 financeService.addCashierTodo(tfFinanceIncome.getTffiAmount(), tfFinanceIncome.getBsncode(), tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiTitle(), tfFinanceIncome.getTffiNum(),tfFinanceIncome.getId());
 		 //提醒
 		 if(tfFinanceIncome.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfFinanceIncome.getId(),tfFinanceIncome.getTffiNum(),tfFinanceIncome.getTffiTitle(),tfFinanceIncome.getCreateBy(),tfFinanceIncome.getBsncode(),null);

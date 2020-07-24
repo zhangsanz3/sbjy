@@ -103,16 +103,17 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	public Result<?> add(@RequestBody TfContractManagement tfContractManagement) {
 		String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
 				+ "-" + tfContractManagement.getTfcmType()
-				+ "-" + DateUtils.getYear() + "-" + StringUtil.getNum(tfContractManagementService.count(getnumwapper(tfContractManagement.getCompany()))+"");
+				+ "-" + DateUtils.getYear() + "-" + StringUtil.getNum(tfContractManagementService.count(getnumwapper(tfContractManagement))+"");
 		tfContractManagement.setTfcmNum(num);
 		//生成合同台账编号
 		addContractBook(tfContractManagement);
 		tfContractManagementService.save(tfContractManagement);
 		return Result.ok("添加成功！");
 	}
-	 private QueryWrapper getnumwapper(String company){
+	 private QueryWrapper getnumwapper(TfContractManagement contarctmanager){
 		 QueryWrapper<TfContractManagement> wapper = new QueryWrapper<>();
-		 wapper.eq("company",company);
+		 wapper.eq("company",contarctmanager.getCompany());
+		 wapper.eq("tfcm_type",contarctmanager.getTfcmType());
 		 return wapper;
 	 }
 	 /**
