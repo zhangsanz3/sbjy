@@ -25,6 +25,7 @@ import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfContractManagementService;
 import org.jeecg.modules.finance.service.ITfContractService;
 import org.jeecg.modules.finance.service.ITfStandingBookService;
+import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.util.ExcelUtil;
 import org.jeecgframework.poi.util.PoiElUtil;
@@ -354,6 +355,8 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 //生成合同数据
 			 TfContract contract = new TfContract();
 			 getMap(TfContract.class,contract,data);
+			 contract.setFlowstatus(Constants.FLOWABLE_PASS);
+
 			 tfContractService.save(contract);
 			 //生成合同台账数据
 			 TfStandingBook contractbook = new TfStandingBook();

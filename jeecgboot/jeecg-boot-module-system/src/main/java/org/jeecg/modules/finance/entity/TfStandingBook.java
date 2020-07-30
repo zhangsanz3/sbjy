@@ -113,9 +113,9 @@ public class TfStandingBook implements Serializable {
 	@Excel(name = "不含税价", width = 15)
     @ApiModelProperty(value = "不含税价")
     private java.math.BigDecimal tfsbPtax;
-	/**合同金额*/
-	@Excel(name = "合同金额", width = 15)
-    @ApiModelProperty(value = "合同金额")
+	/**合同含税金额*/
+	@Excel(name = "合同含税金额", width = 15)
+    @ApiModelProperty(value = "合同含税金额")
     private java.lang.String tfsbCamount;
 	/**扣款金额*/
 	@Excel(name = "扣款金额", width = 15)

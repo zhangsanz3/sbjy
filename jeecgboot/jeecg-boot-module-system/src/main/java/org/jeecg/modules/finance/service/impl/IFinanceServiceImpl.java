@@ -123,8 +123,11 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         ///生成合同编码,没有计划外的审批
         if (StringUtil.isNotEmpty(code)) {
-            String pCode = companyShortName(apply.getCompany()).toLowerCase();
+            String pCode = companyShortName(contract.getTfcCompany()).toLowerCase();
             flowKey = pCode + Constants.REIMBURSEMENT + code.replace("_","");
+        }
+        if(StringUtil.isEmpty(flowKey)){
+            return "";
         }
         return flowKey.toLowerCase();
     }
@@ -422,7 +425,7 @@ public class IFinanceServiceImpl implements IFinanceService {
        Map<String, String> map = new HashMap<>();
        List<SysUser>list =  financeMapper.getAllUser();
         for (SysUser user: list) {
-            map.put(user.getRealname(),user.getId());
+            map.put(user.getRealname(),user.getUsername());
         }
         return map;
     }

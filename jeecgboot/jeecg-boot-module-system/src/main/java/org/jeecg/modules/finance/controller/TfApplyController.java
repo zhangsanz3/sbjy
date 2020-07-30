@@ -451,22 +451,36 @@ public class TfApplyController {
 	}
 
 	/**
-	 * 获取请示单剩余金额
+	 * 获取请示单/合同单的剩余金额
 	 */
-	@AutoLog(value = "获取请示单剩余金额")
-	@ApiOperation(value="获取请示单剩余金额", notes="获取请示单剩余金额")
-	@GetMapping(value = "/getapplusuramount")
-	public Result<?> getapplusuramount(@RequestParam(name="num",required=true) String applynum) {
-		QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
-		wrapper.eq("tfa_num", applynum);
-		TfApply apply = tfApplyService.getOne(wrapper);
-		if (apply == null) {
-			return Result.ok(null);
+	@AutoLog(value = "获取请示单/合同单的剩余金额")
+	@ApiOperation(value="获取请示单/合同单的剩余金额", notes="获取请示单/合同单的剩余金额")
+	@GetMapping(value = "/getaorcsuramount")
+	public Result<?> getaorcsuramount(@RequestParam(name="applynum",required=false) String applynum,
+									  @RequestParam(name="contractnum",required=false) String contractnum) {
+		if(StringUtil.isEmpty(applynum)){//请示单
+			QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
+			wrapper.eq("tfa_num", applynum);
+			TfApply apply = tfApplyService.getOne(wrapper);
+			if (apply == null) {
+				return Result.ok(null);
+			}
+			//获取请示单的流水
+			BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
+			BigDecimal real= apply.getTfaApplytotal().add(sur);
+			return Result.ok(real);
 		}
-		//获取请示单的流水
-		BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
-		BigDecimal real= apply.getTfaApplytotal().add(sur);
-		return Result.ok(real);
+		if(StringUtil.isEmpty(contractnum)){//合同单
+			TfContract contract = financeService.getContractByNum(contractnum);
+			if (contract == null) {
+				return Result.ok(null);
+			}
+			//获取请示单的流水
+			BigDecimal sur = financeService.getSurAmountByApplyNum(contractnum);
+			BigDecimal real= contract.getTfcAmount().add(sur);
+			return Result.ok(real);
+		}
+		return Result.ok(null);
 	}
 
 

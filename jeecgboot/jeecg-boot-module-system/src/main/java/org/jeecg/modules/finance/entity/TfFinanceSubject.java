@@ -98,4 +98,13 @@ public class TfFinanceSubject implements Serializable {
     @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
+    /**所属项目*/
+    @Excel(name = "所属项目", width = 15)
+    @ApiModelProperty(value = "所属项目")
+    @Dict(dictTable = "tf_project", dicText = "tfp_name", dicCode = "id")
+    private java.lang.String projectname;
+    /**说明*/
+    @Excel(name = "说明", width = 15)
+    @ApiModelProperty(value = "说明")
+    private java.lang.String tffsExplain;
 }

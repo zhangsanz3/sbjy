@@ -27,6 +27,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -73,7 +74,11 @@ public class TfFinanceSubjectController extends JeecgController<TfFinanceSubject
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
+		if(StringUtil.isNotEmpty(tfFinanceSubject.getProjectname())){
+			tfFinanceSubject.setProjectname("*" + tfFinanceSubject.getProjectname() + "*");
+		}
 		QueryWrapper<TfFinanceSubject> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceSubject, req.getParameterMap());
+
 		Page<TfFinanceSubject> page = new Page<TfFinanceSubject>(pageNo, pageSize);
 		IPage<TfFinanceSubject> pageList = tfFinanceSubjectService.page(page, queryWrapper);
 		return Result.ok(pageList);

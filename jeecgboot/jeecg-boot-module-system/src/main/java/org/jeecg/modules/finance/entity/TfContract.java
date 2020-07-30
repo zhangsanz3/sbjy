@@ -119,8 +119,8 @@ public class TfContract implements Serializable {
     @ApiModelProperty(value = "付款条件")
     private java.lang.String tfcPaymentterms;
 	/**金额*/
-    @Excel(name = "金额", width = 15)
-    @ApiModelProperty(value = "金额")
+    @Excel(name = "合同含税金额", width = 15)
+    @ApiModelProperty(value = "合同含税金额")
     private BigDecimal tfcAmount;
 	/**备注*/
 	@Excel(name = "备注", width = 15)
