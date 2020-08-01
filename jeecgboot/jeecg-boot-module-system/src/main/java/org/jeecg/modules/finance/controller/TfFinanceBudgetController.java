@@ -191,6 +191,7 @@ public class TfFinanceBudgetController {
     * @param tfFinanceBudget
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfFinanceBudgetList")
     public ModelAndView exportXls(HttpServletRequest request, TfFinanceBudget tfFinanceBudget) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<TfFinanceBudget> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceBudget, request.getParameterMap());

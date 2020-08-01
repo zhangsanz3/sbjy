@@ -490,6 +490,7 @@ public class TfApplyController {
 	 * @param request
 	 */
 	@RequestMapping(value = "/exportXls")
+	@PermissionData(pageComponent = "finance/TfApplyList")
 	public ModelAndView exportXls(HttpServletRequest request, TfApply tfApply) {
 		// Step.1 组装查询条件查询数据
 		QueryWrapper<TfApply> queryWrapper = QueryGenerator.initQueryWrapper(tfApply, request.getParameterMap());

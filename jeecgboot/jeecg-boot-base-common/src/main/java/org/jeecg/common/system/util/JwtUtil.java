@@ -7,6 +7,9 @@ import com.auth0.jwt.exceptions.JWTDecodeException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.google.common.base.Joiner;
 
+import antlr.StringUtils;
+import freemarker.template.utility.StringUtil;
+
 import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -27,7 +30,7 @@ import org.jeecg.common.util.oConvertUtils;
 public class JwtUtil {
 
 	// Token过期时间30分钟（用户登录过期时间是此时间的两倍，以token在reids缓存时间为准）
-	public static final long EXPIRE_TIME = 30 * 60 * 1000 * 1000;
+	public static final long EXPIRE_TIME = 72 * 60 * 60 * 1000 ;
 
 	/**
 	 * 校验token是否正确
@@ -231,7 +234,18 @@ public class JwtUtil {
 			returnValue = rValue;
 		}
 		else if (key.equals("chargeDeparts")) {//上级权限
-			returnValue = user.getDepartids();
+			String result = "";
+			String orgcode = user.getDepartids();
+			if(orgcode == null || orgcode.equals("")) {
+				returnValue = "AA";
+			}else {
+				String[] orgCodes = orgcode.split(",");
+				for (String string : orgCodes) {
+					if(!org.springframework.util.StringUtils.isEmpty(string)) result += "^"+string+"|";
+				}
+				result = result.substring(0,result.length()-1);
+				returnValue = result;
+			}
 		}
 		if(returnValue!=null){returnValue = returnValue + moshi;}
 		return returnValue;

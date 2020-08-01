@@ -344,6 +344,7 @@ public class TfContractController {
     * @param tfContract
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfContractList")
     public ModelAndView exportXls(HttpServletRequest request, TfContract tfContract) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<TfContract> queryWrapper = QueryGenerator.initQueryWrapper(tfContract, request.getParameterMap());

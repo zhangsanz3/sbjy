@@ -35,6 +35,7 @@ public class TfApplyPage {
 	private java.lang.String id;
 	/**创建人*/
 	@ApiModelProperty(value = "创建人")
+	@Excel(name = "创建人", width = 15, dictTable = "sys_user", dicText = "realname", dicCode = "username")
 	private java.lang.String createBy;
 	/**创建日期*/
 	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
@@ -61,23 +62,24 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "申请标题")
 	private java.lang.String tfaTitle;
 	/**公司名称*/
-	@Excel(name = "公司名称", width = 15)
+	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
 	@ApiModelProperty(value = "公司名称")
 	private java.lang.String company;
 	/**项目名称*/
-	@Excel(name = "项目名称", width = 15)
+	/**项目名称*/
+	@Excel(name = "项目名称", width = 15, dictTable = "tf_project", dicText = "tfp_name", dicCode = "id")
 	@ApiModelProperty(value = "项目名称")
 	private java.lang.String projectname;
 	/**加急*/
-	@Excel(name = "加急", width = 15)
+	@Excel(name = "加急", width = 15, dicCode = "emergency_status")
 	@ApiModelProperty(value = "加急")
 	private java.lang.String urgent;
 	/**申请类型*/
-	@Excel(name = "申请类型", width = 15)
+	@Excel(name = "申请类型", width = 15, dictTable = "sys_category", dicText = "name", dicCode = "id")
 	@ApiModelProperty(value = "申请类型")
 	private java.lang.String tfaApplytype;
 	/**采购类型*/
-	@Excel(name = "采购类型", width = 15)
+	@Excel(name = "采购类型", width = 15, dicCode = "purchasetype")
 	@ApiModelProperty(value = "采购类型")
 	private java.lang.String tfaPurchase;
 	/**申请内容*/
@@ -85,11 +87,11 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "申请内容")
 	private java.lang.String tfaContext;
 	/**签订合同*/
-	@Excel(name = "签订合同", width = 15)
+	@Excel(name = "签订合同", width = 15, dicCode = "yn")
 	@ApiModelProperty(value = "签订合同")
 	private java.lang.String tfaHascontract;
 	/**计划*/
-	@Excel(name = "计划", width = 15)
+	@Excel(name = "计划", width = 15, dicCode = "plan_type")
 	@ApiModelProperty(value = "计划")
 	private java.lang.String tfaPlan;
 	/**金额*/
@@ -97,7 +99,6 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "金额")
 	private java.math.BigDecimal tfaApplytotal;
 	/**是否项目任务*/
-	@Excel(name = "是否项目任务", width = 15)
 	@ApiModelProperty(value = "是否项目任务")
 	private java.lang.String tfaIsproject;
 	/**备注*/
@@ -105,28 +106,23 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "备注")
 	private java.lang.String tfaRemarks;
 	/**审批状态*/
-	@Excel(name = "审批状态", width = 15)
+	@Excel(name = "审批状态",  width = 15, dicCode = "flowstatus")
 	@ApiModelProperty(value = "审批状态")
 	@Dict(dicCode = "flowstatus")
 	private java.lang.String flowstatus;
 	/**流程id*/
-	@Excel(name = "流程id", width = 15)
 	@ApiModelProperty(value = "流程id")
 	private java.lang.String flowid;
 	/**附件*/
-	@Excel(name = "附件", width = 15)
 	@ApiModelProperty(value = "附件")
 	private java.lang.String tfaEnclosure;
 	/**采购附件*/
-	@Excel(name = "采购附件", width = 15)
 	@ApiModelProperty(value = "采购附件")
 	private java.lang.String tfaPurfile;
 	/**业务编码*/
-	@Excel(name = "业务编码", width = 15)
 	@ApiModelProperty(value = "业务编码")
 	private java.lang.String bsncode;
 	/**类型*/
-	@Excel(name = "类型", width = 15)
 	@ApiModelProperty(value = "类型")
 	private java.lang.String tfaCodetype;
 

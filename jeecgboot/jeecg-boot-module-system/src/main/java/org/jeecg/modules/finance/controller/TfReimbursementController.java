@@ -469,6 +469,7 @@ public class TfReimbursementController {
     * @param tfReimbursement
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfReimbursementList")
     public ModelAndView exportXls(HttpServletRequest request, TfReimbursement tfReimbursement) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<TfReimbursement> queryWrapper = QueryGenerator.initQueryWrapper(tfReimbursement, request.getParameterMap());
