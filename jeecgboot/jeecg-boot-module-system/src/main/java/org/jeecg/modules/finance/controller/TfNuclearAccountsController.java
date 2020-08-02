@@ -380,6 +380,7 @@ public class TfNuclearAccountsController {
     * @param tfNuclearAccounts
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfNuclearAccountsList")
     public ModelAndView exportXls(HttpServletRequest request, TfNuclearAccounts tfNuclearAccounts) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<TfNuclearAccounts> queryWrapper = QueryGenerator.initQueryWrapper(tfNuclearAccounts, request.getParameterMap());

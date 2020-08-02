@@ -234,6 +234,7 @@ public class TfLoanController {
     * @param tfLoan
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfLoanList")
     public ModelAndView exportXls(HttpServletRequest request, TfLoan tfLoan) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<TfLoan> queryWrapper = QueryGenerator.initQueryWrapper(tfLoan, request.getParameterMap());

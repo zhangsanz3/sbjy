@@ -278,6 +278,7 @@ public class TfFinanceIncomeController {
     * @param tfFinanceIncome
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfFinanceIncomeList")
     public ModelAndView exportXls(HttpServletRequest request, TfFinanceIncome tfFinanceIncome) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<TfFinanceIncome> queryWrapper = QueryGenerator.initQueryWrapper(tfFinanceIncome, request.getParameterMap());
