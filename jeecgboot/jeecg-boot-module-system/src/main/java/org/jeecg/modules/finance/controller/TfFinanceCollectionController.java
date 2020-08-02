@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.controller;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -258,11 +259,11 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 wrapper.eq("tfsb_cnum",contractnum);
 		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 		 //计算进项税额
-		 book.setTfsbIntax(BigDecimalUtil.safeAdd(lf.getTffcTax(),book.getTfsbIntax()));
+		 book.setTfsbIntax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcTax(),book.getTfsbIntax()));
 		 // 发票金额
-		 book.setTfsbInvoiceamount(BigDecimalUtil.safeAdd(lf.getTffcInvoiceamount(),book.getTfsbInvoiceamount()));
+		 book.setTfsbInvoiceamount(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcInvoiceamount(),book.getTfsbInvoiceamount()));
 		 //不含税价
-		 book.setTfsbPtax(BigDecimalUtil.safeAdd(lf.getTffcUntax(),book.getTfsbPtax()));
+		 book.setTfsbPtax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcUntax(),book.getTfsbPtax()));
 		 tfStandingBookService.updateById(book);
 	 }
 

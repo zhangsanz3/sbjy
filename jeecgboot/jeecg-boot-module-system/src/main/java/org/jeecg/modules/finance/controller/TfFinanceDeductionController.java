@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.controller;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -270,7 +271,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		 wrapper.eq("tfsb_cnum",contractnum);
 		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 		 //计算扣款金额
-		 book.setTfsbDamount(BigDecimalUtil.safeAdd(lf.getTffdAmount(),book.getTfsbDamount()));
+		 book.setTfsbDamount(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffdAmount(),book.getTfsbDamount()));
 		 tfStandingBookService.updateById(book);
 	 }
 

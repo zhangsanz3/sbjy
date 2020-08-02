@@ -14,6 +14,7 @@ import net.sf.json.JSONObject;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
+import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -151,6 +152,7 @@ public class TfNuclearAccountsController {
 			 financeService.addCashierTodo(lf.getTfnaAuditedamount(), lf.getBsncode(), lf.getTfnaCompany(), lf.getTfnaTitle(), lf.getTfnaNum(),lf.getId());
 			 //提醒
 			 financeService.tipmsg(lf.getId(),lf.getTfnaNum(),lf.getTfnaTitle(),lf.getCreateBy(),lf.getBsncode(),null);
+			 addPadAmount(lf);
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE) || lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK)){
 			 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
@@ -159,9 +161,22 @@ public class TfNuclearAccountsController {
 			 addAmountByBook(lf.getTfnaContractno());
 		 }
 
-
-
 		 return Result.ok("成功!");
+	 }
+	 private void addPadAmount(TfNuclearAccounts accounts){
+		 //已付金额=>核账金额
+		 TfStandingBook book = getStandingBook(accounts.getTfnaContractno());
+		 book.setTfsbAmountpaid(BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),accounts.getTfnaAuditedamount()));
+		 //未付金额
+		 book.setTfsbUamount(BigDecimalUtil.safeSubtract(false,book.getTfsbCamount(),book.getTfsbAmountpaid()));
+		 tfStandingBookService.updateById(book);
+	 }
+
+	 private TfStandingBook getStandingBook(String contractnum){
+		 QueryWrapper<TfStandingBook> wapper = new QueryWrapper();
+		 wapper.eq("tfsb_cnum",contractnum);
+		 TfStandingBook book = tfStandingBookService.getOne(wapper);
+		 return book;
 	 }
 	/**
 	 *  编辑

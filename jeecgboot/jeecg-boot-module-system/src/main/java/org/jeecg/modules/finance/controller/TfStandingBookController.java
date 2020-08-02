@@ -1,6 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -13,7 +14,10 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.TfCostobject;
+import org.jeecg.modules.finance.entity.TfFinanceCostobject;
 import org.jeecg.modules.finance.entity.TfStandingBook;
+import org.jeecg.modules.finance.service.ITfCostobjectService;
+import org.jeecg.modules.finance.service.ITfFinanceCostobjectService;
 import org.jeecg.modules.finance.service.ITfStandingBookService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -21,6 +25,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -50,7 +55,10 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 public class TfStandingBookController extends JeecgController<TfStandingBook, ITfStandingBookService> {
 	@Autowired
 	private ITfStandingBookService tfStandingBookService;
-	
+	 @Autowired
+	 private ITfCostobjectService tfCostobjectService;
+	 @Autowired
+	 private ITfFinanceCostobjectService tfFinanceCostobjectService;
 	/**
 	 * 分页列表查询
 	 *
@@ -153,7 +161,20 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 	 @ApiOperation(value="合同台账-子表数据", notes="合同台账-子表数据")
 	 @GetMapping(value = "/queryChildData")
 	 public Result<?> queryChildData(@RequestParam(name="id",required=true) String id) {
-	 	List<TfCostobject> list = tfStandingBookService.queryChildData(id);
+	 	List<TfFinanceCostobject> costlist = tfFinanceCostobjectService.list();
+	 	Map<String,String> map = new HashMap<>();
+		for (TfFinanceCostobject cost: costlist) {
+			map.put(cost.getId(),cost.getTffcConstname());
+		}
+	 	 List<TfCostobject> list = tfStandingBookService.queryChildData(id);
+		 for (TfCostobject obj: list) {
+		 	String name = obj.getTfcoName();
+		 	String val = map.get(name);
+		 	if(StringUtil.isEmpty(val)){
+		 		val = name;
+			}
+		 	obj.setTfcoName(val);
+		 }
 		 if(list==null) {
 			 return Result.error("未找到对应数据");
 		 }

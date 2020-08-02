@@ -42,11 +42,9 @@ public class TfCostobject implements Serializable {
 	/**成本对象*/
 	@Excel(name = "成本对象", width = 15, dictTable = "tf_finance_costobject", dicText = "tffc_constname", dicCode = "id")
 	@ApiModelProperty(value = "成本对象")
+	@Dict(dictTable = "tf_finance_costobject", dicText = "tffc_constname", dicCode = "tffc_costcode")
 	private java.lang.String tfcoName;
 	/**预算科目*/
-
-
-
 	@Excel(name = "预算科目", width = 15)
 	@ApiModelProperty(value = "预算科目")
 	private java.lang.String tfcoBudget;

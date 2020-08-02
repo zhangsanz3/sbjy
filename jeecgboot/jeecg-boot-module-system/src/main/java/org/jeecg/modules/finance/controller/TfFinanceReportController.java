@@ -141,12 +141,11 @@ public class TfFinanceReportController {
 			 BigDecimal allamount = getcostall(costlist);
 			 financeService.addCashierTodo(BigDecimal.ZERO, lf.getBsncode(), lf.getCompany(), lf.getTffrTitle(), lf.getTffrNum(),lf.getId());
 			 //提醒
-			 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
-				 financeService.tipmsg(lf.getId(),lf.getTffrNum(),lf.getTffrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
-			 }
+			 financeService.tipmsg(lf.getId(),lf.getTffrNum(),lf.getTffrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
 		 }
 		 return Result.ok("成功!");
 	 }
+
 
 	 private BigDecimal getcostall(List<TfCostobject> costlist) {
 	 	BigDecimal all = BigDecimal.ZERO;
@@ -265,7 +264,16 @@ public class TfFinanceReportController {
 		 lf.setFlowid(flowid);
 		 lf.setFlowstatus(status);
 		 tfFinanceReportService.saveOrUpdate(lf);
-
+		 //录入流水表
+		 List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(id);
+		 for (TfCostobject costobj : tfCostobjectList) {
+		 	TfContract contract = financeService.getContractByNum(costobj.getTfcoContractnum());
+			String applynum = null;
+		 	if(!StringUtil.isNotEmpty(contract)){
+				applynum = contract.getTfcApplynum();
+			 }
+		 	financeService.addFlowing(costobj.getTfcoMpval(),Constants.VALREPORT,costobj.getId(),costobj.getTfcoComapny(), applynum,costobj.getTfcoContractnum());
+		 }
 	 }
 	 public Result<?> callback(HttpServletRequest req,String id) {
 		 TfFinanceReport lf = tfFinanceReportService.getById(id);
