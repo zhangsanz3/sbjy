@@ -24,7 +24,6 @@ import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.model.DepartIdModel;
 import org.jeecg.modules.system.service.ISysDepartService;
 import org.jeecg.modules.system.service.ISysUserDepartService;
-import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 
@@ -416,7 +415,7 @@ public class TfApplyController {
 		msg.setTfbInfotypeid(apply.getId());
 		msg.setTfbUrl(url);
 		msg.setTfbTitle(apply.getTfaTitle());
-		msg.setTfbContxt("您有物品需要采购");
+		msg.setTfbContxt("您有一项合同需要签订或者物品需要采购");
 		msg.setTfbUser(user);
 		tfBillmsgService.save(msg);
 
@@ -459,7 +458,7 @@ public class TfApplyController {
 	@GetMapping(value = "/getaorcsuramount")
 	public Result<?> getaorcsuramount(@RequestParam(name="applynum",required=false) String applynum,
 									  @RequestParam(name="contractnum",required=false) String contractnum) {
-		if(StringUtil.isNotEmpty(applynum)){//请示单
+		if(!StringUtil.isEmpty(applynum)){//请示单
 			QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
 			wrapper.eq("tfa_num", applynum);
 			TfApply apply = tfApplyService.getOne(wrapper);
@@ -471,17 +470,17 @@ public class TfApplyController {
 			BigDecimal real= apply.getTfaApplytotal().add(sur);
 			return Result.ok(real);
 		}
-		if(StringUtil.isNotEmpty(contractnum)){//合同单
+		if(!StringUtil.isEmpty(contractnum)){//合同单
 			TfContract contract = financeService.getContractByNum(contractnum);
 			if (contract == null) {
 				return Result.ok(null);
 			}
 			//获取请示单的流水
-			BigDecimal sur = financeService.getSurAmountByContractNum(contractnum);
-			BigDecimal real= BigDecimalUtil.safeAdd(BigDecimal.ZERO,contract.getTfcAmount(),sur);
+			BigDecimal sur = financeService.getSurAmountByApplyNum(contractnum);
+			BigDecimal real= contract.getTfcAmount().add(sur);
 			return Result.ok(real);
 		}
-		return Result.ok(0);
+		return Result.ok(null);
 	}
 
 
