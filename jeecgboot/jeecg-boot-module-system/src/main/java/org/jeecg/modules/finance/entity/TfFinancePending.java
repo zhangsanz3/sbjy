@@ -62,6 +62,7 @@ public class TfFinancePending implements Serializable {
 	/**状态*/
 	@Excel(name = "状态", width = 15)
     @ApiModelProperty(value = "状态")
+    @Dict(dicCode = "completionstatus")
     private java.lang.String tffpStatus;
 	/**处理人*/
 	@Excel(name = "处理人", width = 15, dictTable = "sys_user", dicText = "realname", dicCode = "username")
@@ -76,6 +77,7 @@ public class TfFinancePending implements Serializable {
 	/**单据类型*/
 	@Excel(name = "单据类型", width = 15)
     @ApiModelProperty(value = "单据类型")
+    @Dict(dicCode = "bsncode")
     private java.lang.String tffpBilltype;
 	/**链接*/
 	@Excel(name = "链接", width = 15)

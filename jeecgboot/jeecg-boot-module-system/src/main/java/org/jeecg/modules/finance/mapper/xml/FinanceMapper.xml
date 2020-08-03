@@ -45,7 +45,7 @@
     </select>
     <select id="getCashierId" parameterType="String" resultType="java.lang.String">
         	select
-                u.id
+                u.username
             from
                 sys_user u
             join
@@ -104,9 +104,9 @@
     <insert id="savePending">
         insert into
         tf_finance_pending
-        (id,tffp_amount,tffp_billtype,tffp_company,tffp_user,tffp_status,tffp_title,tffp_num)
+        (id,tffp_amount,tffp_billtype,tffp_company,tffp_user,tffp_status,tffp_title,tffp_num,tffp_infotypeid)
         values
-        (#{id},#{tffpAmount},#{tffpBilltype},#{tffpCompany},#{tffpUser},#{tffpStatus},#{tffpTitle},#{tffpNum})
+        (#{id},#{tffpAmount},#{tffpBilltype},#{tffpCompany},#{tffpUser},#{tffpStatus},#{tffpTitle},#{tffpNum},#{tffpInfotypeid})
     </insert>
     <select id="getLoanFlowingByContractNum" resultType="java.math.BigDecimal">
         SELECT
