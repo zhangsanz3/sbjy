@@ -474,7 +474,7 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
     /**
-     * 单据审批玩提醒
+     * 单据审批完提醒
      * @param infotypeid
      * @param num
      * @param title

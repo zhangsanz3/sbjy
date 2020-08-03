@@ -97,9 +97,9 @@ public class TfStandingBook implements Serializable {
 	@Excel(name = "合同内容", width = 15)
     @ApiModelProperty(value = "合同内容")
     private java.lang.String tfsbContext;
-	/**进项税价*/
-	@Excel(name = "进项税价", width = 15)
-    @ApiModelProperty(value = "进项税价")
+	/**进项税额*/
+	@Excel(name = "进项税额", width = 15)
+    @ApiModelProperty(value = "进项税额")
     private java.math.BigDecimal tfsbIntax;
 	/**已付金额*/
 	@Excel(name = "已付金额", width = 15)
@@ -109,9 +109,9 @@ public class TfStandingBook implements Serializable {
 	@Excel(name = "结算金额", width = 15)
     @ApiModelProperty(value = "结算金额")
     private java.math.BigDecimal tfsbSamount;
-	/**不含税价*/
-	@Excel(name = "不含税价", width = 15)
-    @ApiModelProperty(value = "不含税价")
+	/**合同不含税价*/
+	@Excel(name = "合同不含税价", width = 15)
+    @ApiModelProperty(value = "合同不含税价")
     private java.math.BigDecimal tfsbPtax;
 	/**合同含税金额*/
 	@Excel(name = "合同含税金额", width = 15)
@@ -172,5 +172,13 @@ public class TfStandingBook implements Serializable {
     @Excel(name = "发票进项税", width = 15)
     @ApiModelProperty(value = "发票进项税")
     private java.math.BigDecimal tfsbInvoicetax;
+    /**印花税率*/
+    @Excel(name = "印花税率", width = 15)
+    @ApiModelProperty(value = "印花税率")
+    private java.lang.String tfsbStamptax;
+    /**印花税额*/
+    @Excel(name = "印花税额", width = 15)
+    @ApiModelProperty(value = "印花税额")
+    private java.math.BigDecimal tfsbStampamount;
 
 }

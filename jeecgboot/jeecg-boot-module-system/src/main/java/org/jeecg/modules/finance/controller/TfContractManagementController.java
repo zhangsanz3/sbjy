@@ -332,7 +332,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 //				 }
 				 Object dataval = cellval;
 				 if(StringUtil.isNotEmpty(cellval)){
-					 if(str.contains("金额") || str.equals("合同不含税价") || str.equals("进项税额") || str.equals("发票不含税价") || str.equals("发票进项税")){
+					 if(str.contains("金额") || str.equals("合同不含税价") || str.equals("进项税额") || str.equals("发票不含税价") || str.equals("发票进项税") || str.equals("印花税额")){
 						 dataval = new BigDecimal(cellval);
 					 }
 					 if(str.equals("签订时间")){
