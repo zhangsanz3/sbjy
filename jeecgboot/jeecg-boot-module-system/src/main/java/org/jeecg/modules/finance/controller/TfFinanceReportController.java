@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.sun.org.apache.bcel.internal.generic.RETURN;
 import net.sf.json.JSONObject;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
@@ -312,6 +313,13 @@ public class TfFinanceReportController {
 			 costboot.setTfcoInfotypeid(book.getId());
 			 costboot.setTfcoName(costentity.getTfcoName());
 			 costboot.setTfcoMpval(costentity.getTfcoMpval());
+			 BigDecimal [] arr = getCostObjAlready(costentity.getTfcoContractnum(),costentity.getTfcoName());
+			 //产值
+			 costboot.setTfcoCumulativeval(arr[0]);
+			 //已付
+			 costboot.setTfcoAmountpaid(arr[1]);
+			 //未付
+			 costboot.setTfcoUnpaidamount(arr[2]);
 			 tfCostobjectService.save(costboot);
 			 tfStandingBookService.updateById(book);
 		 }
@@ -330,10 +338,6 @@ public class TfFinanceReportController {
 	 @ApiOperation(value="获取某个成本对象的数据", notes="获取某个成本对象的数据")
 	 @GetMapping(value = "/queryCostByCostObj")
 	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum, @RequestParam(name="costObj",required=true) String costObj) {
-//		 QueryWrapper<TfContract> wrapper = new QueryWrapper<TfContract>();
-//		 wrapper.eq("tfc_projectnum",contractnum);
-//		 tfContractService.getOne(wrapper);
-//		 TfContract tfContract = tfContractService.getOne(wrapper);
 		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(contractnum, costObj);
 		 BigDecimal tfcoMrepval = BigDecimal.ZERO; //本月上报产值
 		 BigDecimal tfcoMpval = BigDecimal.ZERO; //本月审核产值
@@ -348,21 +352,26 @@ public class TfFinanceReportController {
 	 }
 
 	 /**
-	  * 得到所有的产值
-	  * @param tfsbCnum
-	  * @return
+	  * 得到某个成本对象的累计审核产值
 	  */
-	 private BigDecimal getall(String tfsbCnum) {
-		 QueryWrapper<TfFinanceReport> wrapper = new QueryWrapper<TfFinanceReport>();
-		 wrapper.eq("tffr_contract",tfsbCnum);
-		 wrapper.eq("flowstatus","2");
-		 List<TfFinanceReport> list = tfFinanceReportService.list(wrapper);
-		 BigDecimal amount = BigDecimal.ZERO;
-		 for (TfFinanceReport rep: list ) {
-			 amount = amount.add(rep.getTffrAppval());
+	 private BigDecimal [] getCostObjAlready(String contractnum,String costobj){
+		 List<TfCostobject> costlist = tfCostobjectService.queryCostByCostObj(contractnum,costobj);
+		 BigDecimal tfcoMpval = BigDecimal.ZERO; //产值(累计审核产值)
+		 BigDecimal tfcoAudited = BigDecimal.ZERO;//已付(核账金额)
+		 for (TfCostobject cost :  costlist) {
+			 tfcoMpval = BigDecimalUtil.safeAdd(tfcoMpval,cost.getTfcoMrepval());
+			 tfcoAudited = BigDecimalUtil.safeAdd(tfcoAudited,cost.getTfcoAudited());
 		 }
-		 return amount;
+		 TfContract contract = financeService.getContractByNum(contractnum);
+		 //未付金额
+		 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoMpval);
+		 BigDecimal [] arr = new BigDecimal [3];
+		 arr[0] = tfcoMpval;
+		 arr[1] = tfcoAudited;
+		 arr[2] = tfcoUnpaidamount;
+		 return arr;
 	 }
+
 
 	 /**
     * 导出excel
