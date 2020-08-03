@@ -163,14 +163,14 @@ public class TfStandingBook implements Serializable {
     /**发票含税金额*/
     @Excel(name = "发票含税金额", width = 15)
     @ApiModelProperty(value = "发票含税金额")
-    private java.lang.String tfsbInvoicein;
+    private java.math.BigDecimal tfsbInvoicein;
     /**发票不含税价*/
     @Excel(name = "发票不含税价", width = 15)
     @ApiModelProperty(value = "发票不含税价")
-    private java.lang.String tfsbInvoiceun;
+    private java.math.BigDecimal tfsbInvoiceun;
     /**发票进项税*/
     @Excel(name = "发票进项税", width = 15)
     @ApiModelProperty(value = "发票进项税")
-    private java.lang.String tfsbInvoicetax;
+    private java.math.BigDecimal tfsbInvoicetax;
 
 }
