@@ -26,6 +26,7 @@ import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.model.DepartIdModel;
 import org.jeecg.modules.system.service.ISysDepartService;
 import org.jeecg.modules.system.service.ISysUserDepartService;
+import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 
@@ -523,18 +524,20 @@ public class TfApplyController {
 			QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
 			wapper.eq("tffs_contract", contractnum);
 			TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+			BigDecimal alreadyAmount = financeService.getPaid(contractnum);
 			if (StringUtil.isNotEmpty(sett)) {
-				return sett.getTffsSamount();
+				return BigDecimalUtil.safeSubtract(false,sett.getTffsSamount(),alreadyAmount);
 			}
-			TfContract contract = financeService.getContractByApplyNum(applynum);
-			//获取产值上报的金额
+			TfContract contract = financeService.getContractByNum(contractnum);
+			//已付金额
 			BigDecimal repamount = financeService.getcostobj(contract.getTfcProjectnum());
+			//获取产值上报的金额
 			if (repamount.compareTo(BigDecimal.ZERO) == 0) {
 				BigDecimal sur = financeService.getSurAmountByApplyNum(contractnum);
 				BigDecimal real = contract.getTfcAmount().add(sur);
 				return real;
 			} else {
-				return repamount;//返回产值上报金额
+				return BigDecimalUtil.safeSubtract(false,repamount,alreadyAmount);
 			}
 		}
 
@@ -554,7 +557,7 @@ public class TfApplyController {
 					BigDecimal real = apply.getTfaApplytotal().add(sur);
 					return real;
 				}
-				if (!StringUtil.isNotEmpty(contractnum)) {//无合同获取请示单剩余金额
+				if (!StringUtil.isNotEmpty(contract.getTfcProjectnum())) {//无合同获取请示单剩余金额
 					BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
 					BigDecimal real = apply.getTfaApplytotal().add(sur);
 					return real;
@@ -563,8 +566,10 @@ public class TfApplyController {
 				QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
 				wapper.eq("tffs_contract", contract.getTfcProjectnum());
 				TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+				//已付金额
+				BigDecimal alreadyAmount = financeService.getPaid(contract.getTfcProjectnum());
 				if (StringUtil.isNotEmpty(sett)) {
-					return sett.getTffsSamount();
+					return BigDecimalUtil.safeSubtract(false,sett.getTffsSamount(),alreadyAmount);
 				}
 				//获取产值上报的金额
 				BigDecimal repamount = financeService.getcostobj(contract.getTfcProjectnum());
@@ -573,7 +578,7 @@ public class TfApplyController {
 					BigDecimal real = apply.getTfaApplytotal().add(sur);
 					return real;
 				} else {
-					return repamount;//返回产值上报金额
+					return BigDecimalUtil.safeSubtract(false,repamount,alreadyAmount);//返回产值上报金额
 				}
 			}
 //		}
