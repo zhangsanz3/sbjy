@@ -59,6 +59,7 @@ public class SysAnnouncement implements Serializable {
      * 发布人
      */
     @Excel(name = "发布人", width = 15)
+	@Dict(dictTable = "sys_user", dicText = "realname", dicCode = "username")
     private java.lang.String sender;
     /**
      * 优先级（L低，M中，H高）
