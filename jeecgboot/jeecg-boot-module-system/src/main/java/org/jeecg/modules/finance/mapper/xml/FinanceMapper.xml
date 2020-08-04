@@ -97,9 +97,9 @@
     <insert id="savebillmsg">
         insert into
          tf_billmsg
-        (id,bsncode,tfb_infotypeid,url,tfb_title,tfb_contxt,tfb_user,tfb_num)
+        (id,bsncode,tfb_infotypeid,url,tfb_title,tfb_contxt,tfb_user,tfb_num,tfb_status)
         values
-        (#{id},#{bsncode},#{tfbInfotypeid},#{tffpUrl},#{tfbTitle},#{tfbContxt},#{tfbUser},#{tfbNum})
+        (#{id},#{bsncode},#{tfbInfotypeid},#{tffpUrl},#{tfbTitle},#{tfbContxt},#{tfbUser},#{tfbNum},#{tfbStatus})
     </insert>
     <insert id="savePending">
         insert into
@@ -244,5 +244,36 @@
           *
         from
         tf_project
+    </select>
+    <select id="getacpersion" resultType="java.lang.String">
+        SELECT
+            u.username
+        FROM
+            sys_role r
+            JOIN sys_user_role ur ON r.id = ur.role_id
+            JOIN sys_user u ON u.id = ur.user_id
+        WHERE
+	    r.role_code = #{contractusertype}
+    </select>
+    <select id="getContractByApplyNum" resultType="org.jeecg.modules.finance.entity.TfContract">
+        select
+         *
+        from
+        tf_contract
+        where
+        tfc_applynum = #{applynum}
+    </select>
+    <select id="getcostobj" resultType="org.jeecg.modules.finance.entity.TfCostobject">
+       select
+         o.*
+         from
+         tf_finance_report r
+        join
+         tf_costobject o
+         where
+         r.id = o.tfco_infotypeid
+         and r.flowstatus = '2'
+         and o.tfco_contractnum = #{tfcProjectnum}
+
     </select>
 </mapper>

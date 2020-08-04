@@ -124,6 +124,7 @@ public class TfApplyPage {
 	private java.lang.String bsncode;
 	/**类型*/
 	@ApiModelProperty(value = "类型")
+	@Dict( dicCode = "applycodetype")
 	private java.lang.String tfaCodetype;
 
 	@ExcelCollection(name="市内交通费")

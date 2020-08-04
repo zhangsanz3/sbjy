@@ -126,7 +126,7 @@ public class TfContractController {
 		 tfContract = tfContractService.getById(tfContract.getId());
 		 addContract(tfContract);
 		 //出纳
-		 financeService.addCashierTodo(tfContract.getTfcAmount(), tfContract.getBsncode(), tfContract.getTfcCompany(), tfContract.getTfcContractname(), tfContract.getTfcProjectnum(),tfContract.getId());
+//		 financeService.addCashierTodo(tfContract.getTfcAmount(), tfContract.getBsncode(), tfContract.getTfcCompany(), tfContract.getTfcContractname(), tfContract.getTfcProjectnum(),tfContract.getId());
 		 //提醒
 		 if(tfContract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfContract.getId(),tfContract.getTfcProjectnum(),tfContract.getTfcContractname(),tfContract.getCreateBy(),tfContract.getBsncode(),null);
@@ -252,7 +252,7 @@ public class TfContractController {
 
 	 @GetMapping(value = "/test")
      public void test(){
-		 addContract(tfContractService.getById("1272522411161452545"));
+		 addContract(tfContractService.getById("1290292287984689153"));
 	 }
 
 	 /**
@@ -280,7 +280,7 @@ public class TfContractController {
 			 book.setTfsbWarranttime(entity.getTfcmPaytime());
 			 book.setTfsbCertificatenum(entity.getTfcmLandnum());
 			 book.setTfsbConstruction(entity.getTfcmCertificate());
-			 tfStandingBookService.save(book);
+			 tfStandingBookService.updateById(book);
 		 }catch (Exception e){
 			 log.info("\n--------->异常:"
 					 + Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]", "").replaceAll(",", "\n--->"));

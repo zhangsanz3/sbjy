@@ -19,6 +19,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -153,10 +154,29 @@ public class TfGroupbankmsgController extends JeecgController<TfGroupbankmsg, IT
 	 @GetMapping(value = "/getall")
 	 public Result<?> getall() {
 		 List<TfGroupbankmsg> tfGroupbankmsg = tfGroupbankmsgService.list();
-		 if(tfGroupbankmsg.size()== 0 ) {
-			 return Result.error("未找到对应数据");
+		 Map<String,Map<String,List<String>>> map = new HashMap<>();
+		 for (TfGroupbankmsg gp: tfGroupbankmsg) {
+			 String company = gp.getTfgCompany();
+			 Map<String,List<String>> smap = map.get(company);
+			 if(smap == null){
+				 smap = new HashMap();
+			 }
+			 String bankname = gp.getTfgBank();
+			 if(StringUtil.isEmpty(bankname)){
+				 continue;
+			 }
+			 List<String> banknums = smap.get(bankname);
+			 if(banknums == null){
+				 banknums = new ArrayList<>();
+			 }
+			 if(StringUtil.isEmpty(gp.getTfgBanknum())){
+				 continue;
+			 }
+			 banknums.add(gp.getTfgBanknum());
+			 smap.put(bankname,banknums);
+			 map.put(company,smap);
 		 }
-		 return Result.ok(tfGroupbankmsg);
+		 return Result.ok(map);
 	 }
 
 

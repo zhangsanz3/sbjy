@@ -7,6 +7,7 @@ import org.jeecg.modules.finance.entity.TfContract;
 import org.jeecg.modules.finance.entity.TfLoan;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 public interface IFinanceService {
@@ -38,6 +39,8 @@ public interface IFinanceService {
     TfContract getContractByNum(String contractnum);
 
     String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply);
+
+    String getsysCategory(String id);
 
     String getFlowKey(TfApply apply, String bsncode, String contractnum);
 
@@ -88,4 +91,12 @@ public interface IFinanceService {
     void tipmsg(String infotypeid, String num, String title, String createBy, String bsncode, String url);
 
     void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num, String infotypeid);
+
+    List<String> getacpersion(String contractusertype);
+
+    String getapplytypeCode(String applytype);
+
+    TfContract getContractByApplyNum(String applynum);
+
+    BigDecimal getcostobj(String tfcProjectnum);
 }

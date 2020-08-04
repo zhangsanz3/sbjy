@@ -139,7 +139,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		if(lf.equals(Constants.FLOWABLE_PASS)){//
 			addAmountByBook(lf.getTffsContract(), lf);
 			//出纳
-			financeService.addCashierTodo(lf.getTffsAmount(), lf.getBsncode(), lf.getTffsCompany(), lf.getTffsTitle(), lf.getTffsNum(),lf.getId());
+//			financeService.addCashierTodo(lf.getTffsAmount(), lf.getBsncode(), lf.getTffsCompany(), lf.getTffsTitle(), lf.getTffsNum(),lf.getId());
 			//提醒
 			if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 				financeService.tipmsg(lf.getId(),lf.getTffsNum(),lf.getTffsTitle(),lf.getCreateBy(),lf.getBsncode(),null);

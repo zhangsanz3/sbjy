@@ -45,4 +45,7 @@ public class Constants {
     public static final String SP = "SP";//收票管理
     public static final String GZSB = "gzsb";//工资社保类型
     public static final String Y = "1";//是
+	public static final String ACPUSH = "acpush";//合同员类型数据字典
+    public static final String GCGL = "GC_GL";//工程管理合同
+
 }

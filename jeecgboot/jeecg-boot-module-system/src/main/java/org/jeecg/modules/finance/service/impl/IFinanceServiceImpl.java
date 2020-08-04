@@ -133,6 +133,17 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
     /**
+     * 获取数据字典 applyCode
+     * @param id
+     * @return
+     */
+    @Override
+    public String getsysCategory(String id){
+        return  financeMapper.getsysCategory(id);
+    }
+
+
+    /**
      * 审批流的key
      * @param apply
      * @param contractnum
@@ -491,9 +502,10 @@ public class IFinanceServiceImpl implements IFinanceService {
            msg.setTfbInfotypeid(infotypeid);
            msg.setTfbUrl(url);
            msg.setTfbTitle(title);
-           msg.setTfbContxt("您的单据审批完成!");
+           msg.setTfbContxt("您的单据审批完成,或有合同需要发起");
            msg.setTfbUser(createBy);
            msg.setTfbNum(num);
+           msg.setTfbStatus(Constants.STATUS_TODO);
            financeMapper.savebillmsg(msg);
        }catch (Exception e){
 
@@ -520,6 +532,54 @@ public class IFinanceServiceImpl implements IFinanceService {
         }catch (Exception e){
 
         }
+
+    }
+
+    @Override
+    public List<String> getacpersion(String contractusertype) {
+        return financeMapper.getacpersion(contractusertype);
+    }
+
+    /**
+     * 获取请示类型的编码
+     * @param applytype
+     * @return
+     */
+    @Override
+    public String getapplytypeCode(String applytype) {
+        String codeid = applytype.split(",")[1];
+        String code = getsysCategory(codeid);
+        return code;
+    }
+
+    /**
+     * 请示编号获取合同编号
+     * @param applynum
+     * @return
+     */
+    @Override
+    public TfContract getContractByApplyNum(String applynum) {
+        return financeMapper.getContractByApplyNum(applynum);
+    }
+
+
+    /**
+     * 获取产值上报的金额
+     * @param tfcProjectnum
+     * @return
+     */
+    @Override
+    public BigDecimal getcostobj(String tfcProjectnum) {
+        BigDecimal all = BigDecimal.ZERO;
+        List<TfCostobject> list = financeMapper.getcostobj(tfcProjectnum);
+        if(list == null || list.size() == 0){
+            return all;
+        }
+        for (TfCostobject obj : list ) {
+            BigDecimalUtil.safeAdd(all,obj.getTfcoMpval());
+        }
+        return all;
+
 
     }
 }

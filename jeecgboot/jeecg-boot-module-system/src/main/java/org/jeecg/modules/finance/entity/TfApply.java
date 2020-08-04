@@ -146,6 +146,7 @@ public class TfApply implements Serializable {
 	/**类型*/
 	@Excel(name = "类型", width = 15)
 	@ApiModelProperty(value = "类型")
+	@Dict( dicCode = "applycodetype")
 	private java.lang.String tfaCodetype;
 	/**权限*/
 	@Excel(name = "权限", width = 15)

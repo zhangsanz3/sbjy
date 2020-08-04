@@ -1,6 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -21,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.finance.entity.TfBillmsg;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfBillmsgService;
+import org.jeecg.modules.system.util.Constants;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -69,6 +71,7 @@ public class TfBillmsgController extends JeecgController<TfBillmsg, ITfBillmsgSe
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfBillmsg> queryWrapper = QueryGenerator.initQueryWrapper(tfBillmsg, req.getParameterMap());
+		queryWrapper.orderByDesc("tfb_status");
 		Page<TfBillmsg> page = new Page<TfBillmsg>(pageNo, pageSize);
 		
 		IPage<TfBillmsg> pageList = tfBillmsgService.page(page, queryWrapper);
@@ -145,6 +148,20 @@ public class TfBillmsgController extends JeecgController<TfBillmsg, ITfBillmsgSe
 		if(tfBillmsg==null) {
 			return Result.error("未找到对应数据");
 		}
+		return Result.ok(tfBillmsg);
+	}
+
+	@AutoLog(value = "单据信息-修改状态")
+	@ApiOperation(value="单据信息-修改状态", notes="单据信息-修改状态")
+	@GetMapping(value = "/changestatus")
+	public Result<?> 修改状态(@RequestParam(name="id",required=true) String id) {
+		TfBillmsg tfBillmsg = tfBillmsgService.getById(id);
+		if(tfBillmsg==null) {
+			return Result.ok();
+		}
+		tfBillmsg.setTfbStatus(Constants.STATUS_OK);
+		tfBillmsg.setTfbTime(new Date());
+		tfBillmsgService.updateById(tfBillmsg);
 		return Result.ok(tfBillmsg);
 	}
 

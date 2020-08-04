@@ -56,11 +56,11 @@ public class TfFinancePending implements Serializable {
     @ApiModelProperty(value = "单据总金额")
     private java.math.BigDecimal tffpAmount;
 	/**类型*/
-	@Excel(name = "类型", width = 15)
+//	@Excel(name = "类型", width = 15)
     @ApiModelProperty(value = "类型")
     private java.lang.String tffpType;
 	/**状态*/
-	@Excel(name = "状态", width = 15)
+	@Excel(name = "状态", width = 15, replace = {"已完成_1","未完成_0"})
     @ApiModelProperty(value = "状态")
     @Dict(dicCode = "completionstatus")
     private java.lang.String tffpStatus;
@@ -75,20 +75,20 @@ public class TfFinancePending implements Serializable {
     @ApiModelProperty(value = "公司名称")
     private java.lang.String tffpCompany;
 	/**单据类型*/
-	@Excel(name = "单据类型", width = 15)
+	@Excel(name = "单据类型", width = 15, dicCode = "bsncode")
     @ApiModelProperty(value = "单据类型")
     @Dict(dicCode = "bsncode")
     private java.lang.String tffpBilltype;
 	/**链接*/
-	@Excel(name = "链接", width = 15)
+//	@Excel(name = "链接", width = 15)
     @ApiModelProperty(value = "链接")
     private java.lang.String tffpUrl;
     /**权限*/
-    @Excel(name = "权限", width = 15)
+//    @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
     /**业务id*/
-    @Excel(name = "业务id", width = 15)
+//    @Excel(name = "业务id", width = 15)
     @ApiModelProperty(value = "业务id")
     private java.lang.String tffpInfotypeid;
 

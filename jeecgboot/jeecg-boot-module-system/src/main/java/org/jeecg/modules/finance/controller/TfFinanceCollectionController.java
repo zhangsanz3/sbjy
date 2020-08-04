@@ -124,7 +124,7 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 tfFinanceCollection = tfFinanceCollectionService.getById(tfFinanceCollection.getId());
 		 addbook(tfFinanceCollection);
 		 //出纳
-		 financeService.addCashierTodo(tfFinanceCollection.getTffcTax(), tfFinanceCollection.getBsncode(), tfFinanceCollection.getTffcCompany(), tfFinanceCollection.getTffcTitle(), tfFinanceCollection.getTffcnum(),tfFinanceCollection.getId());
+//		 financeService.addCashierTodo(tfFinanceCollection.getTffcTax(), tfFinanceCollection.getBsncode(), tfFinanceCollection.getTffcCompany(), tfFinanceCollection.getTffcTitle(), tfFinanceCollection.getTffcnum(),tfFinanceCollection.getId());
 		 //提醒
 		 if(tfFinanceCollection.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfFinanceCollection.getId(),tfFinanceCollection.getTffcnum(),tfFinanceCollection.getTffcTitle(),tfFinanceCollection.getCreateBy(),tfFinanceCollection.getBsncode(),null);

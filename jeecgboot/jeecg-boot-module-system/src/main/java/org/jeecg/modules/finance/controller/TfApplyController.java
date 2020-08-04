@@ -12,6 +12,8 @@ import javax.servlet.http.HttpServletResponse;
 
 import net.sf.json.JSONObject;
 import org.apache.http.annotation.Contract;
+import org.apache.poi.ss.formula.functions.T;
+import org.apache.tomcat.util.bcel.Const;
 import org.jeecg.common.constant.WebsocketConst;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
@@ -96,7 +98,8 @@ public class TfApplyController {
 	private ITfBillmsgService tfBillmsgService;
 	@Autowired
 	private ITfContractManagementService tfContractManagementService;
-
+	@Autowired
+	private ITfFinanceSettlementService tfFinanceSettlementService;
 	/**
 	 * 分页列表查询
 	 *
@@ -388,10 +391,33 @@ public class TfApplyController {
 			tfApply = tfApplyService.getById(id);
 			addPurchase(tfApply);
 			//出纳
-			financeService.addCashierTodo(tfApply.getTfaApplytotal(), tfApply.getBsncode(), tfApply.getCompany(), tfApply.getTfaTitle(), tfApply.getTfaNum(), tfApply.getId());
+//			financeService.addCashierTodo(tfApply.getTfaApplytotal(), tfApply.getBsncode(), tfApply.getCompany(), tfApply.getTfaTitle(), tfApply.getTfaNum(), tfApply.getId());
 			//提醒
 			if(tfApply.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 				financeService.tipmsg(tfApply.getId(),tfApply.getTfaNum(),tfApply.getTfaTitle(),tfApply.getCreateBy(),tfApply.getBsncode(),null);
+				//推送合同管理员
+				String tfaHascontract = tfApply.getTfaHascontract();
+				if(tfaHascontract.equals(Constants.Y)){//签订合同
+					try{
+						String ids = tfApply.getTfaApplytype();//申请类型
+						String type = ids.split(",")[1];
+						type  = type.split(",")[1];
+						Map<String,String> map = financeService.getDictByCode(Constants.ACPUSH);
+						if(StringUtil.isNotEmpty(map.get(type))){
+							String contractusertype = map.get(type);//合同员类型
+							//获取合同类型对应的合同员
+							List<String> contractusers = financeService.getacpersion(contractusertype);
+							if(contractusers == null ||  contractusers.size() == 0){
+								return Result.ok();
+							}
+							for (String username: contractusers) {
+								financeService.tipmsg(tfApply.getId(),tfApply.getTfaNum(),tfApply.getTfaTitle(),username,tfApply.getBsncode(),null);
+							}
+						}
+					}catch (Exception e){
+
+					}
+				}
 			}
 		}
 		return Result.ok();
@@ -458,30 +484,108 @@ public class TfApplyController {
 	@GetMapping(value = "/getaorcsuramount")
 	public Result<?> getaorcsuramount(@RequestParam(name="applynum",required=false) String applynum,
 									  @RequestParam(name="contractnum",required=false) String contractnum) {
-		if(!StringUtil.isEmpty(applynum)){//请示单
-			QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
-			wrapper.eq("tfa_num", applynum);
-			TfApply apply = tfApplyService.getOne(wrapper);
-			if (apply == null) {
-				return Result.ok(null);
-			}
-			//获取请示单的流水
-			BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
-			BigDecimal real= apply.getTfaApplytotal().add(sur);
-			return Result.ok(real);
-		}
-		if(!StringUtil.isEmpty(contractnum)){//合同单
-			TfContract contract = financeService.getContractByNum(contractnum);
-			if (contract == null) {
-				return Result.ok(null);
-			}
-			//获取请示单的流水
-			BigDecimal sur = financeService.getSurAmountByApplyNum(contractnum);
-			BigDecimal real= contract.getTfcAmount().add(sur);
-			return Result.ok(real);
-		}
-		return Result.ok(null);
+		BigDecimal  settmoney = getsur(applynum,contractnum);//获取结算
+		return Result.ok(settmoney);
+//		if(!StringUtil.isEmpty(applynum)){//请示单
+//			QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
+//			wrapper.eq("tfa_num", applynum);
+//			TfApply apply = tfApplyService.getOne(wrapper);
+//			if (apply == null) {
+//				return Result.ok(null);
+//			}
+//			//获取请示单的流水
+//			BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
+//			BigDecimal real= apply.getTfaApplytotal().add(sur);
+//			return Result.ok(real);
+//		}
+//		if(!StringUtil.isEmpty(contractnum)){//合同单
+//			TfContract contract = financeService.getContractByNum(contractnum);
+//			if (contract == null) {
+//				return Result.ok(null);
+//			}
+//			//获取请示单的流水
+//			BigDecimal sur = financeService.getSurAmountByApplyNum(contractnum);
+//			BigDecimal real= contract.getTfcAmount().add(sur);
+//			return Result.ok(real);
+//		}
+//		return Result.ok(null);
 	}
+
+	/**
+	 * 获取剩余金额
+	 * @param applynum
+	 * @param contractnum
+	 * @return
+	 */
+	private BigDecimal getsur(String applynum, String contractnum) {
+		if (StringUtil.isNotEmpty(contractnum) && !contractnum.equals("undefined")) {
+			//获取结算单金额
+			QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
+			wapper.eq("tffs_contract", contractnum);
+			TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+			if (StringUtil.isNotEmpty(sett)) {
+				return sett.getTffsSamount();
+			}
+			TfContract contract = financeService.getContractByApplyNum(applynum);
+			//获取产值上报的金额
+			BigDecimal repamount = financeService.getcostobj(contract.getTfcProjectnum());
+			if (repamount.compareTo(BigDecimal.ZERO) == 0) {
+				BigDecimal sur = financeService.getSurAmountByApplyNum(contractnum);
+				BigDecimal real = contract.getTfcAmount().add(sur);
+				return real;
+			} else {
+				return repamount;//返回产值上报金额
+			}
+		}
+
+
+		if (StringUtil.isNotEmpty(applynum) && !applynum.equals("undefined")) {
+			TfApply apply = financeService.getApplyByNum(applynum);
+			if (!apply.getTfaHascontract().equals(Constants.Y)) {
+				return BigDecimal.ZERO;
+			}
+			String applytype = apply.getTfaApplytype();
+			String code = financeService.getapplytypeCode(applytype);
+//			if (code.equals(Constants.GCGL)) {//工程管理合同
+				//获取合同
+				TfContract contract = financeService.getContractByApplyNum(applynum);
+				if(null == contract){
+					BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
+					BigDecimal real = apply.getTfaApplytotal().add(sur);
+					return real;
+				}
+				if (!StringUtil.isNotEmpty(contractnum)) {//无合同获取请示单剩余金额
+					BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
+					BigDecimal real = apply.getTfaApplytotal().add(sur);
+					return real;
+				}
+				//获取结算单金额
+				QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
+				wapper.eq("tffs_contract", contract.getTfcProjectnum());
+				TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+				if (StringUtil.isNotEmpty(sett)) {
+					return sett.getTffsSamount();
+				}
+				//获取产值上报的金额
+				BigDecimal repamount = financeService.getcostobj(contract.getTfcProjectnum());
+				if (repamount.compareTo(BigDecimal.ZERO) == 0) {
+					BigDecimal sur = financeService.getSurAmountByApplyNum(apply.getTfaNum());
+					BigDecimal real = apply.getTfaApplytotal().add(sur);
+					return real;
+				} else {
+					return repamount;//返回产值上报金额
+				}
+			}
+//		}
+		return BigDecimal.ZERO;
+	}
+
+	/**
+	 * 1.小于结算金额
+	 * 2.小于产值上报金额
+	 * 3.小于剩余金额
+	 */
+
 
 
 	/**

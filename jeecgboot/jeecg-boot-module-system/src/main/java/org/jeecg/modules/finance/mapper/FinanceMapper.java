@@ -63,4 +63,10 @@ public interface FinanceMapper {
     void savebillmsg(TfBillmsg msg);
 
     void savePending(TfFinancePending pending);
+
+    List<String> getacpersion(String contractusertype);
+
+    TfContract getContractByApplyNum(String applynum);
+
+    List<TfCostobject> getcostobj(String tfcProjectnum);
 }

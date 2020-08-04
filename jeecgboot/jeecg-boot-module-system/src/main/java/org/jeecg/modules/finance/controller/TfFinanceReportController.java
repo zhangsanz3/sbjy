@@ -140,7 +140,7 @@ public class TfFinanceReportController {
 			 //出纳
 			 List<TfCostobject> costlist = getcostlist(lf);
 			 BigDecimal allamount = getcostall(costlist);
-			 financeService.addCashierTodo(BigDecimal.ZERO, lf.getBsncode(), lf.getCompany(), lf.getTffrTitle(), lf.getTffrNum(),lf.getId());
+//			 financeService.addCashierTodo(BigDecimal.ZERO, lf.getBsncode(), lf.getCompany(), lf.getTffrTitle(), lf.getTffrNum(),lf.getId());
 			 //提醒
 			 financeService.tipmsg(lf.getId(),lf.getTffrNum(),lf.getTffrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
 		 }
