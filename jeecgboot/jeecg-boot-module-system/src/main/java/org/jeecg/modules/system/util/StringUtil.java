@@ -1921,8 +1921,8 @@ public static void main(String[] args) {
 		return pinyinName;
 	}
 	public static String getNum(String count){
-		String str = "000000";
-		return str.substring(0,str.length()- count.length()) + count;
+		String str = "0000";
+		return str.substring(0,str.length()- count.length()) + ((Integer.parseInt(count) + 1));
 	}
 
 }

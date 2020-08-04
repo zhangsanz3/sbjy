@@ -397,9 +397,9 @@ public class TfLoanController {
 		 return depart.getShortname() + "-" + "-QS-" + DateUtils.getYear() + "-" + getNum();
 	 }
 	 private String getNum(){
-		 String count = tfLoanService.count()+"";
-		 String str = "000000";
-		 return str.substring(0,str.length()- count.length()) + count;
+		 int count = tfLoanService.count();
+		 String str = "0000";
+		 return str.substring(0,str.length()- (count + "").length()) + (count + 1);
 	 }
 
 }
