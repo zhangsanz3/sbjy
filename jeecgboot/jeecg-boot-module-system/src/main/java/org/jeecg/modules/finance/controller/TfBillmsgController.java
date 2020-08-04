@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.util.oConvertUtils;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -71,6 +72,7 @@ public class TfBillmsgController extends JeecgController<TfBillmsg, ITfBillmsgSe
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfBillmsg> queryWrapper = QueryGenerator.initQueryWrapper(tfBillmsg, req.getParameterMap());
+		queryWrapper.eq("tfb_user",JwtUtil.getUserNameByToken(req));
 		queryWrapper.orderByDesc("tfb_status");
 		Page<TfBillmsg> page = new Page<TfBillmsg>(pageNo, pageSize);
 		
