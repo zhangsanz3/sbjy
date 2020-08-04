@@ -136,12 +136,12 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		 tfFinanceDeductionService.updateById(tfFinanceDeduction);
 		 //入合同台账
 		 tfFinanceDeduction = tfFinanceDeductionService.getById(tfFinanceDeduction.getId());
-		 addbook(tfFinanceDeduction);
 		 //出纳
 		 financeService.addCashierTodo(tfFinanceDeduction.getTffdAmount(), tfFinanceDeduction.getBsncode(), tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffcTitle(), tfFinanceDeduction.getTffcNum(),tfFinanceDeduction.getId());
 		 //提醒
 		 if(tfFinanceDeduction.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfFinanceDeduction.getId(),tfFinanceDeduction.getTffcNum(),tfFinanceDeduction.getTffcTitle(),tfFinanceDeduction.getCreateBy(),tfFinanceDeduction.getBsncode(),null);
+			 addbook(tfFinanceDeduction);
 		 }
 		 return Result.ok("成功!");
 	 }

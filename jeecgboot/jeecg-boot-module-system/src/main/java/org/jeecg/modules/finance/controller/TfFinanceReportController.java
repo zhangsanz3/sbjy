@@ -4,6 +4,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
+import java.text.Bidi;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -69,6 +70,8 @@ public class TfFinanceReportController {
 	 private IFlowPositionUserService flowPositionUserService;
 	 @Autowired
 	 private IFinanceService financeService;
+	 @Autowired
+	 private ITfFinanceSettlementService tfFinanceSettlementService;
 	/**
 	 * 分页列表查询
 	 *
@@ -305,26 +308,31 @@ public class TfFinanceReportController {
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 			 wrapper.eq("tfsb_cnum",costentity.getTfcoContractnum());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-			 BigDecimal oval = BigDecimalUtil.safeAdd(BigDecimal.ZERO,costentity.getTfcoMpval(), book.getTfsbOval());
-			 book.setTfsbOval(oval);
-			 wrapper.setEntity(book);
-			 //录入产值上报子表
+			 //===============录入台账子表
 			 TfCostobject costboot = new TfCostobject();
+			 BeanUtils.copyProperties(costentity,costboot);
 			 costboot.setTfcoInfotypeid(book.getId());
-			 costboot.setTfcoName(costentity.getTfcoName());
-			 costboot.setTfcoMpval(costentity.getTfcoMpval());
-			 BigDecimal [] arr = getCostObjAlready(costentity.getTfcoContractnum(),costentity.getTfcoName());
+			 TfContract contract = financeService.getContractByNum(costentity.getTfcoContractnum());
+			 costboot.setTfcoContext(contract.getTfcContext());
+			 costboot.setTfcoContracttax(contract.getTfcAmount());
+			 BigDecimal [] arr = getCostObjAlready(contract,costentity.getTfcoName());
 			 //产值
 			 costboot.setTfcoCumulativeval(arr[0]);
 			 //已付
 			 costboot.setTfcoAmountpaid(arr[1]);
 			 //未付
 			 costboot.setTfcoUnpaidamount(arr[2]);
+			 costboot.setId(UUID.randomUUID().toString().replaceAll("_",""));
 			 tfCostobjectService.save(costboot);
+			 //======================>台账
+			 //产值
+			 book.setTfsbOval(arr[0]);
+			 //已付
+			 book.setTfsbAmountpaid(arr[1]);
+			 //未付
+			 book.setTfsbUamount(arr[2]);
 			 tfStandingBookService.updateById(book);
 		 }
-
-
 	 }
 
 	 private List<TfCostobject> getcostlist(TfFinanceReport tfFinanceReport) {
@@ -354,19 +362,32 @@ public class TfFinanceReportController {
 	 /**
 	  * 得到某个成本对象的累计审核产值
 	  */
-	 private BigDecimal [] getCostObjAlready(String contractnum,String costobj){
+	 private BigDecimal [] getCostObjAlready(TfContract contract,String costobj){
+	 	 String contractnum = contract.getTfcProjectnum();
 		 List<TfCostobject> costlist = tfCostobjectService.queryCostByCostObj(contractnum,costobj);
-		 BigDecimal tfcoMpval = BigDecimal.ZERO; //产值(累计审核产值)
-		 BigDecimal tfcoAudited = BigDecimal.ZERO;//已付(核账金额)
-		 for (TfCostobject cost :  costlist) {
-			 tfcoMpval = BigDecimalUtil.safeAdd(tfcoMpval,cost.getTfcoMrepval());
-			 tfcoAudited = BigDecimalUtil.safeAdd(tfcoAudited,cost.getTfcoAudited());
+		 BigDecimal outval = financeService.getcostobj(contractnum);//产值(累计审核产值)
+		 BigDecimal tfcoAudited = financeService.getPaid(contractnum);//已付(借款金额 - 核账 + 报销金额)
+		 BigDecimal tfcoUnpaidamount = BigDecimal.ZERO;//未付金额
+		 //1.结算 - 已付
+		 //2.产值 - 已付
+		 //结算
+		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
+		 wapper.eq("tffs_contract", contractnum);
+		 TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+		 if (StringUtil.isNotEmpty(sett)) {
+			 tfcoUnpaidamount = sett.getTffsSamount();
 		 }
-		 TfContract contract = financeService.getContractByNum(contractnum);
-		 //未付金额
-		 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoMpval);
+		 if(tfcoUnpaidamount.compareTo(BigDecimal.ZERO) == 0){
+		 	if(outval.compareTo(BigDecimal.ZERO) == 0){//产值为0
+				//合同单剩余金额
+				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);
+			}else{
+		 		//产值 - 已付
+				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,outval,tfcoAudited);
+			}
+		 }
 		 BigDecimal [] arr = new BigDecimal [3];
-		 arr[0] = tfcoMpval;
+		 arr[0] = outval;
 		 arr[1] = tfcoAudited;
 		 arr[2] = tfcoUnpaidamount;
 		 return arr;

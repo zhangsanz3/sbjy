@@ -122,12 +122,12 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 	 public Result<?> updatestatus(TfFinanceCollection tfFinanceCollection) {
 		 tfFinanceCollectionService.updateById(tfFinanceCollection);
 		 tfFinanceCollection = tfFinanceCollectionService.getById(tfFinanceCollection.getId());
-		 addbook(tfFinanceCollection);
 		 //出纳
 //		 financeService.addCashierTodo(tfFinanceCollection.getTffcTax(), tfFinanceCollection.getBsncode(), tfFinanceCollection.getTffcCompany(), tfFinanceCollection.getTffcTitle(), tfFinanceCollection.getTffcnum(),tfFinanceCollection.getId());
 		 //提醒
 		 if(tfFinanceCollection.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 financeService.tipmsg(tfFinanceCollection.getId(),tfFinanceCollection.getTffcnum(),tfFinanceCollection.getTffcTitle(),tfFinanceCollection.getCreateBy(),tfFinanceCollection.getBsncode(),null);
+			 addbook(tfFinanceCollection);
 		 }
 		 return Result.ok("成功!");
 	 }
@@ -258,12 +258,12 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 		 wrapper.eq("tfsb_cnum",contractnum);
 		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-		 //计算进项税额
-		 book.setTfsbIntax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcTax(),book.getTfsbIntax()));
 		 // 发票金额
 		 book.setTfsbInvoiceamount(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcInvoiceamount(),book.getTfsbInvoiceamount()));
 		 //不含税价
 		 book.setTfsbPtax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcUntax(),book.getTfsbPtax()));
+		 //计算进项税额
+		 book.setTfsbIntax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcTax(),book.getTfsbIntax()));
 		 tfStandingBookService.updateById(book);
 	 }
 

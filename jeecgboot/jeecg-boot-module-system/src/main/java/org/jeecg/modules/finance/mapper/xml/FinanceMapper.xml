@@ -276,4 +276,36 @@
          and o.tfco_contractnum = #{tfcProjectnum}
 
     </select>
+    <select id="getLoanByContractNum" resultType="org.jeecg.modules.finance.entity.TfLoan">
+        select
+            *
+        from
+          tf_loan
+        where
+           flowstatus = '2'
+       and
+           tfl_contractnum = #{contractnum}
+
+
+    </select>
+    <select id="getRByContractNum" resultType="org.jeecg.modules.finance.entity.TfReimbursement">
+        select
+            *
+        from
+          tf_reimbursement
+        where
+           flowstatus = '2'
+       and
+           tfr_contractno = #{contractnum}
+    </select>
+    <select id="getAByContractNum" resultType="org.jeecg.modules.finance.entity.TfNuclearAccounts">
+        select
+            *
+        from
+          tf_nuclear_accounts
+        where
+           flowstatus = '2'
+       and
+           tfna_contractno = #{contractnum}
+    </select>
 </mapper>

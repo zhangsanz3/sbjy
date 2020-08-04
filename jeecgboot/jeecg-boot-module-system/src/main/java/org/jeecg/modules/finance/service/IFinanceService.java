@@ -99,4 +99,6 @@ public interface IFinanceService {
     TfContract getContractByApplyNum(String applynum);
 
     BigDecimal getcostobj(String tfcProjectnum);
+
+    BigDecimal getPaid(String contractnum);
 }

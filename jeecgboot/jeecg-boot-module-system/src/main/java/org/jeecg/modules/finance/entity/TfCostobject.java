@@ -121,5 +121,7 @@ public class TfCostobject implements Serializable {
 	@Excel(name = "合同内容", width = 15)
 	@ApiModelProperty(value = "合同内容")
 	private java.lang.String tfcoContext;
-
+	@Excel(name = "合同含税金额", width = 15)
+	@ApiModelProperty(value = "合同含税金额")
+	private java.math.BigDecimal tfcoContracttax;
 }

@@ -564,7 +564,7 @@ public class IFinanceServiceImpl implements IFinanceService {
 
 
     /**
-     * 获取产值上报的金额
+     * 获取累计审核产值
      * @param tfcProjectnum
      * @return
      */
@@ -581,5 +581,33 @@ public class IFinanceServiceImpl implements IFinanceService {
         return all;
 
 
+    }
+
+    /**
+     * 获取已付金额
+     * @param contractnum
+     * @return
+     */
+    @Override
+    public BigDecimal getPaid(String contractnum) {
+        //获取所有的借款单
+        List<TfLoan> loanlist = financeMapper.getLoanByContractNum(contractnum);
+        BigDecimal ldecimal = BigDecimal.ZERO;
+        for (TfLoan loan:loanlist) {
+            ldecimal = BigDecimalUtil.safeAdd(ldecimal,loan.getTflAmount());
+        }
+        //获取所有的报销单
+        List<TfReimbursement> Rlist = financeMapper.getRByContractNum(contractnum);
+        BigDecimal rdecimal = BigDecimal.ZERO;
+        for (TfReimbursement r:Rlist) {
+            rdecimal = BigDecimalUtil.safeAdd(rdecimal,r.getTfrAmount());
+        }
+        //获取所有的核账单
+        List<TfNuclearAccounts> Alist = financeMapper.getAByContractNum(contractnum);
+        BigDecimal adecimal = BigDecimal.ZERO;
+        for (TfNuclearAccounts a :Alist) {
+            adecimal = BigDecimalUtil.safeAdd(adecimal,a.getTfnaAuditedamount());
+        }
+        return BigDecimalUtil.safeAdd(BigDecimalUtil.safeSubtract(false,ldecimal,adecimal),rdecimal);
     }
 }

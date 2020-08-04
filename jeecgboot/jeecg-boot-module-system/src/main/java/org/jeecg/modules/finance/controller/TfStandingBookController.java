@@ -76,6 +76,8 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfStandingBook> queryWrapper = QueryGenerator.initQueryWrapper(tfStandingBook, req.getParameterMap());
+		queryWrapper.orderByDesc("tfsb_ctype");
+		queryWrapper.orderByDesc("tfsb_cnum");
 		Page<TfStandingBook> page = new Page<TfStandingBook>(pageNo, pageSize);
 		IPage<TfStandingBook> pageList = tfStandingBookService.page(page, queryWrapper);
 		return Result.ok(pageList);
