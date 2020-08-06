@@ -571,12 +571,13 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public BigDecimal getcostobj(String tfcProjectnum) {
         BigDecimal all = BigDecimal.ZERO;
-        List<TfCostobject> list = financeMapper.getcostobj(tfcProjectnum);
+        List<TfCostobject> getcostobj = financeMapper.getcostobj(tfcProjectnum);
+        List<TfCostobject> list = getcostobj;
         if(list == null || list.size() == 0){
             return all;
         }
         for (TfCostobject obj : list ) {
-            BigDecimalUtil.safeAdd(all,obj.getTfcoMpval());
+            all = BigDecimalUtil.safeAdd(all,obj.getTfcoMpval());
         }
         return all;
 
@@ -589,7 +590,7 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @return
      */
     @Override
-    public BigDecimal getPaid(String contractnum) {
+    public BigDecimal getPaidByContractNum(String contractnum) {
         //获取所有的借款单
         List<TfLoan> loanlist = financeMapper.getLoanByContractNum(contractnum);
         BigDecimal ldecimal = BigDecimal.ZERO;
@@ -604,6 +605,47 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         //获取所有的核账单
         List<TfNuclearAccounts> Alist = financeMapper.getAByContractNum(contractnum);
+        BigDecimal adecimal = BigDecimal.ZERO;
+        for (TfNuclearAccounts a :Alist) {
+            adecimal = BigDecimalUtil.safeAdd(adecimal,a.getTfnaAuditedamount());
+        }
+        return BigDecimalUtil.safeAdd(BigDecimalUtil.safeSubtract(false,ldecimal,adecimal),rdecimal);
+    }
+
+    /**
+     * 合同编号获取扣款金额
+     * @param contractnum
+     * @return
+     */
+    @Override
+    public BigDecimal getDeductionlist(String contractnum) {
+        List<TfFinanceDeduction> deductionlist = financeMapper.getDeductionByContract(contractnum);
+        if(deductionlist == null || deductionlist.size() == 0){
+            return BigDecimal.ZERO;
+        }
+        BigDecimal decimal = BigDecimal.ZERO;
+        for (TfFinanceDeduction d : deductionlist) {
+            decimal = BigDecimalUtil.safeAdd(decimal,d.getTffdAmount());
+        }
+        return decimal;
+    }
+
+    @Override
+    public BigDecimal getPaidByApplyNum(String applynum) {
+        //获取所有的借款单
+        List<TfLoan> loanlist = financeMapper.getLoanByApplyNum(applynum);
+        BigDecimal ldecimal = BigDecimal.ZERO;
+        for (TfLoan loan:loanlist) {
+            ldecimal = BigDecimalUtil.safeAdd(ldecimal,loan.getTflAmount());
+        }
+        //获取所有的报销单
+        List<TfReimbursement> Rlist = financeMapper.getRByApplyNum(applynum);
+        BigDecimal rdecimal = BigDecimal.ZERO;
+        for (TfReimbursement r:Rlist) {
+            rdecimal = BigDecimalUtil.safeAdd(rdecimal,r.getTfrAmount());
+        }
+        //获取所有的核账单
+        List<TfNuclearAccounts> Alist = financeMapper.getAByApplyNum(applynum);
         BigDecimal adecimal = BigDecimal.ZERO;
         for (TfNuclearAccounts a :Alist) {
             adecimal = BigDecimalUtil.safeAdd(adecimal,a.getTfnaAuditedamount());

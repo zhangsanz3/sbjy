@@ -7,7 +7,6 @@ import org.jeecg.modules.system.entity.SysUser;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 public interface FinanceMapper {
 
@@ -75,4 +74,12 @@ public interface FinanceMapper {
     List<TfReimbursement> getRByContractNum(String contractnum);
 
     List<TfNuclearAccounts> getAByContractNum(String contractnum);
+
+    List<TfFinanceDeduction> getDeductionByContract(String contractnum);
+
+    List<TfLoan> getLoanByApplyNum(String applynum);
+
+    List<TfReimbursement> getRByApplyNum(String applynum);
+
+    List<TfNuclearAccounts> getAByApplyNum(String applynum);
 }

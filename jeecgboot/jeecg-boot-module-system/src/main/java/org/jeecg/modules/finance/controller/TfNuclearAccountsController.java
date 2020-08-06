@@ -158,7 +158,7 @@ public class TfNuclearAccountsController {
 			 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
 		 	//添加到流水
 			 financeService.addFlowing(lf.getTfnaAuditedamount().negate(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno());
-			 addAmountByBook(lf.getTfnaContractno());
+			 addAmountByBook(lf);
 		 }
 
 		 return Result.ok("成功!");
@@ -346,31 +346,28 @@ public class TfNuclearAccountsController {
 //		 String url = "/finance/tfNuclearAccounts/queryById?id="+id;//单据信息
 //	 }
 
-	 /***
-	  * 添加已付金额
-	  * @param tfsbCnum
+	 /**
+	  * 合同台账
+	  * @param lf
 	  */
-	 private void addAmountByBook(String tfsbCnum){
-		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
-		 wrapper.eq("tfsb_cnum",tfsbCnum);
-		 tfStandingBookService.getOne(wrapper);
-		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-		 wrapper.setEntity(book);
-		 book.setTfsbAmountpaid(getall(tfsbCnum));
-		 tfStandingBookService.update(wrapper);
+	 private void addAmountByBook(TfNuclearAccounts lf) {
+		 try{
+			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
+			 wrapper.eq("tfsb_cnum",lf.getTfnaContractno());
+			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
+//			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
+			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(lf.getTfnaContractno());//已付(借款金额 - 核账 + 报销金额)
+			 TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
+			 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
+			 book.setTfsbAmountpaid(tfcoAudited);
+			 book.setTfsbUamount(tfcoUnpaidamount);
+			 tfStandingBookService.updateById(book);
+		 }catch (Exception e){
+
+		 }
+
 	 }
 
-	 private BigDecimal getall(String tfsbCnum) {
-		 QueryWrapper<TfNuclearAccounts> wrapper = new QueryWrapper<TfNuclearAccounts>();
-		 wrapper.eq("tfna_contractno",tfsbCnum);
-		 wrapper.eq("flowstatus","2");
-		 List<TfNuclearAccounts> list = tfNuclearAccountsService.list(wrapper);
-		 BigDecimal amount = BigDecimal.ZERO;
-		 for (TfNuclearAccounts bill: list ) {
-			 amount = amount.add(bill.getTfnaAuditedamount());
-		 }
-		 return amount;
-	 }
 
 
     /**

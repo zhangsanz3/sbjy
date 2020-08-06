@@ -17,6 +17,7 @@ import org.jeecg.modules.finance.service.*;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.service.ISysDepartService;
+import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -69,6 +70,8 @@ public class TfLoanController {
 	 private ITfFinancePendingService tfFinancePendingService;
 	 @Autowired
 	 private IFlowPositionUserService flowPositionUserService;
+	 @Autowired
+	 private ITfStandingBookService tfStandingBookService;
 	/**
 	 * 分页列表查询
 	 *
@@ -110,7 +113,14 @@ public class TfLoanController {
 		tfLoan.setTflNum(num);
 		tfLoan.setFlowkey(getflowkey(tfLoan));
 		tfLoanService.saveMain(tfLoan, tfLoanPage.getTfCostobjectList());
+//		test(tfLoan);
 		return Result.ok("添加成功！");
+	}
+
+	 private void test(TfLoan tfLoan) {
+		tfLoan.setFlowstatus("2");
+		tfLoanService.updateById(tfLoan);
+		updatestatus(tfLoan);
 	}
 
 	 private String getflowkey(TfLoan tfLoan) {
@@ -317,6 +327,8 @@ public class TfLoanController {
 		 tfLoanService.saveOrUpdate(lf);
 		 //添加到流水
 		 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum());
+	 	//添加台账
+		 addbook(lf);
 	 }
 
 	 /**
@@ -351,8 +363,29 @@ public class TfLoanController {
 		 financeService.addCashierTodo(loan.getTflAmount(), loan.getBsncode(), loan.getTflCompany(), loan.getTflTitle(), loan.getTflNum(),loan.getId());
 		 //提醒
 		 financeService.tipmsg(loan.getId(),loan.getTflNum(),loan.getTflTitle(),loan.getCreateBy(),loan.getBsncode(),null);
+	 	//添加合同台账
+		addbook(loan);
 	 }
-    /**
+
+	 private void addbook(TfLoan loan) {
+		 try{
+			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
+			 wrapper.eq("tfsb_cnum",loan.getTflContractnum());
+			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
+
+//			 BigDecimal outval = financeService.getcostobj(loan.getTflContractnum());//产值(累计审核产值)
+			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(loan.getTflContractnum());//已付(借款金额 - 核账 + 报销金额)
+			 TfContract contract = financeService.getContractByNum(loan.getTflContractnum());
+			 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
+			 book.setTfsbAmountpaid(tfcoAudited);
+			 book.setTfsbUamount(tfcoUnpaidamount);
+			 tfStandingBookService.updateById(book);
+		 }catch (Exception e){
+
+		 }
+	 }
+
+	 /**
     * 通过excel导入数据
     *
     * @param request

@@ -124,8 +124,15 @@ public class TfReimbursementController {
 		tfReimbursement.setTfrNum(num);
 		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
 		tfReimbursementService.saveMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
+//		test(tfReimbursement);
 		return Result.ok("添加成功！");
 	}
+
+	 private void test(TfReimbursement tf) {
+		tf.setFlowstatus("2");
+		tfReimbursementService.updateById(tf);
+		updatestatus(tf);
+	 }
 
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfReimbursement> wapper = new QueryWrapper<>();

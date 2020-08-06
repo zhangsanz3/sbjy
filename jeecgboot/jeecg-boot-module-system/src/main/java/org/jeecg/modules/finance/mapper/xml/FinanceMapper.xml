@@ -308,4 +308,48 @@
        and
            tfna_contractno = #{contractnum}
     </select>
+    <select id="getDeductionByContract" resultType="org.jeecg.modules.finance.entity.TfFinanceDeduction">
+        select
+        *
+        from
+        tf_finance_deduction
+        where
+        flowstatus = '2'
+        and
+        tffd_cnum = #{contractnum}
+    </select>
+    <select id="getLoanByApplyNum" resultType="org.jeecg.modules.finance.entity.TfLoan">
+       select
+            *
+        from
+          tf_loan
+        where
+           flowstatus = '2'
+       and
+           tfl_applynum = #{applynum}
+    </select>
+    <select id="getRByApplyNum" resultType="org.jeecg.modules.finance.entity.TfReimbursement">
+        select
+            *
+        from
+          tf_reimbursement
+        where
+           flowstatus = '2'
+       and
+           tfr_applynum = #{applynum}
+    </select>
+    <select id="getAByApplyNum" resultType="org.jeecg.modules.finance.entity.TfNuclearAccounts">
+        select
+          *
+        from
+           tf_nuclear_accounts a
+        join
+           tf_loan  l
+        on
+           l.id =  a.tfna_loannum
+        where
+           a.flowstatus = '2'
+        and
+          l.tfl_applynum = #{applynum}
+    </select>
 </mapper>

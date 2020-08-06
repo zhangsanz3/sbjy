@@ -100,5 +100,9 @@ public interface IFinanceService {
 
     BigDecimal getcostobj(String tfcProjectnum);
 
-    BigDecimal getPaid(String contractnum);
+    BigDecimal getPaidByContractNum(String contractnum);
+
+    BigDecimal getDeductionlist(String contractnum);
+
+    BigDecimal getPaidByApplyNum(String applynum);
 }

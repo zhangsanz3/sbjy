@@ -112,11 +112,18 @@ public class TfFinanceReportController {
 		tfFinanceReport.setFlowkey(Constants.VALREPORT);
 		tfFinanceReport.setTffrNum(getnum(tfFinanceReport.getCompany()));
 		tfFinanceReportService.saveMain(tfFinanceReport, tfFinanceReportPage.getTfCostobjectList());
+//		test(tfFinanceReport);
 		return Result.ok("添加成功！");
 	}
 
+	 private void test(TfFinanceReport tf) {
+		tf.setFlowstatus("2");
+		tfFinanceReportService.updateById(tf);
+		updatestatus(tf);
+	 }
 
-	private String getnum(String companyid){
+
+	 private String getnum(String companyid){
 		String month = DateUtils.getMonth() +"";
 		if(month.length() == 1){
 			month = "0" + month;
@@ -269,6 +276,7 @@ public class TfFinanceReportController {
 		 lf.setFlowstatus(status);
 		 tfFinanceReportService.saveOrUpdate(lf);
 		 //录入流水表
+
 		 List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(id);
 		 for (TfCostobject costobj : tfCostobjectList) {
 		 	TfContract contract = financeService.getContractByNum(costobj.getTfcoContractnum());
@@ -276,7 +284,7 @@ public class TfFinanceReportController {
 		 	if(!StringUtil.isNotEmpty(contract)){
 				applynum = contract.getTfcApplynum();
 			 }
-		 	financeService.addFlowing(costobj.getTfcoMpval(),Constants.VALREPORT,costobj.getId(),costobj.getTfcoComapny(), applynum,costobj.getTfcoContractnum());
+//		 	financeService.addFlowing(costobj.getTfcoMpval().negate(),Constants.VALREPORT,costobj.getId(),costobj.getTfcoComapny(), applynum,costobj.getTfcoContractnum());
 		 }
 	 }
 	 public Result<?> callback(HttpServletRequest req,String id) {
@@ -313,8 +321,6 @@ public class TfFinanceReportController {
 			 BeanUtils.copyProperties(costentity,costboot);
 			 costboot.setTfcoInfotypeid(book.getId());
 			 TfContract contract = financeService.getContractByNum(costentity.getTfcoContractnum());
-			 costboot.setTfcoContext(contract.getTfcContext());
-			 costboot.setTfcoContracttax(contract.getTfcAmount());
 			 BigDecimal [] arr = getCostObjAlready(contract,costentity.getTfcoName());
 			 //产值
 			 costboot.setTfcoCumulativeval(arr[0]);
@@ -330,7 +336,7 @@ public class TfFinanceReportController {
 			 //已付
 			 book.setTfsbAmountpaid(arr[1]);
 			 //未付
-			 book.setTfsbUamount(arr[2]);
+//			 book.setTfsbUamount(arr[2]);
 			 tfStandingBookService.updateById(book);
 		 }
 	 }
@@ -364,35 +370,35 @@ public class TfFinanceReportController {
 	  */
 	 private BigDecimal [] getCostObjAlready(TfContract contract,String costobj){
 	 	 String contractnum = contract.getTfcProjectnum();
-		 List<TfCostobject> costlist = tfCostobjectService.queryCostByCostObj(contractnum,costobj);
+//		 List<TfCostobject> costlist = tfCostobjectService.queryCostByCostObj(contractnum,costobj);
 		 BigDecimal outval = financeService.getcostobj(contractnum);//产值(累计审核产值)
-		 BigDecimal tfcoAudited = financeService.getPaid(contractnum);//已付(借款金额 - 核账 + 报销金额)
-		 BigDecimal tfcoUnpaidamount = BigDecimal.ZERO;//未付金额
-		 //1.结算 - 已付
-		 //2.产值 - 已付
-		 //结算
-		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
-		 wapper.eq("tffs_contract", contractnum);
-		 TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
-		 if (StringUtil.isNotEmpty(sett)) {
-			 tfcoUnpaidamount = sett.getTffsSamount();
-		 }
-		 if(tfcoUnpaidamount.compareTo(BigDecimal.ZERO) == 0){
-		 	if(outval.compareTo(BigDecimal.ZERO) == 0){//产值为0
-				//合同单剩余金额
-				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);
-			}else{
-		 		//产值 - 已付
-				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,outval,tfcoAudited);
-			}
-		 }
+		 BigDecimal tfcoAudited = financeService.getPaidByContractNum(contractnum);//已付(借款金额 - 核账 + 报销金额)
+		 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
+
+//		 //1.结算 - 已付
+//		 //2.产值 - 已付
+//		 //结算
+//		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
+//		 wapper.eq("tffs_contract", contractnum);
+//		 TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+//		 if (StringUtil.isNotEmpty(sett)) {
+//			 tfcoUnpaidamount = sett.getTffsSamount();
+//		 }
+//		 if(tfcoUnpaidamount.compareTo(BigDecimal.ZERO) == 0){
+//		 	if(outval.compareTo(BigDecimal.ZERO) == 0){//产值为0
+//				//合同单剩余金额
+//				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);
+//			}else{
+//		 		//产值 - 已付
+//				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,outval,tfcoAudited);
+//			}
+//		 }
 		 BigDecimal [] arr = new BigDecimal [3];
 		 arr[0] = outval;
 		 arr[1] = tfcoAudited;
 		 arr[2] = tfcoUnpaidamount;
 		 return arr;
 	 }
-
 
 	 /**
     * 导出excel

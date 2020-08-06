@@ -113,8 +113,15 @@ public class TfContractController {
 		tfContract.setFlowkey(financeService.getFlowKeyByApplyNum(tfContract.getTfcApplynum(), tfContract.getBsncode()));
 		TfApply apply = tfApplyService.getById(tfContract.getTfcApplynum());
 		tfContractService.saveMain(tfContract, tfContractPage.getTfCostobjectList());
+//		test(tfContract);
 		return Result.ok("添加成功！");
 	}
+
+	 private void test(TfContract con) {
+		con.setFlowstatus(Constants.FLOWABLE_PASS);
+		tfContractService.updateById(con);
+		updatestatus(con);
+	 }
 
 	 /**queryByNum
 	  *  流程处理
@@ -249,12 +256,6 @@ public class TfContractController {
 	 }
 
 
-
-	 @GetMapping(value = "/test")
-     public void test(){
-		 addContract(tfContractService.getById("1290292287984689153"));
-	 }
-
 	 /**
 	  * 审批完成后入合同台账
 	  */
@@ -271,6 +272,9 @@ public class TfContractController {
 			 book.setTfsbContext(TfContract.getTfcContext());
 			 book.setTfsbCtype(TfContract.getTfcProjectclassify());
 			 book.setTfsbPayterm(TfContract.getTfcPaymentterms());
+			 book.setTfsbCamount(TfContract.getTfcAmount());
+			 book.setTfsbPtax(TfContract.getTfcUcontractprice());
+			 book.setTfsbIntax(TfContract.getTfcAmounttax());
 			 //查询合同管理
 			 QueryWrapper<TfContractManagement> wrapper = new QueryWrapper<TfContractManagement>();
 			 wrapper.eq("tfcm_num",TfContract.getTfcProjectnum());
@@ -280,6 +284,8 @@ public class TfContractController {
 			 book.setTfsbWarranttime(entity.getTfcmPaytime());
 			 book.setTfsbCertificatenum(entity.getTfcmLandnum());
 			 book.setTfsbConstruction(entity.getTfcmCertificate());
+			 book.setTfsbStamptax(entity.getTfcmTax());
+			 book.setTfsbStampamount(entity.getTfcmPtax());
 			 tfStandingBookService.updateById(book);
 		 }catch (Exception e){
 			 log.info("\n--------->异常:"
