@@ -69,7 +69,11 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			if(StringUtil.isNotEmpty(company)) {
 				List<Map<String,Object>> maps  = flowPositionUserService.queryFlowUsers(company);
 				for (Map<String, Object> map2 : maps) {
-					map.put((String)map2.get("roleCode"), map2.get("userName"));
+					String code = (String)map2.get("roleCode");
+					if(StringUtil.isNotEmpty(code)&&code.equals("gcbgcs")) {
+						map.put("gcs", map2.get("userName"));
+					}
+					map.put(code, map2.get("userName"));
 				}
 			}
 			if(StringUtil.isNotEmpty(jingban)) {//经办部门负责人
