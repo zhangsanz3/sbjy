@@ -176,11 +176,11 @@ public class ProcessController {
 			map.put("starter", starter);
 		}
 		// 自定义追加查询条件
-		String query_createDate_begin = request.getParameter("startTime_begin1");
+		String query_createDate_begin = request.getParameter("startTime");
 		String query_createDate_end = request.getParameter("startTime_end2");
 		if (StringUtil.isNotEmpty(query_createDate_begin)) {
 			Date begin = DateUtils.str2Date(query_createDate_begin, DateUtils.yyyymmddhhmmss.get());
-			map.put("startTime_begin1", begin);
+			map.put("startTime", begin);
 		}
 		if (StringUtil.isNotEmpty(query_createDate_end)) {
 			Date end = DateUtils.str2Date(query_createDate_end, DateUtils.yyyymmddhhmmss.get());

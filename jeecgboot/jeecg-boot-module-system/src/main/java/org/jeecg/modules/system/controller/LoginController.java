@@ -94,7 +94,7 @@ public class LoginController {
 		String syspassword = sysUser.getPassword();
 		if (!syspassword.equals(userpassword)) {
 			result.error500("用户名或密码错误");
-		//	return result;
+			//return result;
 		}
 				
 		//用户登录信息
