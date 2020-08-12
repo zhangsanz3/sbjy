@@ -206,5 +206,13 @@ public class TfReimbursementPage {
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "经办部门")
 	private java.lang.String jingban;
+	/**合同金额*/
+	@Excel(name = "合同金额", width = 15)
+	@ApiModelProperty(value = "合同金额")
+	private java.math.BigDecimal tfrContractamount;
+	/**已付金额*/
+	@Excel(name = "已付金额", width = 15)
+	@ApiModelProperty(value = "已付金额")
+	private java.math.BigDecimal tfrAlreadymount;
 
 }

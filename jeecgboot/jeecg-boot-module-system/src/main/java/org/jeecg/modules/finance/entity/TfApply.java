@@ -65,7 +65,7 @@ public class TfApply implements Serializable {
     @ApiModelProperty(value = "申请标题")
     private java.lang.String tfaTitle;
 	/**公司名称*/
-	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
+	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "公司名称")
     private java.lang.String company;

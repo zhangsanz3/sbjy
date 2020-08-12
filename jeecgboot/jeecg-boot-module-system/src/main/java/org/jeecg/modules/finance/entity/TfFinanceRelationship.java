@@ -110,4 +110,11 @@ public class TfFinanceRelationship implements Serializable {
     @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
+    /**所属公司*/
+    @Excel(name = "所属公司", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @ApiModelProperty(value = "所属公司")
+    @Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    private java.lang.String tffrBcompany;
+
+
 }

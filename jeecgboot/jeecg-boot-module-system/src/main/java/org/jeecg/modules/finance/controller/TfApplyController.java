@@ -140,7 +140,7 @@ public class TfApplyController {
 		tfApply.setTfaNum(createNum(tfApply.getCompany(),tfApply.getBsncode()));
 		tfApply.setFlowkey(financeService.getFlowKey(tfApply,tfApply.getBsncode(),null));
 		tfApplyService.saveMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());
-//		test(tfApply);
+		if(Constants.IS_TEST){test(tfApply);}
 		return Result.ok("添加成功！");
 	}
 
@@ -321,20 +321,22 @@ public class TfApplyController {
 		QueryWrapper<TfContractManagement> contractQueryWrapper = new QueryWrapper<TfContractManagement>();
 		contractQueryWrapper.eq("tfcm_applynum",applynum);
 		int count = tfContractManagementService .count(contractQueryWrapper);
-		if(StringUtil.isNotEmpty(needchack)){
-			//需要签订合同
-			if(StringUtil.isNotEmpty(apply.getTfaHascontract()) && apply.getTfaHascontract().equals(Constants.Y)) {
-				if(count == 0){
-					return Result.error("请添加合同!");
-				}
-			}
-		}
-		//判断是否只有一个合同
+		//判断是否含有合同
 		if(StringUtil.isNotEmpty(hasContract)){
 			if(count != 0){
 				return Result.error("请示编号已经存在,请不要重复添加!");
 			}
+		}else{
+			//是否需要合同
+			if(StringUtil.isNotEmpty(needchack)){
+				if(StringUtil.isNotEmpty(apply.getTfaHascontract()) && apply.getTfaHascontract().equals(Constants.Y)) {
+					if(count == 0){
+						return Result.error("请添加合同!");
+					}
+				}
+			}
 		}
+
 		return Result.ok(apply);
 	}
 

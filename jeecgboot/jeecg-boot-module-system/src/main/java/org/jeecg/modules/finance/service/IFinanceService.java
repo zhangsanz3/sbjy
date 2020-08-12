@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.finance.entity.TfApply;
 import org.jeecg.modules.finance.entity.TfContract;
+import org.jeecg.modules.finance.entity.TfFinanceSettlement;
 import org.jeecg.modules.finance.entity.TfLoan;
 
 import java.math.BigDecimal;
@@ -105,4 +106,6 @@ public interface IFinanceService {
     BigDecimal getDeductionlist(String contractnum);
 
     BigDecimal getPaidByApplyNum(String applynum);
+
+    TfFinanceSettlement getStatement(String tfnaContractno);
 }

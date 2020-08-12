@@ -47,5 +47,6 @@ public class Constants {
     public static final String Y = "1";//是
 	public static final String ACPUSH = "acpush";//合同员类型数据字典
     public static final String GCGL = "GC_GL";//工程管理合同
+	public static final boolean IS_TEST = true; //是否是测试状态
 
 }

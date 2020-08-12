@@ -102,9 +102,11 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-添加", notes="合同管理-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfContractManagement tfContractManagement) {
+		String countnum = StringUtil.getNum(tfContractManagementService.count(getnumwapper(tfContractManagement))+"");
+		countnum = countnum.substring(2,6);
 		String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
 				+ "-" + tfContractManagement.getTfcmType()
-				+ "-" + DateUtils.getYear() + "-" + StringUtil.getNum(tfContractManagementService.count(getnumwapper(tfContractManagement))+"");
+				+ "-" + DateUtils.getYear() + "-" + countnum;
 		tfContractManagement.setTfcmNum(num);
 		//生成合同台账编号
 		addContractBook(tfContractManagement);
@@ -133,7 +135,28 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 tfStandingBookService.save(book);
 	 }
 //	 公司+项目+JA+年份+编号
-
+	 /**
+	  * 审批完成后入合同台账
+	  */
+	 private void addContract(TfContractManagement entity){
+		 try {
+			 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
+			 queryWrapper.eq("tfsb_cnum",entity.getTfcmNum());
+			 TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
+			 //查询合同管理
+			 book.setTfsbSigningtime(entity.getTfcmDate());
+			 book.setTfsbWarrant(entity.getTfcmDeposit());
+			 book.setTfsbWarranttime(entity.getTfcmPaytime());
+			 book.setTfsbCertificatenum(entity.getTfcmLandnum());
+			 book.setTfsbConstruction(entity.getTfcmCertificate());
+			 book.setTfsbStamptax(entity.getTfcmTax());
+			 book.setTfsbStampamount(entity.getTfcmPtax());
+			 tfStandingBookService.updateById(book);
+		 }catch (Exception e){
+			 log.info("\n--------->异常:"
+					 + Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]", "").replaceAll(",", "\n--->"));
+		 }
+	 }
 
 	 /**
 	  *  流程处理
@@ -156,6 +179,8 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfContractManagement tfContractManagement) {
 		tfContractManagementService.updateById(tfContractManagement);
+		//生成合同台账编号
+		addContract(tfContractManagement);
 		return Result.ok("编辑成功!");
 	}
 	

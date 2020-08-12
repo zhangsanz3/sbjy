@@ -178,9 +178,17 @@ public class TfReimbursement implements Serializable {
     @ApiModelProperty(value = "预算类型")
     @Dict(dicCode = "budgetny")
     private java.lang.String tfrBudgettype;
+    /**经办部门*/
     @Excel(name = "经办部门", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "经办部门")
 	private java.lang.String jingban;
-
+    /**合同金额*/
+    @Excel(name = "合同金额", width = 15)
+    @ApiModelProperty(value = "合同金额")
+    private java.math.BigDecimal tfrContractamount;
+    /**已付金额*/
+    @Excel(name = "已付金额", width = 15)
+    @ApiModelProperty(value = "已付金额")
+    private java.math.BigDecimal tfrAlreadymount;
 }

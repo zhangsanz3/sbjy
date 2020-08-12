@@ -519,11 +519,14 @@ public class IFinanceServiceImpl implements IFinanceService {
     public void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num, String infotypeid){
         try{
             TfFinancePending pending = new TfFinancePending();
+            String username = getCashierId(companyid);
             pending.setId(UUID.randomUUID().toString().replaceAll("-",""));
+            pending.setCreateBy(username);
+            pending.setCreateTime(new Date());
             pending.setTffpAmount(amount);
             pending.setTffpBilltype(bsncode);
             pending.setTffpCompany(companyid);
-            pending.setTffpUser(getCashierId(companyid));
+            pending.setTffpUser(username);
             pending.setTffpStatus(Constants.STATUS_TODO);
             pending.setTffpTitle(title);
             pending.setTffpNum(num);
@@ -609,7 +612,16 @@ public class IFinanceServiceImpl implements IFinanceService {
         for (TfNuclearAccounts a :Alist) {
             adecimal = BigDecimalUtil.safeAdd(adecimal,a.getTfnaAuditedamount());
         }
-        return BigDecimalUtil.safeAdd(BigDecimalUtil.safeSubtract(false,ldecimal,adecimal),rdecimal);
+        //核账为 0
+        if(adecimal.compareTo(BigDecimal.ZERO) == 0){
+//        借款 + 报销
+            return ldecimal.add(rdecimal);
+        }
+        //核账不为 0
+//        借款 + 报销 - (借款 - 核账)
+        BigDecimal sur = BigDecimalUtil.safeSubtract(false,ldecimal,adecimal);
+        BigDecimal add = BigDecimalUtil.safeAdd(ldecimal,rdecimal);
+        return BigDecimalUtil.safeSubtract(false,add,sur);
     }
 
     /**
@@ -651,5 +663,10 @@ public class IFinanceServiceImpl implements IFinanceService {
             adecimal = BigDecimalUtil.safeAdd(adecimal,a.getTfnaAuditedamount());
         }
         return BigDecimalUtil.safeAdd(BigDecimalUtil.safeSubtract(false,ldecimal,adecimal),rdecimal);
+    }
+
+    @Override
+    public TfFinanceSettlement getStatement(String contractnum) {
+        return financeMapper.getStatement(contractnum);
     }
 }

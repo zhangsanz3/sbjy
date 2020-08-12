@@ -352,4 +352,12 @@
         and
           l.tfl_applynum = #{applynum}
     </select>
+    <select id="getStatement" resultType="org.jeecg.modules.finance.entity.TfFinanceSettlement">
+        select
+         *
+         from
+         tf_finance_settlement
+         where
+         tffs_contract = #{contractnum}
+    </select>
 </mapper>

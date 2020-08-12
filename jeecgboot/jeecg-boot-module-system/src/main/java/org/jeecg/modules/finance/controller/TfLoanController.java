@@ -113,7 +113,7 @@ public class TfLoanController {
 		tfLoan.setTflNum(num);
 		tfLoan.setFlowkey(getflowkey(tfLoan));
 		tfLoanService.saveMain(tfLoan, tfLoanPage.getTfCostobjectList());
-//		test(tfLoan);
+		if(Constants.IS_TEST){test(tfLoan);}
 		return Result.ok("添加成功！");
 	}
 
@@ -327,8 +327,6 @@ public class TfLoanController {
 		 tfLoanService.saveOrUpdate(lf);
 		 //添加到流水
 		 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum());
-	 	//添加台账
-		 addbook(lf);
 	 }
 
 	 /**
@@ -374,6 +372,7 @@ public class TfLoanController {
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 
 //			 BigDecimal outval = financeService.getcostobj(loan.getTflContractnum());//产值(累计审核产值)
+
 			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(loan.getTflContractnum());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(loan.getTflContractnum());
 			 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额

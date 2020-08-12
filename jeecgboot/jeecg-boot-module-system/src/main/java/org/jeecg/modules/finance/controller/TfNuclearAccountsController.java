@@ -110,8 +110,15 @@ public class TfNuclearAccountsController {
 		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
 		tfNuclearAccounts.setCodekey(getcodekey(tfNuclearAccounts));
 		tfNuclearAccountsService.saveMain(tfNuclearAccounts, tfNuclearAccountsPage.getTfCostobjectList());
+		if(Constants.IS_TEST){test(tfNuclearAccounts);}
 		return Result.ok("添加成功！");
 	}
+
+	 private void test(TfNuclearAccounts lf) {
+		lf.setFlowstatus("2");
+		 tfNuclearAccountsService.updateById(lf);
+		updatestatus(lf);
+	 }
 
 	 /**
 	  * 获取编码
@@ -152,7 +159,7 @@ public class TfNuclearAccountsController {
 			 financeService.addCashierTodo(lf.getTfnaAuditedamount(), lf.getBsncode(), lf.getTfnaCompany(), lf.getTfnaTitle(), lf.getTfnaNum(),lf.getId());
 			 //提醒
 			 financeService.tipmsg(lf.getId(),lf.getTfnaNum(),lf.getTfnaTitle(),lf.getCreateBy(),lf.getBsncode(),null);
-			 addPadAmount(lf);
+			 addAmountByBook(lf);
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE) || lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK)){
 			 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
@@ -163,14 +170,16 @@ public class TfNuclearAccountsController {
 
 		 return Result.ok("成功!");
 	 }
-	 private void addPadAmount(TfNuclearAccounts accounts){
-		 //已付金额=>核账金额
-		 TfStandingBook book = getStandingBook(accounts.getTfnaContractno());
-		 book.setTfsbAmountpaid(BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),accounts.getTfnaAuditedamount()));
-		 //未付金额
-		 book.setTfsbUamount(BigDecimalUtil.safeSubtract(false,book.getTfsbCamount(),book.getTfsbAmountpaid()));
-		 tfStandingBookService.updateById(book);
-	 }
+//	 private void addPadAmount(TfNuclearAccounts accounts){
+//		 //已付金额=>核账金额
+//		 TfStandingBook book = getStandingBook(accounts.getTfnaContractno());
+////		 已付金额
+//		 BigDecimal alreadyAmount  = financeService.getPaidByContractNum(accounts.getTfnaContractno());
+//		 TfStandingBook tfStandingBook = book.setTfsbAmountpaid(alreadyAmount);
+//		 //未付金额
+//		 book.setTfsbUamount(BigDecimalUtil.safeSubtract(false,book.getTfsbCamount(),book.getTfsbAmountpaid()));
+//		 tfStandingBookService.updateById(book);
+//	 }
 
 	 private TfStandingBook getStandingBook(String contractnum){
 		 QueryWrapper<TfStandingBook> wapper = new QueryWrapper();
@@ -356,11 +365,28 @@ public class TfNuclearAccountsController {
 			 wrapper.eq("tfsb_cnum",lf.getTfnaContractno());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 //			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(lf.getTfnaContractno());//已付(借款金额 - 核账 + 报销金额)
+			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfnaContractno());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
-			 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
-			 book.setTfsbAmountpaid(tfcoAudited);
-			 book.setTfsbUamount(tfcoUnpaidamount);
+			 //未付金额
+			 BigDecimal unamount = BigDecimal.ZERO;
+			 //取结算单
+			 TfFinanceSettlement statement = financeService.getStatement(lf.getTfnaContractno());
+			 if(statement != null){
+				 //结算 - 已付
+				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
+			 }else{
+				//获取产值
+				 BigDecimal repval = financeService.getcostobj(lf.getTfnaContractno());
+				 if(repval.compareTo(BigDecimal.ZERO) == 0){
+				 	//合同金额 - 已付金额
+					 unamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),alreadyamount);
+				 }else{
+					 //产值 - 已付
+					 unamount =  BigDecimalUtil.safeSubtract(false,repval,alreadyamount);
+				 }
+			 }
+			 book.setTfsbAmountpaid(alreadyamount);
+			 book.setTfsbUamount(unamount);
 			 tfStandingBookService.updateById(book);
 		 }catch (Exception e){
 

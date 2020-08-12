@@ -113,7 +113,7 @@ public class TfContractController {
 		tfContract.setFlowkey(financeService.getFlowKeyByApplyNum(tfContract.getTfcApplynum(), tfContract.getBsncode()));
 		TfApply apply = tfApplyService.getById(tfContract.getTfcApplynum());
 		tfContractService.saveMain(tfContract, tfContractPage.getTfCostobjectList());
-//		test(tfContract);
+		if(Constants.IS_TEST){test(tfContract);}
 		return Result.ok("添加成功！");
 	}
 

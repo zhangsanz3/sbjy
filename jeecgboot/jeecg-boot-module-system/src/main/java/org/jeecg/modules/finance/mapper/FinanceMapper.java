@@ -82,4 +82,6 @@ public interface FinanceMapper {
     List<TfReimbursement> getRByApplyNum(String applynum);
 
     List<TfNuclearAccounts> getAByApplyNum(String applynum);
+
+    TfFinanceSettlement getStatement(String contractnum);
 }

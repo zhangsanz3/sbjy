@@ -82,6 +82,8 @@ public class TfReimbursementController {
 	 private ITfContractService tfContractService;
 	 @Autowired
 	 private ITfApplyService tfApplyService;
+	 @Autowired
+	 private ITfStandingBookService tfStandingBookService;
 	/**
 	 * 分页列表查询
 	 *
@@ -124,7 +126,7 @@ public class TfReimbursementController {
 		tfReimbursement.setTfrNum(num);
 		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
 		tfReimbursementService.saveMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
-//		test(tfReimbursement);
+		if(Constants.IS_TEST){test(tfReimbursement);}
 		return Result.ok("添加成功！");
 	}
 
@@ -318,7 +320,20 @@ public class TfReimbursementController {
 		return Result.ok(tfCostobjectList);
 	}
 
-	 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
+	 /**
+	  * 获取已付金额
+	  *
+	  * @param contractnum
+	  * @return
+	  */
+	 @AutoLog(value = "合同编号查询已付金额")
+	 @ApiOperation(value="合同编号查询已付金额", notes="合同编号查询已付金额")
+	 @GetMapping(value = "/queryAlreadyAmount")
+	 public Result<?> queryAlreadyAmount(@RequestParam(name="contractnum",required=true) String contractnum) {
+		 return Result.ok(financeService.getPaidByContractNum(contractnum));
+	 }
+
+		 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
 		 Map<String, Object> map = new HashMap<String, Object>();
 		 String company = req.getParameter("company");
 		 List<Map<String,Object>> maps  = flowPositionUserService.queryFlowUsers(company);
@@ -459,16 +474,6 @@ public class TfReimbursementController {
 //		 String url = "/finance/tfReimbursement/queryById?id="+id;//单据信息
 //	 }
 
-	 /**
-	  * 添加到出纳表
-	  */
-	 private void addMsg(TfReimbursement lf ){
-		 //出纳
-		 financeService.addCashierTodo(lf.getTfrAmount(), lf.getBsncode(), lf.getCompany(), lf.getTfrTitle(), lf.getTfrNum(),lf.getId());
-		 //提醒
-		 financeService.tipmsg(lf.getId(),lf.getTfrNum(),lf.getTfrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
-	 }
-
     /**
     * 导出excel
     *
@@ -524,6 +529,53 @@ public class TfReimbursementController {
       mv.addObject(NormalExcelConstants.DATA_LIST, pageList);
       return mv;
     }
+
+	 /**
+	  * 添加到出纳表
+	  */
+	 private void addMsg(TfReimbursement lf ){
+		 //出纳
+		 financeService.addCashierTodo(lf.getTfrAmount(), lf.getBsncode(), lf.getCompany(), lf.getTfrTitle(), lf.getTfrNum(),lf.getId());
+		 //提醒
+		 financeService.tipmsg(lf.getId(),lf.getTfrNum(),lf.getTfrTitle(),lf.getCreateBy(),lf.getBsncode(),null);
+	 	//合同台账
+		 addAmountByBook(lf);
+	 }
+
+	 private void addAmountByBook(TfReimbursement lf) {
+		 try{
+			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
+			 wrapper.eq("tfsb_cnum",lf.getTfrContractno());
+			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
+//			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
+			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfrContractno());//已付(借款金额 - 核账 + 报销金额)
+			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
+			 //未付金额
+			 BigDecimal unamount = BigDecimal.ZERO;
+			 //取结算单
+			 TfFinanceSettlement statement = financeService.getStatement(lf.getTfrContractno());
+			 if(statement != null){
+				 //结算 - 已付
+				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
+			 }else{
+				 //获取产值
+				 BigDecimal repval = financeService.getcostobj(lf.getTfrContractno());
+				 if(repval.compareTo(BigDecimal.ZERO) == 0){
+					 //合同金额 - 已付金额
+					 unamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),alreadyamount);
+				 }else{
+					 //产值 - 已付
+					 unamount =  BigDecimalUtil.safeSubtract(false,repval,alreadyamount);
+				 }
+			 }
+			 book.setTfsbAmountpaid(alreadyamount);
+			 book.setTfsbUamount(unamount);
+			 tfStandingBookService.updateById(book);
+		 }catch (Exception e){
+
+		 }
+
+	 }
 
     /**
     * 通过excel导入数据
