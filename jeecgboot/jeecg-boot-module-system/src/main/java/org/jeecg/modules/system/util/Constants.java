@@ -2,6 +2,11 @@ package org.jeecg.modules.system.util;
 
 public class Constants {
 
+	/**
+	 * (财务)是否是测试状态,禁止作为常量使用
+	 */
+	public static final boolean IS_TEST = false;
+
 	/*
 	 * 审批流程状态
 	 */
@@ -47,6 +52,6 @@ public class Constants {
     public static final String Y = "1";//是
 	public static final String ACPUSH = "acpush";//合同员类型数据字典
     public static final String GCGL = "GC_GL";//工程管理合同
-	public static final boolean IS_TEST = true; //是否是测试状态
+
 
 }

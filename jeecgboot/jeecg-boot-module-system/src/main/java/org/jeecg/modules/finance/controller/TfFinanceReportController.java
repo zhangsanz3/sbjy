@@ -347,14 +347,47 @@ public class TfFinanceReportController {
 		 return tfCostobjectService.list(wrapper);
 	 }
 
+//	 /**
+//	  * 获取合同单的允许产值上报的金额
+//	  */
+//	 @AutoLog(value = "获取允许产值上报的金额")
+//	 @ApiOperation(value="获取允许产值上报的金额", notes="获取允许产值上报的金额")
+//	 @GetMapping(value = "/getAllowAmount")
+//	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum) {
+//
+//		 /**
+//		  *  有结算金额
+//		  */
+//		 //结算金额 -  已经支付的金额  - 产值上报的金额
+//
+//
+//		 /**
+//		  * 无结算金额
+//		  */
+//		 //合同金额 - 已经支付的金额 - 已经产值上报的金额
+//		 TfContract contract = financeService.getContractByNum(contractnum);
+//		 //合同金额
+//		 contract.getTfcAmount();
+//		 //合同台账已经支付的金额
+//
+//		 //产值上报的金额
+//
+//		 //结算金额
+//
+//
+//
+//
+//	 }
 
-	 @AutoLog(value = "获取某个成本对象的数据")
+
+
+		 @AutoLog(value = "获取某个成本对象的数据")
 	 @ApiOperation(value="获取某个成本对象的数据", notes="获取某个成本对象的数据")
 	 @GetMapping(value = "/queryCostByCostObj")
 	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum, @RequestParam(name="costObj",required=true) String costObj) {
 		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(contractnum, costObj);
-		 BigDecimal tfcoMrepval = BigDecimal.ZERO; //本月上报产值
-		 BigDecimal tfcoMpval = BigDecimal.ZERO; //本月审核产值
+		 BigDecimal tfcoMrepval = BigDecimal.ZERO; //本月审核产值
+		 BigDecimal tfcoMpval = BigDecimal.ZERO; //本月上报产值
 		 for (TfCostobject costobj :  costlist) {
 			 tfcoMrepval = BigDecimalUtil.safeAdd(tfcoMrepval,costobj.getTfcoMpval());
 			 tfcoMpval = BigDecimalUtil.safeAdd(tfcoMpval,costobj.getTfcoMrepval());
@@ -400,12 +433,14 @@ public class TfFinanceReportController {
 		 return arr;
 	 }
 
-	 /**
-    * 导出excel
-    *
-    * @param request
-    * @param tfFinanceReport
-    */
+
+
+		 /**
+        * 导出excel
+        *
+        * @param request
+        * @param tfFinanceReport
+        */
     @RequestMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, TfFinanceReport tfFinanceReport) {
       // Step.1 组装查询条件查询数据

@@ -365,7 +365,8 @@ public class TfNuclearAccountsController {
 			 wrapper.eq("tfsb_cnum",lf.getTfnaContractno());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 //			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfnaContractno());//已付(借款金额 - 核账 + 报销金额)
+			 BigDecimal alreadyamount = book.getTfsbAmountpaid().subtract(lf.getTfnaAuditedamount());//合同台账的已付金额-核账金额
+//			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfnaContractno());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;

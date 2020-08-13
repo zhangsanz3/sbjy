@@ -258,12 +258,12 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 		 wrapper.eq("tfsb_cnum",contractnum);
 		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-		 // 发票金额
-		 book.setTfsbInvoiceamount(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcInvoiceamount(),book.getTfsbInvoiceamount()));
+		 // 发票含税金额
+		 book.setTfsbInvoicein(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcInvoiceamount(),book.getTfsbInvoiceamount()));
 		 //不含税价
-		 book.setTfsbPtax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcUntax(),book.getTfsbPtax()));
+		 book.setTfsbInvoiceun(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcUntax(),book.getTfsbPtax()));
 		 //计算进项税额
-		 book.setTfsbIntax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcTax(),book.getTfsbIntax()));
+		 book.setTfsbInvoicetax(BigDecimalUtil.safeAdd(BigDecimal.ZERO,lf.getTffcTax(),book.getTfsbIntax()));
 		 tfStandingBookService.updateById(book);
 	 }
 

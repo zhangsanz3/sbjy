@@ -548,7 +548,8 @@ public class TfReimbursementController {
 			 wrapper.eq("tfsb_cnum",lf.getTfrContractno());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 //			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfrContractno());//已付(借款金额 - 核账 + 报销金额)
+			 BigDecimal alreadyamount = book.getTfsbAmountpaid().add(lf.getTfrAmount());//合同台账已付+ 报销金额;
+//			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfrContractno());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;
