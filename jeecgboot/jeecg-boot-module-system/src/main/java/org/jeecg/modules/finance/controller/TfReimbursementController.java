@@ -330,7 +330,10 @@ public class TfReimbursementController {
 	 @ApiOperation(value="合同编号查询已付金额", notes="合同编号查询已付金额")
 	 @GetMapping(value = "/queryAlreadyAmount")
 	 public Result<?> queryAlreadyAmount(@RequestParam(name="contractnum",required=true) String contractnum) {
-		 return Result.ok(financeService.getPaidByContractNum(contractnum));
+		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
+		 wrapper.eq("tfsb_cnum",contractnum);
+		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
+		 return Result.ok(book.getTfsbAmountpaid());
 	 }
 
 		 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
