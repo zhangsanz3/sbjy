@@ -41,6 +41,7 @@ import com.alibaba.fastjson.JSON;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 
  /**
  * @Description: 合同台账
@@ -71,6 +72,7 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 	@AutoLog(value = "合同台账-分页列表查询")
 	@ApiOperation(value="合同台账-分页列表查询", notes="合同台账-分页列表查询")
 	@GetMapping(value = "/list")
+	@PermissionData(pageComponent = "finance/TfStandingBookList")
 	public Result<?> queryPageList(TfStandingBook tfStandingBook,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
@@ -191,6 +193,7 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
     * @param tfStandingBook
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfStandingBookList")
     public ModelAndView exportXls(HttpServletRequest request, TfStandingBook tfStandingBook) {
         return super.exportXls(request, tfStandingBook, TfStandingBook.class, "合同台账");
     }

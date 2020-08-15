@@ -80,7 +80,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@AutoLog(value = "合同管理-分页列表查询")
 	@ApiOperation(value="合同管理-分页列表查询", notes="合同管理-分页列表查询")
 	@GetMapping(value = "/list")
-	@PermissionData(pageComponent = "finance/TfContractManagement")
+	@PermissionData(pageComponent = "finance/TfContractManagementList")
 	public Result<?> queryPageList(TfContractManagement tfContractManagement,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
@@ -263,6 +263,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
     * @param tfContractManagement
     */
     @RequestMapping(value = "/exportXls")
+    @PermissionData(pageComponent = "finance/TfContractManagementList")
     public ModelAndView exportXls(HttpServletRequest request, TfContractManagement tfContractManagement) {
         return super.exportXls(request, tfContractManagement, TfContractManagement.class, "合同管理");
     }
@@ -275,6 +276,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
     * @return
     */
     @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+    
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, TfContractManagement.class);
     }
