@@ -24,7 +24,7 @@
 		 WHERE
 		 o.tfco_contractnum = #{contractnum}
 		 and
-		 o.tfco_name = #{obj}
+		 o.tfco_name = #{tfcoName}
 		 and
 		 r.flowstatus = '2'
 	</select>

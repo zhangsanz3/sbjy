@@ -26,8 +26,8 @@ public class TfCostobjectServiceImpl extends ServiceImpl<TfCostobjectMapper, TfC
 	}
 
     @Override
-    public List<TfCostobject> queryCostByCostObj(String contractnum, String obj) {
+    public List<TfCostobject> queryCostByCostObj(String contractnum, String tfcoName) {
 
-        return tfCostobjectMapper.queryCostByCostObj(contractnum,obj);
+        return tfCostobjectMapper.queryCostByCostObj(contractnum,tfcoName);
     }
 }
