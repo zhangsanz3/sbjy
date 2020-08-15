@@ -360,4 +360,28 @@
          where
          tffs_contract = #{contractnum}
     </select>
+    <select id="getRAmountByCostAndContractNum" resultType="org.jeecg.modules.finance.entity.TfCostobject">
+         select
+         o.*
+         from
+         tf_reimbursement r
+        join
+          tf_costobject  o
+         where
+         r.id = o.tfco_infotypeid
+         and r.flowstatus = '2'
+         and o.tfco_contractnum = #{contractnum}
+    </select>
+    <select id="getLoanAmountByCostAndContractNum" resultType="org.jeecg.modules.finance.entity.TfCostobject">
+         select
+         o.*
+         from
+         tf_loan l
+        join
+         tf_costobject o
+         where
+         l.id = o.tfco_infotypeid
+         and l.flowstatus = '2'
+         and o.tfco_contractnum = #{contractnum}
+    </select>
 </mapper>

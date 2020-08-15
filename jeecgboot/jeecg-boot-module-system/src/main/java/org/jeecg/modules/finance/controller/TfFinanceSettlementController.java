@@ -292,8 +292,8 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		tfStandingBookService.getOne(wrapper);
 		TfStandingBook book = tfStandingBookService.getOne(wrapper);
 		wrapper.setEntity(book);
-		book.setTfsbSamount(BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbSamount(),tfFinanceSettlement.getTffsSamount()));
-		tfStandingBookService.update(wrapper);
+		book.setTfsbSamount(tfFinanceSettlement.getTffsSamount());
+		tfStandingBookService.updateById(book);
 	}
 
 

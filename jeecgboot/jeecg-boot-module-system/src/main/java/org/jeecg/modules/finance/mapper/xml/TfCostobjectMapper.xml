@@ -22,7 +22,7 @@
 		 tf_costobject o
 		 on r.id = o.tfco_infotypeid
 		 WHERE
-		 o.tfco_contractnum = #{id}
+		 o.tfco_contractnum = #{contractnum}
 		 and
 		 o.tfco_name = #{obj}
 		 and

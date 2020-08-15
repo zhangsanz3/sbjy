@@ -314,31 +314,67 @@ public class TfFinanceReportController {
 		 List<TfCostobject> costlist = getcostlist(tfFinanceReport);
 		 for (TfCostobject costentity: costlist) {
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
-			 wrapper.eq("tfsb_cnum",costentity.getTfcoContractnum());
+			 wrapper.eq("tfsb_cnum", costentity.getTfcoContractnum());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
+
+			 //获取合同单
+			 TfContract contract = financeService.getContractByNum(costentity.getTfcoContractnum());
+			 List<TfCostobject> costobj = tfStandingBookService.queryChildData(contract.getId());//合同单子表
+			 Map<String, BigDecimal> costAmountMap = splitCostToMap(costobj);
+
 			 //===============录入台账子表
 			 TfCostobject costboot = new TfCostobject();
-			 BeanUtils.copyProperties(costentity,costboot);
+			 BeanUtils.copyProperties(costentity, costboot);
 			 costboot.setTfcoInfotypeid(book.getId());
-			 TfContract contract = financeService.getContractByNum(costentity.getTfcoContractnum());
-			 BigDecimal [] arr = getCostObjAlready(contract,costentity.getTfcoName());
-			 //产值
-			 costboot.setTfcoCumulativeval(arr[0]);
-			 //已付
-			 costboot.setTfcoAmountpaid(arr[1]);
-			 //未付
-			 costboot.setTfcoUnpaidamount(arr[2]);
+			 //合同含税金额
+			 costboot.setTfcoContracttax(costAmountMap.get(costboot.getTfcoName()));
+			 //子表产值
+			 BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costboot.getTfcoName());
+			 costboot.setTfcoCumulativeval(oval);
+			 //已付金额 借款,报销
+			 BigDecimal loandecimal = financeService.getLoanAmountByCostAndContractNum(contract.getTfcProjectnum(), costboot.getTfcoName());
+			 BigDecimal rdeciaml = financeService.getRAmountByCostAndContractNum(contract.getTfcProjectnum(), costboot.getTfcoName());
+			 costboot.setTfcoAmountpaid(BigDecimalUtil.safeAdd(loandecimal, rdeciaml));
+			 //未付金额  产值 - 已付
+			 costboot.setTfcoUnpaidamount(BigDecimalUtil.safeSubtract(false, oval, BigDecimalUtil.safeAdd(loandecimal, rdeciaml)));
 			 costboot.setId(UUID.randomUUID().toString().replaceAll("_",""));
 			 tfCostobjectService.save(costboot);
-			 //======================>台账
+			 /**
+			  * 主表 ======================>台账
+			  */
 			 //产值
-			 book.setTfsbOval(arr[0]);
+			 book.setTfsbOval(BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbOval(),oval));
 			 //已付
-			 book.setTfsbAmountpaid(arr[1]);
+			 book.setTfsbAmountpaid(financeService.getPaidByContractNum(contract.getTfcProjectnum()));
 			 //未付
-//			 book.setTfsbUamount(arr[2]);
+			 book.setTfsbUamount(getContractUpayAmount(contract));
 			 tfStandingBookService.updateById(book);
 		 }
+	 }
+
+	 /**
+	  * 某合同单号的 某成本对象的 累计的 本月审核产值
+	  * @param contractnum
+	  * @param tfcoName
+	  * @return
+	  */
+	 private BigDecimal getReportCostAmount(String contractnum, String tfcoName) {
+		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(contractnum,tfcoName);
+		 BigDecimal decimal = BigDecimal.ZERO;
+		 for (TfCostobject  cost : costlist) {
+			BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
+		 }
+		 return decimal;
+	 }
+
+	 private Map<String, BigDecimal> splitCostToMap(List<TfCostobject> costobj) {
+		 Map<String, BigDecimal> map = new HashMap<>();
+		 for (TfCostobject cost: costobj) {
+			 String costname = cost.getTfcoName();
+			 BigDecimal decimal = cost.getTfcoAmount();
+			 map.put(costname,decimal);
+		 }
+		return map;
 	 }
 
 	 private List<TfCostobject> getcostlist(TfFinanceReport tfFinanceReport) {
@@ -347,41 +383,7 @@ public class TfFinanceReportController {
 		 return tfCostobjectService.list(wrapper);
 	 }
 
-//	 /**
-//	  * 获取合同单的允许产值上报的金额
-//	  */
-//	 @AutoLog(value = "获取允许产值上报的金额")
-//	 @ApiOperation(value="获取允许产值上报的金额", notes="获取允许产值上报的金额")
-//	 @GetMapping(value = "/getAllowAmount")
-//	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum) {
-//
-//		 /**
-//		  *  有结算金额
-//		  */
-//		 //结算金额 -  已经支付的金额  - 产值上报的金额
-//
-//
-//		 /**
-//		  * 无结算金额
-//		  */
-//		 //合同金额 - 已经支付的金额 - 已经产值上报的金额
-//		 TfContract contract = financeService.getContractByNum(contractnum);
-//		 //合同金额
-//		 contract.getTfcAmount();
-//		 //合同台账已经支付的金额
-//
-//		 //产值上报的金额
-//
-//		 //结算金额
-//
-//
-//
-//
-//	 }
-
-
-
-		 @AutoLog(value = "获取某个成本对象的数据")
+	 @AutoLog(value = "获取某个成本对象的数据")
 	 @ApiOperation(value="获取某个成本对象的数据", notes="获取某个成本对象的数据")
 	 @GetMapping(value = "/queryCostByCostObj")
 	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum, @RequestParam(name="costObj",required=true) String costObj) {
@@ -398,39 +400,33 @@ public class TfFinanceReportController {
 		 return Result.ok(map);
 	 }
 
-	 /**
-	  * 得到某个成本对象的累计审核产值
-	  */
-	 private BigDecimal [] getCostObjAlready(TfContract contract,String costobj){
-	 	 String contractnum = contract.getTfcProjectnum();
-//		 List<TfCostobject> costlist = tfCostobjectService.queryCostByCostObj(contractnum,costobj);
-		 BigDecimal outval = financeService.getcostobj(contractnum);//产值(累计审核产值)
-		 BigDecimal tfcoAudited = financeService.getPaidByContractNum(contractnum);//已付(借款金额 - 核账 + 报销金额)
-		 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
 
-//		 //1.结算 - 已付
-//		 //2.产值 - 已付
-//		 //结算
-//		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
-//		 wapper.eq("tffs_contract", contractnum);
-//		 TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
-//		 if (StringUtil.isNotEmpty(sett)) {
-//			 tfcoUnpaidamount = sett.getTffsSamount();
-//		 }
-//		 if(tfcoUnpaidamount.compareTo(BigDecimal.ZERO) == 0){
-//		 	if(outval.compareTo(BigDecimal.ZERO) == 0){//产值为0
-//				//合同单剩余金额
-//				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);
-//			}else{
-//		 		//产值 - 已付
-//				tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,outval,tfcoAudited);
-//			}
-//		 }
-		 BigDecimal [] arr = new BigDecimal [3];
-		 arr[0] = outval;
-		 arr[1] = tfcoAudited;
-		 arr[2] = tfcoUnpaidamount;
-		 return arr;
+	 /**
+	  * 获取合同编号未付金额
+	  * @param contract
+	  * @return
+	  */
+	 private BigDecimal getContractUpayAmount(TfContract contract){
+	 	 String contractnum = contract.getTfcProjectnum();
+		 BigDecimal alreadyAmount = financeService.getPaidByContractNum(contractnum);
+		 //结算单
+		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
+		 wapper.eq("tffs_contract", contractnum);
+		 TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+		 if(sett != null){
+			 //结算 - 已付
+		 	return BigDecimalUtil.safeSubtract(false,sett.getTffsSamount(),alreadyAmount);
+		 }else{
+			 //产值 - 已付
+			 BigDecimal repamount = financeService.getcostobj(contract.getTfcProjectnum());
+			 if (repamount.compareTo(BigDecimal.ZERO) == 0) {
+				 //请示金额减去已付金额
+				 return BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),alreadyAmount);
+			 } else {
+				 //产值减去已付
+				 return BigDecimalUtil.safeSubtract(false,repamount,alreadyAmount);//返回产值上报金额
+			 }
+		 }
 	 }
 
 

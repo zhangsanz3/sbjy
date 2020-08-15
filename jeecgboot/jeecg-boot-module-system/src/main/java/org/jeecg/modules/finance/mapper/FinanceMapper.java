@@ -84,4 +84,8 @@ public interface FinanceMapper {
     List<TfNuclearAccounts> getAByApplyNum(String applynum);
 
     TfFinanceSettlement getStatement(String contractnum);
+
+    List<TfCostobject> getLoanAmountByCostAndContractNum(String contractnum, String tfcoName);
+
+    List<TfCostobject> getRAmountByCostAndContractNum(String contractnum, String tfcoName);
 }

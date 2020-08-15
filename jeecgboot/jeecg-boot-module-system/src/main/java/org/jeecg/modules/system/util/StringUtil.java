@@ -1465,9 +1465,7 @@ public class StringUtil {
 		}
 		return flag;
 	}
-public static void main(String[] args) {
-	System.out.println(isEmpty(""));
-}
+
 	/**
 	 * 全角字符变半角字符
 	 * 
@@ -1921,8 +1919,9 @@ public static void main(String[] args) {
 		return pinyinName;
 	}
 	public static String getNum(String count){
+		count = (Integer.parseInt(count) + 1) + "";
 		String str = "000000";
-		return str.substring(0,str.length()- count.length()) + ((Integer.parseInt(count) + 1));
+		return str.substring(0,str.length()- count.length()) + count;
 	}
 
 }

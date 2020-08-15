@@ -9,5 +9,9 @@
         tf_costobject
         where
         tfco_infotypeid = #{id}
+        order by
+        tfco_name,
+        create_time
+        desc
     </select>
 </mapper>

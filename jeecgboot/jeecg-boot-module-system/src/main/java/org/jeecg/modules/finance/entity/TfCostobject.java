@@ -124,4 +124,11 @@ public class TfCostobject implements Serializable {
 	@Excel(name = "合同含税金额", width = 15)
 	@ApiModelProperty(value = "合同含税金额")
 	private java.math.BigDecimal tfcoContracttax;
+	/**待付款业务id(借款,报销,子表的id(即本表))*/
+	@ApiModelProperty(value = "待付款业务id(借款,报销,子表的id(即本表))")
+	private java.math.BigDecimal tfcoUpayment;
+	/**付款时间*/
+	@Excel(name = "付款时间", width = 15)
+	@ApiModelProperty(value = "付款时间")
+	private java.util.Date tfcoPaytime;
 }

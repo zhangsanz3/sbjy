@@ -574,8 +574,7 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public BigDecimal getcostobj(String tfcProjectnum) {
         BigDecimal all = BigDecimal.ZERO;
-        List<TfCostobject> getcostobj = financeMapper.getcostobj(tfcProjectnum);
-        List<TfCostobject> list = getcostobj;
+        List<TfCostobject> list = financeMapper.getcostobj(tfcProjectnum);
         if(list == null || list.size() == 0){
             return all;
         }
@@ -668,5 +667,25 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public TfFinanceSettlement getStatement(String contractnum) {
         return financeMapper.getStatement(contractnum);
+    }
+
+    @Override
+    public BigDecimal getLoanAmountByCostAndContractNum(String contractnum, String tfcoName) {
+        List<TfCostobject> list = financeMapper.getLoanAmountByCostAndContractNum(contractnum,tfcoName);
+        BigDecimal decimal = BigDecimal.ZERO;
+        for (TfCostobject cost: list) {
+            decimal = BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
+        }
+        return decimal;
+    }
+
+    @Override
+    public BigDecimal getRAmountByCostAndContractNum(String contractnum, String tfcoName) {
+        List<TfCostobject> list = financeMapper.getRAmountByCostAndContractNum(contractnum,tfcoName);
+        BigDecimal decimal = BigDecimal.ZERO;
+        for (TfCostobject cost: list) {
+            decimal = BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
+        }
+        return decimal;
     }
 }

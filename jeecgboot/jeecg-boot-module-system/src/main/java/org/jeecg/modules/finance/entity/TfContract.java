@@ -188,4 +188,9 @@ public class TfContract implements Serializable {
     @Excel(name = "结算金额", width = 15)
     @ApiModelProperty(value = "结算金额")
     private BigDecimal tfcSettlementamount;
+    /**合同剩余金额*/
+    @Excel(name = "合同剩余金额", width = 15)
+    @ApiModelProperty(value = "合同剩余金额")
+    private BigDecimal tfcSuramount;
+
 }
