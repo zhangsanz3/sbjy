@@ -65,7 +65,7 @@ public class TfApply implements Serializable {
     @ApiModelProperty(value = "申请标题")
     private java.lang.String tfaTitle;
 	/**公司名称*/
-	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+	@Excel(name = "公司名称", width = 30, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "公司名称")
     private java.lang.String company;
@@ -75,12 +75,12 @@ public class TfApply implements Serializable {
     @ApiModelProperty(value = "项目名称")
     private java.lang.String projectname;
 	/**加急*/
-	@Excel(name = "加急", width = 15, dicCode = "emergency_status")
+	@Excel(name = "是否加急", width = 15, dicCode = "emergency_status")
 	@Dict(dicCode = "emergency_status")
     @ApiModelProperty(value = "加急")
     private java.lang.String urgent;
 	/**申请类型*/
-	@Excel(name = "申请类型", width = 15, dictTable = "sys_category", dicText = "name", dicCode = "id")
+	@Excel(name = "申请类型", width = 20, dictTable = "sys_category", dicText = "name", dicCode = "id")
 	@Dict(dictTable = "sys_category", dicText = "name", dicCode = "id")
     @ApiModelProperty(value = "申请类型")
     private java.lang.String tfaApplytype;
@@ -90,7 +90,7 @@ public class TfApply implements Serializable {
     @ApiModelProperty(value = "采购类型")
     private java.lang.String tfaPurchase;
 	/**申请内容*/
-	@Excel(name = "申请内容", width = 15)
+	@Excel(name = "申请内容", width = 20)
     @ApiModelProperty(value = "申请内容")
     private java.lang.String tfaContext;
 	/**签订合同*/
@@ -112,7 +112,6 @@ public class TfApply implements Serializable {
     @ApiModelProperty(value = "备注")
     private java.lang.String tfaRemarks;
 	/**附件*/
-	@Excel(name = "附件", width = 15)
     @ApiModelProperty(value = "附件")
 	@Dict(dictTable = "attachment", dicText = "GROUP_CONCAT(path)", dicCode = "infopath")
     private java.lang.String tfaEnclosure;
@@ -122,34 +121,27 @@ public class TfApply implements Serializable {
 	@Dict(dicCode = "flowstatus")
     private java.lang.String flowstatus;
 	/**业务类型*/
-	@Excel(name = "业务类型", width = 15)
     @ApiModelProperty(value = "业务类型")
     private java.lang.String flowid;
 	/**采购附件*/
-	@Excel(name = "采购附件", width = 15)
     @ApiModelProperty(value = "采购附件")
 	@Dict(dictTable = "attachment", dicText = "GROUP_CONCAT(path)", dicCode = "infopath")
     private java.lang.String tfaPurfile;
 	/**是否项目任务*/
-	@Excel(name = "是否项目任务", width = 15, dicCode = "yn")
 	@Dict(dicCode = "yn")
     @ApiModelProperty(value = "是否项目任务")
     private java.lang.String tfaIsproject;
 	/**是否项目任务*/
-	@Excel(name = "流程图", width = 15)
 	@ApiModelProperty(value = "流程图")
 	private java.lang.String flowkey;
 	/**业务类型*/
-	@Excel(name = "业务类型", width = 15)
 	@ApiModelProperty(value = "业务类型")
 	private java.lang.String bsncode;
 	/**类型*/
-	@Excel(name = "类型", width = 15)
 	@ApiModelProperty(value = "类型")
 	@Dict( dicCode = "applycodetype")
 	private java.lang.String tfaCodetype;
 	/**权限*/
-	@Excel(name = "权限", width = 15)
 	@ApiModelProperty(value = "权限")
 	private java.lang.String sys_org_code;
 	/**权限*/

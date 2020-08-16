@@ -52,26 +52,21 @@ public class TfTravelTrip implements Serializable {
 	@ApiModelProperty(value = "出差人")
 	private java.lang.String tfttUser;
 	/**职位*/
-	@Excel(name = "职位", width = 15)
 	@ApiModelProperty(value = "职位")
 	private java.lang.String tfttPosition;
 	/**出发城市*/
-	@Excel(name = "出发城市", width = 15)
 	@ApiModelProperty(value = "出发城市")
 	private java.lang.String tfttStartcity;
 	/**到达城市*/
-	@Excel(name = "到达城市", width = 15)
 	@ApiModelProperty(value = "到达城市")
 	private java.lang.String tfttArrivecity;
 	/**主表id*/
 	@ApiModelProperty(value = "主表id")
 	private java.lang.String tfttId;
 	/**预算科目*/
-	@Excel(name = "预算科目", width = 15)
 	@ApiModelProperty(value = "预算科目")
 	private java.lang.String tfcoBudget;
 	/**报销金额*/
-	@Excel(name = "报销金额", width = 15)
 	@ApiModelProperty(value = "报销金额")
 	private BigDecimal tfttAmount;
 	/**预计金额*/

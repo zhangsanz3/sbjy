@@ -62,7 +62,7 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "申请标题")
 	private java.lang.String tfaTitle;
 	/**公司名称*/
-	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id,org_type='1'")
+	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
 	@ApiModelProperty(value = "公司名称")
 	private java.lang.String company;
 	/**项目名称*/
@@ -71,7 +71,7 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "项目名称")
 	private java.lang.String projectname;
 	/**加急*/
-	@Excel(name = "加急", width = 15, dicCode = "emergency_status")
+	@Excel(name = "是否加急", width = 15, dicCode = "emergency_status")
 	@ApiModelProperty(value = "加急")
 	private java.lang.String urgent;
 	/**申请类型*/

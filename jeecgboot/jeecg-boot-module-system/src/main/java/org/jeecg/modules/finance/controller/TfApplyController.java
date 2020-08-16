@@ -46,6 +46,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.vo.TfApplyPage;
+import org.jeecg.modules.finance.vo.TfApplyTravelPage;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -617,11 +618,22 @@ public class TfApplyController {
 			List<String> selectionList = Arrays.asList(selections.split(","));
 			tfApplyList = queryList.stream().filter(item -> selectionList.contains(item.getId())).collect(Collectors.toList());
 		}
-
+		String tfaCodetype = tfApply.getTfaCodetype();
+		if(StringUtils.isNotEmpty(tfaCodetype)&&tfaCodetype.equals("apply")) {
+			// Step.4 AutoPoi 导出Excel
+			ModelAndView mv = new ModelAndView(new JeecgEntityExcelView());
+			mv.addObject(NormalExcelConstants.FILE_NAME, "请示列表");
+			mv.addObject(NormalExcelConstants.CLASS, TfApply.class);
+			mv.addObject(NormalExcelConstants.PARAMS, new ExportParams("请示数据", "导出人:"+sysUser.getRealname(), "请示"));
+			mv.addObject(NormalExcelConstants.DATA_LIST, tfApplyList);
+			return mv;
+		}
+		
+		
 		// Step.3 组装pageList
-		List<TfApplyPage> pageList = new ArrayList<TfApplyPage>();
+		List<TfApplyTravelPage> pageList = new ArrayList<TfApplyTravelPage>();
 		for (TfApply main : tfApplyList) {
-			TfApplyPage vo = new TfApplyPage();
+			TfApplyTravelPage vo = new TfApplyTravelPage();
 			BeanUtils.copyProperties(main, vo);
 			List<TfTravelCityfee> tfTravelCityfeeList = tfTravelCityfeeService.selectByMainId(main.getId());
 			vo.setTfTravelCityfeeList(tfTravelCityfeeList);
@@ -641,7 +653,7 @@ public class TfApplyController {
 		// Step.4 AutoPoi 导出Excel
 		ModelAndView mv = new ModelAndView(new JeecgEntityExcelView());
 		mv.addObject(NormalExcelConstants.FILE_NAME, "请示列表");
-		mv.addObject(NormalExcelConstants.CLASS, TfApplyPage.class);
+		mv.addObject(NormalExcelConstants.CLASS, TfApplyTravelPage.class);
 		mv.addObject(NormalExcelConstants.PARAMS, new ExportParams("请示数据", "导出人:"+sysUser.getRealname(), "请示"));
 		mv.addObject(NormalExcelConstants.DATA_LIST, pageList);
 		return mv;
