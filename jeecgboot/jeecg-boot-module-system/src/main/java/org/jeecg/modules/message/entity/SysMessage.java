@@ -31,6 +31,7 @@ public class SysMessage extends JeecgEntity {
 	private java.lang.String esParam;
 	/**接收人*/
 	@Excel(name = "接收人", width = 15)
+	@Dict(dictTable = "sys_user", dicText = "realname", dicCode = "email")
 	private java.lang.String esReceiver;
 	/**推送失败原因*/
 	@Excel(name = "推送失败原因", width = 15)
@@ -39,7 +40,7 @@ public class SysMessage extends JeecgEntity {
 	@Excel(name = "发送次数", width = 15)
 	private java.lang.Integer esSendNum;
 	/**推送状态 0未推送 1推送成功 2推送失败*/
-	@Excel(name = "推送状态 0未推送 1推送成功 2推送失败3手工推送", width = 15)
+	@Excel(name = "推送状态 0发送中 1推送成功 2推送失败3待发送", width = 15)
 	@Dict(dicCode = "msgSendStatus")
 	private java.lang.String esSendStatus;
 	/**推送时间*/
