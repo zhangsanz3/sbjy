@@ -372,7 +372,7 @@ public class TfLoanController {
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 
 //			 BigDecimal outval = financeService.getcostobj(loan.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal tfcoAudited = book.getTfsbAmountpaid().add(loan.getTflAmount());//已付金额 = 合同台账金额 + 借款金额;
+			 BigDecimal tfcoAudited = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),loan.getTflAmount());//已付金额 = 合同台账金额 + 借款金额;
 //			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(loan.getTflContractnum());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(loan.getTflContractnum());
 			 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
@@ -380,7 +380,7 @@ public class TfLoanController {
 			 book.setTfsbUamount(tfcoUnpaidamount);
 			 tfStandingBookService.updateById(book);
 		 }catch (Exception e){
-
+			log.info(e.getMessage());
 		 }
 	 }
 

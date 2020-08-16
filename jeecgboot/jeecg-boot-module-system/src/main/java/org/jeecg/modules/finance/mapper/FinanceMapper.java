@@ -7,6 +7,7 @@ import org.jeecg.modules.system.entity.SysUser;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public interface FinanceMapper {
 
@@ -88,4 +89,8 @@ public interface FinanceMapper {
     List<TfCostobject> getLoanAmountByCostAndContractNum(String contractnum, String tfcoName);
 
     List<TfCostobject> getRAmountByCostAndContractNum(String contractnum, String tfcoName);
+
+    List<TfCostobject> queryCostByCostAndContractNum(String contractnum, String costObj);
+
+    List<Map<String, Object>> getContractCost(String id);
 }

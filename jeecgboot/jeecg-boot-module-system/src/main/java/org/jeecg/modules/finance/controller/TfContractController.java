@@ -141,6 +141,32 @@ public class TfContractController {
 		 return Result.ok("编辑成功!");
 	 }
 
+
+	 @AutoLog(value = "获取合同单的成本对象")
+	 @ApiOperation(value="获取合同单的成本对象", notes="获取合同单的成本对象")
+	 @GetMapping(value = "/getContractCost")
+	 public Result<?> getContractCost(@RequestParam(name="contractnum",required=true) String contractnum){
+	 	TfContract contract = financeService.getContractByNum(contractnum);
+	 	if(contract == null || !contract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+	 		return Result.ok();
+		}
+		 List<Map<String, Object>> list = financeService.getContractCost(contract.getId());
+		 for (Map<String,Object> map : list) {
+			 map.put("title",map.get("text"));
+		 }
+//	 	List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(contract.getId());
+//	 	List<Map<String,Object>> list = new ArrayList<>();
+//		 for (TfCostobject cost: tfCostobjectList) {
+//			 Map<String,Object> map = new HashMap<>();
+//			 map.put("text",cost.getTfcoName());
+//			 map.put("value",cost.getId());
+//			 map.put("disabled",false);
+////			 map.put(cost.getId(),cost.getTfcoName());
+//			 list.add(map);
+//		 }
+		 return Result.ok(list);
+	 }
+
 	/**
 	 *  编辑
 	 *

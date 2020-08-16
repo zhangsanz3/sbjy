@@ -17,5 +17,5 @@ public interface TfCostobjectMapper extends BaseMapper<TfCostobject> {
     
 	public List<TfCostobject> selectByMainId(@Param("mainId") String mainId);
 
-    List<TfCostobject> queryCostByCostObj(String id, String obj);
+    List<TfCostobject> queryCostByCostAndContractNum(String id, String obj);
 }

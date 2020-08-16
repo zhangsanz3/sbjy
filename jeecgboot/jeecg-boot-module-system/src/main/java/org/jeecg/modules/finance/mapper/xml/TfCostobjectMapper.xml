@@ -13,19 +13,4 @@
 		FROM  tf_costobject
 		WHERE
 			 tfco_infotypeid = #{mainId} 	</select>
-    <select id="queryCostByCostObj" parameterType="java.lang.String" resultType="org.jeecg.modules.finance.entity.TfCostobject">
-		 SELECT
-			o.*
-		 FROM
-		 tf_finance_report r
-		 JOIN
-		 tf_costobject o
-		 on r.id = o.tfco_infotypeid
-		 WHERE
-		 o.tfco_contractnum = #{contractnum}
-		 and
-		 o.tfco_name = #{tfcoName}
-		 and
-		 r.flowstatus = '2'
-	</select>
 </mapper>

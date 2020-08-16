@@ -435,6 +435,9 @@ public class TfApplyController {
 	}
 
 	private void addPurchase(TfApply apply){
+		if(StringUtil.isEmpty(apply.getTfaPurchase())){
+			return;
+		}
 		String type = apply.getTfaPurchase();
 		if(type.equals(Constants.PURCHASE_NOTHING)){//没有
 			return;

@@ -106,8 +106,17 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		tfFinanceDeduction.setFlowkey(Constants.DEDUCTION);
 		tfFinanceDeduction.setCodekey(getcodekey(tfFinanceDeduction));
 		tfFinanceDeductionService.save(tfFinanceDeduction);
+		if(Constants.IS_TEST){
+			test(tfFinanceDeduction);
+		}
 		return Result.ok("添加成功！");
 	}
+
+	 private void test(TfFinanceDeduction lf) {
+		lf.setFlowstatus(Constants.FLOWABLE_PASS);
+		 tfFinanceDeductionService.updateById(lf);
+		 updatestatus(lf);
+	 }
 
 	 /**
 	  * 获取合同的flowkey

@@ -646,7 +646,7 @@ public class DateUtils extends PropertyEditorSupport {
         return getCalendarTime(Calendar.YEAR);
     }
     public static int getMonth() {
-        return getCalendarTime(Calendar.MONTH);
+        return getCalendarTime(Calendar.MONTH) + 1 ;
     }
 
     public static int getCalendarTime(Integer timeType){

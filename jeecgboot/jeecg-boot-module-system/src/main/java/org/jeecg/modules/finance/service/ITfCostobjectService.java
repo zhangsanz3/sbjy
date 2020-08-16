@@ -14,5 +14,4 @@ public interface ITfCostobjectService extends IService<TfCostobject> {
 
 	public List<TfCostobject> selectByMainId(String mainId);
 
-    List<TfCostobject> queryCostByCostObj(String contractnum, String costObj);
 }

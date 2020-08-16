@@ -4,6 +4,8 @@ import org.jeecg.modules.finance.entity.TfCostobject;
 import org.jeecg.modules.finance.mapper.TfCostobjectMapper;
 import org.jeecg.modules.finance.service.ITfCostobjectService;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
 import java.util.List;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +27,4 @@ public class TfCostobjectServiceImpl extends ServiceImpl<TfCostobjectMapper, TfC
 		return tfCostobjectMapper.selectByMainId(mainId);
 	}
 
-    @Override
-    public List<TfCostobject> queryCostByCostObj(String contractnum, String tfcoName) {
-
-        return tfCostobjectMapper.queryCostByCostObj(contractnum,tfcoName);
-    }
 }

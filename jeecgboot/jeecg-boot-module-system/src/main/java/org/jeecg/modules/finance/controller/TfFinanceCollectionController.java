@@ -107,8 +107,18 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		tfFinanceCollection.setTffcnum(financeService.getNum(Constants.SP,tfFinanceCollection.getTffcCompany(),tfFinanceCollection.getTffcPname(),tfFinanceCollectionService.count(getnumwapper(tfFinanceCollection.getTffcCompany()))+""));
 		tfFinanceCollection.setFlowkey(financeService.getshortflowkey(tfFinanceCollection.getTffcCompany(),Constants.TICKETCOLLECTION));
 		tfFinanceCollectionService.save(tfFinanceCollection);
+		if(Constants.IS_TEST){
+			test(tfFinanceCollection);
+		}
 		return Result.ok("添加成功！");
 	}
+
+	 private void test(TfFinanceCollection tfFinanceCollection) {
+		 tfFinanceCollection.setFlowstatus("2");
+		 tfFinanceCollectionService.updateById(tfFinanceCollection);
+		 updatestatus(tfFinanceCollection);
+	 }
+
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceCollection> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);

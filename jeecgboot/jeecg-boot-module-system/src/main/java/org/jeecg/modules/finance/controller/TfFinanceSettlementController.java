@@ -105,7 +105,16 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		tfFinanceSettlement.setFlowkey(Constants.SETTLEMENT);
 		tfFinanceSettlement.setCodekey(getcodekey(tfFinanceSettlement));
 		tfFinanceSettlementService.save(tfFinanceSettlement);
+		if(Constants.IS_TEST){
+			test(tfFinanceSettlement);
+		}
 		return Result.ok("添加成功！");
+	}
+
+	private void test(TfFinanceSettlement lf) {
+		lf.setFlowstatus(Constants.FLOWABLE_PASS);
+		tfFinanceSettlementService.updateById(lf);
+		updatestatus(lf);
 	}
 
 	/**
@@ -136,7 +145,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	public Result<?> updatestatus(TfFinanceSettlement lf) {
 		tfFinanceSettlementService.updateById(lf);
 		lf =  tfFinanceSettlementService.getById(lf.getId());
-		if(lf.equals(Constants.FLOWABLE_PASS)){//
+		if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){//
 			addAmountByBook(lf.getTffsContract(), lf);
 			//出纳
 //			financeService.addCashierTodo(lf.getTffsAmount(), lf.getBsncode(), lf.getTffsCompany(), lf.getTffsTitle(), lf.getTffsNum(),lf.getId());

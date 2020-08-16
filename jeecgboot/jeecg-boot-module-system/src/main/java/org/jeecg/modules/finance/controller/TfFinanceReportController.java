@@ -112,7 +112,9 @@ public class TfFinanceReportController {
 		tfFinanceReport.setFlowkey(Constants.VALREPORT);
 		tfFinanceReport.setTffrNum(getnum(tfFinanceReport.getCompany()));
 		tfFinanceReportService.saveMain(tfFinanceReport, tfFinanceReportPage.getTfCostobjectList());
-//		test(tfFinanceReport);
+		if(Constants.IS_TEST){
+			test(tfFinanceReport);
+		}
 		return Result.ok("添加成功！");
 	}
 
@@ -359,10 +361,10 @@ public class TfFinanceReportController {
 	  * @return
 	  */
 	 private BigDecimal getReportCostAmount(String contractnum, String tfcoName) {
-		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(contractnum,tfcoName);
+		 List<TfCostobject>  costlist = financeService.queryCostByCostAndContractNum(contractnum,tfcoName);
 		 BigDecimal decimal = BigDecimal.ZERO;
 		 for (TfCostobject  cost : costlist) {
-			BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
+			 decimal = BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
 		 }
 		 return decimal;
 	 }
@@ -387,7 +389,7 @@ public class TfFinanceReportController {
 	 @ApiOperation(value="获取某个成本对象的数据", notes="获取某个成本对象的数据")
 	 @GetMapping(value = "/queryCostByCostObj")
 	 public Result<?> queryCostByCostObj(@RequestParam(name="contractnum",required=true) String contractnum, @RequestParam(name="costObj",required=true) String costObj) {
-		 List<TfCostobject>  costlist = tfCostobjectService.queryCostByCostObj(contractnum, costObj);
+		 List<TfCostobject>  costlist = financeService.queryCostByCostAndContractNum(contractnum, costObj);
 		 BigDecimal tfcoMrepval = BigDecimal.ZERO; //本月审核产值
 		 BigDecimal tfcoMpval = BigDecimal.ZERO; //本月上报产值
 		 for (TfCostobject costobj :  costlist) {

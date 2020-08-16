@@ -688,4 +688,15 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         return decimal;
     }
+
+    @Override
+    public List<TfCostobject> queryCostByCostAndContractNum(String contractnum, String costObj) {
+        return financeMapper.queryCostByCostAndContractNum(contractnum,costObj);
+    }
+
+    @Override
+    public List<Map<String, Object>> getContractCost(String id) {
+        return financeMapper.getContractCost(id);
+
+    }
 }

@@ -2,10 +2,7 @@ package org.jeecg.modules.finance.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.jeecg.common.system.vo.LoginUser;
-import org.jeecg.modules.finance.entity.TfApply;
-import org.jeecg.modules.finance.entity.TfContract;
-import org.jeecg.modules.finance.entity.TfFinanceSettlement;
-import org.jeecg.modules.finance.entity.TfLoan;
+import org.jeecg.modules.finance.entity.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -112,4 +109,8 @@ public interface IFinanceService {
     BigDecimal getLoanAmountByCostAndContractNum(String contractnum, String tfcoName);
 
     BigDecimal getRAmountByCostAndContractNum(String contractnum, String tfcoName);
+
+    List<TfCostobject> queryCostByCostAndContractNum(String contractnum, String costObj);
+
+    List<Map<String, Object>> getContractCost(String id);
 }

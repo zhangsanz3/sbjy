@@ -104,9 +104,9 @@
     <insert id="savePending">
         insert into
         tf_finance_pending
-        (id,tffp_amount,tffp_billtype,tffp_company,tffp_user,tffp_status,tffp_title,tffp_num,tffp_infotypeid)
+        (id,create_by,create_time,tffp_amount,tffp_billtype,tffp_company,tffp_user,tffp_status,tffp_title,tffp_num,tffp_infotypeid)
         values
-        (#{id},#{tffpAmount},#{tffpBilltype},#{tffpCompany},#{tffpUser},#{tffpStatus},#{tffpTitle},#{tffpNum},#{tffpInfotypeid})
+        (#{id},#{createBy},#{createTime},#{tffpAmount},#{tffpBilltype},#{tffpCompany},#{tffpUser},#{tffpStatus},#{tffpTitle},#{tffpNum},#{tffpInfotypeid})
     </insert>
     <select id="getLoanFlowingByContractNum" resultType="java.math.BigDecimal">
         SELECT
@@ -370,7 +370,7 @@
          where
          r.id = o.tfco_infotypeid
          and r.flowstatus = '2'
-         and o.tfco_contractnum = #{contractnum}
+         and r.tfr_contractno = #{contractnum}
     </select>
     <select id="getLoanAmountByCostAndContractNum" resultType="org.jeecg.modules.finance.entity.TfCostobject">
          select
@@ -382,6 +382,37 @@
          where
          l.id = o.tfco_infotypeid
          and l.flowstatus = '2'
-         and o.tfco_contractnum = #{contractnum}
+         and o.tfl_contractnum = #{contractnum}
+    </select>
+    <select id="queryCostByCostAndContractNum" resultType="org.jeecg.modules.finance.entity.TfCostobject">
+        SELECT
+			o.*
+		 FROM
+		 tf_finance_report r
+		 JOIN
+		 tf_costobject o
+		 on r.id = o.tfco_infotypeid
+		 WHERE
+		 o.tfco_contractnum = #{contractnum}
+		 AND
+		 o.tfco_name = #{costObj}
+		 AND
+		 r.flowstatus = '2'
+    </select>
+    <select id="getContractCost" resultType="java.util.Map">
+        select
+         fc.id as value,fc.tffc_constname as text
+         from
+        tf_contract c
+        join
+        tf_costobject o
+        on
+        c.id = o.tfco_infotypeid
+        join
+        tf_finance_costobject fc
+        on
+        fc.id = o.tfco_name
+        where
+        c.id = #{id}
     </select>
 </mapper>
