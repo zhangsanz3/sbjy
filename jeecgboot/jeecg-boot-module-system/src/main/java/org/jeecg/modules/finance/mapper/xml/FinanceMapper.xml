@@ -382,7 +382,7 @@
          where
          l.id = o.tfco_infotypeid
          and l.flowstatus = '2'
-         and o.tfl_contractnum = #{contractnum}
+         and l.tfl_contractnum = #{contractnum}
     </select>
     <select id="queryCostByCostAndContractNum" resultType="org.jeecg.modules.finance.entity.TfCostobject">
         SELECT
