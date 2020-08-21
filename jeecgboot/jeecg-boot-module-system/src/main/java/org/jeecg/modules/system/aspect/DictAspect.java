@@ -1,6 +1,8 @@
 package org.jeecg.modules.system.aspect;
 
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -29,6 +31,7 @@ import org.jeecg.modules.finance.vo.TfApplyPage;
 import org.jeecg.modules.system.entity.SysAnnouncement;
 import org.jeecg.modules.system.service.ISysDictService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.NumberFormat;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -115,7 +118,8 @@ public class DictAspect {
                             String text = field.getAnnotation(Dict.class).dicText();
                             String table = field.getAnnotation(Dict.class).dictTable();
                             String key = String.valueOf(item.get(field.getName()));
-
+                            	
+                            
                             //翻译字典值对应的txt
                             String textValue = translateDictValue(code, text, table, key);
 
@@ -123,6 +127,9 @@ public class DictAspect {
                             log.debug(" __翻译字典字段__ "+field.getName() + CommonConstant.DICT_TEXT_SUFFIX+"： "+ textValue);
                             item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, textValue);
                         }
+                    if(field.getType().getName().equals("java.math.BigDecimal")||field.getType().getName().equals("BigDecimal")) {
+                    	item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, fmtMicrometer((BigDecimal) item.get(field.getName())));
+                    }	
                         //date类型默认转换string格式化日期
                         if (field.getType().getName().equals("java.util.Date")&&field.getAnnotation(JsonFormat.class)==null&&item.get(field.getName())!=null){
                             SimpleDateFormat aDate=new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -160,6 +167,9 @@ public class DictAspect {
                         log.debug(" __翻译字典字段__ "+field.getName() + CommonConstant.DICT_TEXT_SUFFIX+"： "+ textValue);
                         item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, textValue);
                     }
+                    if(field.getType().getName().equals("java.math.BigDecimal")||field.getType().getName().equals("BigDecimal")) {
+                    	item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, fmtMicrometer((BigDecimal)item.get(field.getName())));
+                    }	
                     //date类型默认转换string格式化日期
                     if (field.getType().getName().equals("java.util.Date")&&field.getAnnotation(JsonFormat.class)==null&&item.get(field.getName())!=null){
                         SimpleDateFormat aDate=new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -171,6 +181,26 @@ public class DictAspect {
 
         }
     }
+    
+    public static String fmtMicrometer(BigDecimal amt){
+    	DecimalFormat df = null;
+    	double number = 0.0;
+    	String text = "";
+    	try{
+    	 if(amt==null) {
+    		 text = "0";
+    	 }else {
+    		text  = amt.toString();
+    	 }
+    	  df = new DecimalFormat("###,##0.00"); 
+		  number = Double.parseDouble(text);
+    	}catch(Exception e){
+    	    number =0.0;
+    	}
+    	return df.format(number);
+
+    }
+    
 	public boolean typeof(Object result) {
 		boolean res = false;
 		if(result instanceof TfApply) {//需要什么加什么
