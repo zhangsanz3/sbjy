@@ -114,7 +114,7 @@ public interface IFinanceService {
 
     List<Map<String, Object>> getContractCost(String id);
 
-    TfCostobject setBookCost(TfCostobject cost, TfContract contract, String infotypeid, BigDecimal decimal, String infotype);
+    TfCostobject setBookCost(TfCostobject cost, List<TfCostobject> costobj, TfContract contract, String infotypeid, BigDecimal decimal, String infotype);
 
     void PendingUpdateCostByInfotypeId(String tffpInfotypeid);
 }

@@ -403,8 +403,9 @@ public class TfNuclearAccountsController {
 			  */
 			 //获取子表
 			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(lf.getId());
+			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
 			 for (TfCostobject cost : costobjectList) {
-				 TfCostobject costboot = financeService.setBookCost(cost,contract,lf.getId(), cost.getTfcoAudited().negate(), Constants.ACCOUNTS);
+				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,lf.getId(), cost.getTfcoAudited().negate(), Constants.ACCOUNTS);
 				 costboot.setTfcoInfotypeid(book.getId());
 				 tfCostobjectService.save(costboot);
 			 }

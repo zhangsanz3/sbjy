@@ -9,6 +9,7 @@
         tf_costobject
         where
         tfco_infotypeid = #{id}
+        AND tfco_paytime IS not NULL
         order by
         tfco_name,
         create_time

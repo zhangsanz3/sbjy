@@ -324,6 +324,14 @@ public class TfFinanceReportController {
 			 BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costentity.getTfcoName());
 			 book.setTfsbOval(oval);
 			 tfStandingBookService.updateById(book);
+			 /**
+			  * 子表
+			  */
+			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
+			 TfCostobject costboot = financeService.setBookCost(costentity,contractObjList,contract,tfFinanceReport.getId(),getReportCostAmount(costentity.getTfcoContractnum(),costentity.getTfcoName()),Constants.ACCOUNTS);
+			 costboot.setTfcoInfotypeid(book.getId());
+			 costboot.setTfcoPaytime(new Date());
+			 tfCostobjectService.save(costboot);
 		 }
 	 }
 
@@ -340,16 +348,6 @@ public class TfFinanceReportController {
 			 decimal = BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
 		 }
 		 return decimal;
-	 }
-
-	 private Map<String, BigDecimal> splitCostToMap(List<TfCostobject> costobj) {
-		 Map<String, BigDecimal> map = new HashMap<>();
-		 for (TfCostobject cost: costobj) {
-			 String costname = cost.getTfcoName();
-			 BigDecimal decimal = cost.getTfcoAmount();
-			 map.put(costname,decimal);
-		 }
-		return map;
 	 }
 
 	 private List<TfCostobject> getcostlist(TfFinanceReport tfFinanceReport) {

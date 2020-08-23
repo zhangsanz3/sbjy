@@ -333,7 +333,7 @@ public class TfReimbursementController {
 		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 		 wrapper.eq("tfsb_cnum",contractnum);
 		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-		 return Result.ok(book.getTfsbAmountpaid());
+		 return Result.ok(book.getTfsbAmountpaid() == null ? 0 : book.getTfsbAmountpaid());
 	 }
 
 		 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
@@ -577,8 +577,10 @@ public class TfReimbursementController {
 			 tfStandingBookService.updateById(book);
 			 //合同编号
 			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(lf.getId());
+			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
+			 //获取
 			 for (TfCostobject cost : costobjectList) {
-				 TfCostobject costboot = financeService.setBookCost(cost,contract,lf.getId(), lf.getTfrAmount(), Constants.REIMBURSEMENT);
+				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,lf.getId(), cost.getTfcoAmount(), Constants.REIMBURSEMENT);
 				 costboot.setTfcoInfotypeid(book.getId());
 				 tfCostobjectService.save(costboot);
 			 }

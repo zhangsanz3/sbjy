@@ -702,16 +702,17 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
     @Override
-    public TfCostobject setBookCost(TfCostobject cost, TfContract contract, String infotypeid, BigDecimal decimal, String infotype) {
+    public TfCostobject setBookCost(TfCostobject cost, List<TfCostobject> costobj, TfContract contract, String infotypeid, BigDecimal decimal, String infotype) {
         TfCostobject costboot = new TfCostobject();
         BeanUtils.copyProperties(cost, costboot);
         //合同编号
         costboot.setTfcoContractnum(contract.getTfcProjectnum());
-        //合同含税金额
-        costboot.setTfcoContracttax(contract.getTfcAmount());
+        //合同含税金额,单项成本对象的金额
+        Map<String, BigDecimal> map = splitCostToMap(costobj);
+        costboot.setTfcoContracttax(map.get(cost.getTfcoName()));
         //单项产值
          BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costboot.getTfcoName());
-         //已付
+         //已付,单项成本对象的已付
          costboot.setTfcoAmountpaid(decimal);
         //产值
          costboot.setTfcoCumulativeval(oval);
@@ -721,7 +722,15 @@ public class IFinanceServiceImpl implements IFinanceService {
          costboot.setTfcoInfotype(infotype);
          return costboot;
     }
-
+    private Map<String, BigDecimal> splitCostToMap(List<TfCostobject> costobj) {
+        Map<String, BigDecimal> map = new HashMap<>();
+        for (TfCostobject cost: costobj) {
+            String costname = cost.getTfcoName();
+            BigDecimal decimal = cost.getTfcoAmount();
+            map.put(costname,decimal);
+        }
+        return map;
+    }
     //出纳点完给时间
     @Override
     public void PendingUpdateCostByInfotypeId(String infotypeid) {

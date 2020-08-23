@@ -406,8 +406,9 @@ public class TfLoanController {
 			  */
 			 //合同编号
 			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(loan.getId());
+			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
 			 for (TfCostobject cost : costobjectList) {
-				 TfCostobject costboot = financeService.setBookCost(cost,contract,loan.getId(), loan.getTflAmount(), Constants.LOAN);
+				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,loan.getId(), loan.getTflAmount(), Constants.LOAN);
 				 costboot.setTfcoInfotypeid(book.getId());
 				 tfCostobjectService.save(costboot);
 			 }
