@@ -15,6 +15,7 @@ import org.jeecg.modules.system.entity.SysUser;
 import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -699,4 +700,41 @@ public class IFinanceServiceImpl implements IFinanceService {
         return financeMapper.getContractCost(id);
 
     }
+
+    @Override
+    public TfCostobject setBookCost(TfCostobject cost, TfContract contract, String infotypeid, BigDecimal decimal, String infotype) {
+        TfCostobject costboot = new TfCostobject();
+        BeanUtils.copyProperties(cost, costboot);
+        //合同编号
+        costboot.setTfcoContractnum(contract.getTfcProjectnum());
+        //合同含税金额
+        costboot.setTfcoContracttax(contract.getTfcAmount());
+        //单项产值
+         BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costboot.getTfcoName());
+         //已付
+         costboot.setTfcoAmountpaid(decimal);
+        //产值
+         costboot.setTfcoCumulativeval(oval);
+         costboot.setId(UUID.randomUUID().toString().replaceAll("_",""));
+         //待付款业务id
+         costboot.setTfcoUpayment(infotypeid);
+         costboot.setTfcoInfotype(infotype);
+         return costboot;
+    }
+
+    //出纳点完给时间
+    @Override
+    public void PendingUpdateCostByInfotypeId(String infotypeid) {
+        financeMapper.PendingUpdateCostByInfotypeId(new Date(), infotypeid);
+    }
+
+    private BigDecimal getReportCostAmount(String contractnum, String tfcoName) {
+        List<TfCostobject>  costlist = queryCostByCostAndContractNum(contractnum,tfcoName);
+        BigDecimal decimal = BigDecimal.ZERO;
+        for (TfCostobject  cost : costlist) {
+            decimal = BigDecimalUtil.safeAdd(decimal,cost.getTfcoMpval());
+        }
+        return decimal;
+    }
+
 }

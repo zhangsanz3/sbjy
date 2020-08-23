@@ -6,6 +6,7 @@ import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.entity.SysUser;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -93,4 +94,6 @@ public interface FinanceMapper {
     List<TfCostobject> queryCostByCostAndContractNum(String contractnum, String costObj);
 
     List<Map<String, Object>> getContractCost(String id);
+
+    void PendingUpdateCostByInfotypeId(Date date, String infotypeid);
 }

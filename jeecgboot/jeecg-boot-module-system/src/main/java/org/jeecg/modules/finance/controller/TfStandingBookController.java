@@ -16,6 +16,7 @@ import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.TfCostobject;
 import org.jeecg.modules.finance.entity.TfFinanceCostobject;
 import org.jeecg.modules.finance.entity.TfStandingBook;
+import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfCostobjectService;
 import org.jeecg.modules.finance.service.ITfFinanceCostobjectService;
 import org.jeecg.modules.finance.service.ITfStandingBookService;
@@ -25,6 +26,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
@@ -60,6 +62,8 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 	 private ITfCostobjectService tfCostobjectService;
 	 @Autowired
 	 private ITfFinanceCostobjectService tfFinanceCostobjectService;
+	 @Autowired
+	 private IFinanceService financeService;
 	/**
 	 * 分页列表查询
 	 *
@@ -170,6 +174,7 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 		for (TfFinanceCostobject cost: costlist) {
 			map.put(cost.getId(),cost.getTffcConstname());
 		}
+		Map<String,String> codemap = financeService.getDictByCode(Constants.BSNCODE);
 	 	 List<TfCostobject> list = tfStandingBookService.queryChildData(id);
 		 for (TfCostobject obj: list) {
 		 	String name = obj.getTfcoName();
@@ -177,7 +182,10 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 		 	if(StringUtil.isEmpty(val)){
 		 		val = name;
 			}
-		 	obj.setTfcoName(val);
+			obj.setTfcoName(val);
+		 	if(StringUtil.isNotEmpty(obj.getTfcoInfotype())){
+				obj.setTfcoInfotype(codemap.get(obj.getTfcoInfotype()));
+			}
 		 }
 		 if(list==null) {
 			 return Result.error("未找到对应数据");

@@ -12,8 +12,11 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.modules.finance.entity.TfCostobject;
 import org.jeecg.modules.finance.entity.TfFinancePending;
+import org.jeecg.modules.finance.entity.TfStandingBook;
 import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.finance.service.ITfCostobjectService;
 import org.jeecg.modules.finance.service.ITfFinancePendingService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -21,6 +24,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
@@ -54,6 +58,8 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 	private ITfFinancePendingService tfFinancePendingService;
 	@Autowired
  	private IFinanceService financeService;
+	 @Autowired
+	 private ITfCostobjectService tfCostobjectService;
 	/**
 	 * 分页列表查询
 	 *
@@ -127,7 +133,17 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 		 TfFinancePending pending = tfFinancePendingService.getById(id);
 		 pending.setTffpStatus(Constants.STATUS_OK);
 		 tfFinancePendingService.updateById(pending);
+		 updateBook(pending);
 		 return Result.ok("成功!");
+	 }
+
+	 //添加付款时间给合同台账
+	 private void updateBook(TfFinancePending lf) {
+		 try {
+		 	financeService.PendingUpdateCostByInfotypeId(lf.getTffpInfotypeid());
+		 }catch (Exception e){
+			 log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
+		 }
 	 }
 
 

@@ -372,15 +372,48 @@ public class TfLoanController {
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 
 //			 BigDecimal outval = financeService.getcostobj(loan.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal tfcoAudited = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),loan.getTflAmount());//已付金额 = 合同台账金额 + 借款金额;
+			 BigDecimal alreadyamount = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),loan.getTflAmount());//已付金额 = 合同台账金额 + 借款金额;
 //			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(loan.getTflContractnum());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(loan.getTflContractnum());
-			 BigDecimal tfcoUnpaidamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),tfcoAudited);//取合同含税金额减已付金额
-			 book.setTfsbAmountpaid(tfcoAudited);
-			 book.setTfsbUamount(tfcoUnpaidamount);
+			 /**
+			  *  未付 = 结算 - 已付
+			  *  未付 = 产值 - 已付
+			  *  未付 = 合同金额 - 已付
+			  */
+			 //未付金额
+			 BigDecimal unamount = BigDecimal.ZERO;
+			 //取结算单
+			 TfFinanceSettlement statement = financeService.getStatement(loan.getTflContractnum());
+			 if(statement != null){
+				 //结算 - 已付
+				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
+			 }else{
+				 //获取产值
+				 BigDecimal repval = financeService.getcostobj(loan.getTflContractnum());
+				 if(repval.compareTo(BigDecimal.ZERO) == 0){
+					 //合同金额 - 已付金额
+					 unamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),alreadyamount);
+				 }else{
+					 //产值 - 已付
+					 unamount =  BigDecimalUtil.safeSubtract(false,repval,alreadyamount);
+				 }
+			 }
+			 book.setTfsbAmountpaid(alreadyamount);
+			 book.setTfsbUamount(unamount);
 			 tfStandingBookService.updateById(book);
+			 /**
+			  *  添加台账细项目
+			  */
+			 //合同编号
+			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(loan.getId());
+			 for (TfCostobject cost : costobjectList) {
+				 TfCostobject costboot = financeService.setBookCost(cost,contract,loan.getId(), loan.getTflAmount(), Constants.LOAN);
+				 costboot.setTfcoInfotypeid(book.getId());
+				 tfCostobjectService.save(costboot);
+			 }
 		 }catch (Exception e){
-			log.info(e.getMessage());
+			 log.info(e.getMessage());
+		 	log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
 		 }
 	 }
 

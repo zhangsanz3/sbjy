@@ -82,6 +82,7 @@ public class TfCostobject implements Serializable {
 	/**业务编码*/
 	@Excel(name = "业务编码", width = 15)
 	@ApiModelProperty(value = "业务编码")
+	@Dict(dicCode = "bsncode")
 	private java.lang.String tfcoInfotype;
 	/**本月审核产值*/
 	@Excel(name = "本月审核产值", width = 15)
@@ -126,7 +127,7 @@ public class TfCostobject implements Serializable {
 	private java.math.BigDecimal tfcoContracttax;
 	/**待付款业务id(借款,报销,子表的id(即本表))*/
 	@ApiModelProperty(value = "待付款业务id(借款,报销,子表的id(即本表))")
-	private java.math.BigDecimal tfcoUpayment;
+	private java.lang.String tfcoUpayment;
 	/**付款时间*/
 	@Excel(name = "付款时间", width = 15)
 	@ApiModelProperty(value = "付款时间")

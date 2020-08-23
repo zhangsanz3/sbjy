@@ -318,38 +318,11 @@ public class TfFinanceReportController {
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 			 wrapper.eq("tfsb_cnum", costentity.getTfcoContractnum());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-
 			 //获取合同单
 			 TfContract contract = financeService.getContractByNum(costentity.getTfcoContractnum());
-			 List<TfCostobject> costobj = tfStandingBookService.queryChildData(contract.getId());//合同单子表
-			 Map<String, BigDecimal> costAmountMap = splitCostToMap(costobj);
-
-			 //===============录入台账子表
-			 TfCostobject costboot = new TfCostobject();
-			 BeanUtils.copyProperties(costentity, costboot);
-			 costboot.setTfcoInfotypeid(book.getId());
-			 //合同含税金额
-			 costboot.setTfcoContracttax(costAmountMap.get(costboot.getTfcoName()));
-			 //子表产值
-			 BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costboot.getTfcoName());
-			 costboot.setTfcoCumulativeval(oval);
-			 //已付金额 借款,报销
-			 BigDecimal loandecimal = financeService.getLoanAmountByCostAndContractNum(contract.getTfcProjectnum(), costboot.getTfcoName());
-			 BigDecimal rdeciaml = financeService.getRAmountByCostAndContractNum(contract.getTfcProjectnum(), costboot.getTfcoName());
-			 costboot.setTfcoAmountpaid(BigDecimalUtil.safeAdd(loandecimal, rdeciaml));
-			 //未付金额  产值 - 已付
-			 costboot.setTfcoUnpaidamount(BigDecimalUtil.safeSubtract(false, oval, BigDecimalUtil.safeAdd(loandecimal, rdeciaml)));
-			 costboot.setId(UUID.randomUUID().toString().replaceAll("_",""));
-			 tfCostobjectService.save(costboot);
-			 /**
-			  * 主表 ======================>台账
-			  */
-			 //产值
-			 book.setTfsbOval(BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbOval(),oval));
-			 //已付
-			 book.setTfsbAmountpaid(financeService.getPaidByContractNum(contract.getTfcProjectnum()));
-			 //未付
-			 book.setTfsbUamount(getContractUpayAmount(contract));
+			 //计算合同台账的产值
+			 BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costentity.getTfcoName());
+			 book.setTfsbOval(oval);
 			 tfStandingBookService.updateById(book);
 		 }
 	 }

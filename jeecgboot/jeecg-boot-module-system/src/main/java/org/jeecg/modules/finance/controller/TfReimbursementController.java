@@ -551,7 +551,7 @@ public class TfReimbursementController {
 			 wrapper.eq("tfsb_cnum",lf.getTfrContractno());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
 //			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal alreadyamount = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid().add(lf.getTfrAmount()));//合同台账已付+ 报销金额;
+			 BigDecimal alreadyamount = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),lf.getTfrAmount());//合同台账已付+ 报销金额;
 //			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfrContractno());//已付(借款金额 - 核账 + 报销金额)
 			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
 			 //未付金额
@@ -575,8 +575,16 @@ public class TfReimbursementController {
 			 book.setTfsbAmountpaid(alreadyamount);
 			 book.setTfsbUamount(unamount);
 			 tfStandingBookService.updateById(book);
+			 //合同编号
+			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(lf.getId());
+			 for (TfCostobject cost : costobjectList) {
+				 TfCostobject costboot = financeService.setBookCost(cost,contract,lf.getId(), lf.getTfrAmount(), Constants.REIMBURSEMENT);
+				 costboot.setTfcoInfotypeid(book.getId());
+				 tfCostobjectService.save(costboot);
+			 }
 		 }catch (Exception e){
-
+		 	 log.info(e.getMessage());
+			 log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
 		 }
 
 	 }

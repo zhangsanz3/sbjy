@@ -165,7 +165,7 @@ public class TfNuclearAccountsController {
 			 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
 		 	//添加到流水
 			 financeService.addFlowing(lf.getTfnaAuditedamount().negate(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno());
-			 addAmountByBook(lf);
+//			 addAmountByBook(lf);
 		 }
 
 		 return Result.ok("成功!");
@@ -361,13 +361,23 @@ public class TfNuclearAccountsController {
 	  */
 	 private void addAmountByBook(TfNuclearAccounts lf) {
 		 try{
+		 	 //获取合同
+			 TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
+			 //获取台账
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 			 wrapper.eq("tfsb_cnum",lf.getTfnaContractno());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-//			 BigDecimal outval = financeService.getcostobj(lf.getTflContractnum());//产值(累计审核产值)
+			 /**
+			  *  台账主表
+			  */
+
+			 //======>产值
+			 BigDecimal outval = financeService.getcostobj(lf.getTfnaContractno());//产值(累计审核产值)
+			 book.setTfsbOval(outval);
+			 //======>已付
 			 BigDecimal alreadyamount = book.getTfsbAmountpaid().subtract(lf.getTfnaAuditedamount());//合同台账的已付金额-核账金额
-//			 BigDecimal alreadyamount = financeService.getPaidByContractNum(lf.getTfnaContractno());//已付(借款金额 - 核账 + 报销金额)
-			 TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
+			 book.setTfsbAmountpaid(alreadyamount);
+			 //======>未付
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;
 			 //取结算单
@@ -376,21 +386,30 @@ public class TfNuclearAccountsController {
 				 //结算 - 已付
 				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
 			 }else{
-				//获取产值
+				 //获取产值
 				 BigDecimal repval = financeService.getcostobj(lf.getTfnaContractno());
 				 if(repval.compareTo(BigDecimal.ZERO) == 0){
-				 	//合同金额 - 已付金额
+					 //合同金额 - 已付金额
 					 unamount = BigDecimalUtil.safeSubtract(false,contract.getTfcAmount(),alreadyamount);
 				 }else{
 					 //产值 - 已付
 					 unamount =  BigDecimalUtil.safeSubtract(false,repval,alreadyamount);
 				 }
 			 }
-			 book.setTfsbAmountpaid(alreadyamount);
 			 book.setTfsbUamount(unamount);
 			 tfStandingBookService.updateById(book);
+			 /**
+			  * 台账子表
+			  */
+			 //获取子表
+			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(lf.getId());
+			 for (TfCostobject cost : costobjectList) {
+				 TfCostobject costboot = financeService.setBookCost(cost,contract,lf.getId(), cost.getTfcoAudited().negate(), Constants.ACCOUNTS);
+				 costboot.setTfcoInfotypeid(book.getId());
+				 tfCostobjectService.save(costboot);
+			 }
 		 }catch (Exception e){
-
+			 log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
 		 }
 
 	 }

@@ -113,4 +113,8 @@ public interface IFinanceService {
     List<TfCostobject> queryCostByCostAndContractNum(String contractnum, String costObj);
 
     List<Map<String, Object>> getContractCost(String id);
+
+    TfCostobject setBookCost(TfCostobject cost, TfContract contract, String infotypeid, BigDecimal decimal, String infotype);
+
+    void PendingUpdateCostByInfotypeId(String tffpInfotypeid);
 }
