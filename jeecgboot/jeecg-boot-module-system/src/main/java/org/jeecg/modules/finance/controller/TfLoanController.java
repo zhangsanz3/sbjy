@@ -370,10 +370,8 @@ public class TfLoanController {
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 			 wrapper.eq("tfsb_cnum",loan.getTflContractnum());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-
-//			 BigDecimal outval = financeService.getcostobj(loan.getTflContractnum());//产值(累计审核产值)
-			 BigDecimal alreadyamount = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),loan.getTflAmount());//已付金额 = 合同台账金额 + 借款金额;
-//			 BigDecimal tfcoAudited = financeService.getPaidByContractNum(loan.getTflContractnum());//已付(借款金额 - 核账 + 报销金额)
+			 //已付金额 = 合同台账金额 + 借款金额;
+			 BigDecimal alreadyamount = BigDecimalUtil.safeAdd(BigDecimal.ZERO,book.getTfsbAmountpaid(),loan.getTflAmount());
 			 TfContract contract = financeService.getContractByNum(loan.getTflContractnum());
 			 /**
 			  *  未付 = 结算 - 已付
@@ -408,7 +406,7 @@ public class TfLoanController {
 			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(loan.getId());
 			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
 			 for (TfCostobject cost : costobjectList) {
-				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,loan.getId(), loan.getTflAmount(), Constants.LOAN);
+				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,loan.getId(), cost.getTfcoAmount(), Constants.LOAN);
 				 costboot.setTfcoInfotypeid(book.getId());
 				 tfCostobjectService.save(costboot);
 			 }
