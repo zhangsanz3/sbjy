@@ -408,7 +408,8 @@ public class TfApplyController {
 				financeService.tipmsg(tfApply.getId(),tfApply.getTfaNum(),tfApply.getTfaTitle(),tfApply.getCreateBy(),tfApply.getBsncode(),null);
 				//推送合同管理员
 				String tfaHascontract = tfApply.getTfaHascontract();
-				if(tfaHascontract.equals(Constants.Y)){//签订合同
+				if(StringUtil.isNotEmpty(tfaHascontract)
+						&& tfaHascontract.equals(Constants.Y)){//签订合同
 					try{
 						String ids = tfApply.getTfaApplytype();//申请类型
 						String type = ids.split(",")[1];
@@ -426,7 +427,7 @@ public class TfApplyController {
 							}
 						}
 					}catch (Exception e){
-
+						log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
 					}
 				}
 			}
