@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import lombok.extern.log4j.Log4j;
 import net.sf.json.JSONObject;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
@@ -90,7 +91,6 @@ public class TfLoanController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfLoan> queryWrapper = QueryGenerator.initQueryWrapper(tfLoan, req.getParameterMap());
-		
 		Page<TfLoan> page = new Page<TfLoan>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tfl_company","create_time");
 		IPage<TfLoan> pageList = tfLoanService.page(page, queryWrapper);
@@ -243,7 +243,7 @@ public class TfLoanController {
     * @param request
     * @param tfLoan
     */
-    @RequestMapping(value = "/exportXls")
+	@RequestMapping(value = "/exportXls")
     @PermissionData(pageComponent = "finance/TfLoanList")
     public ModelAndView exportXls(HttpServletRequest request, TfLoan tfLoan) {
       // Step.1 组装查询条件查询数据

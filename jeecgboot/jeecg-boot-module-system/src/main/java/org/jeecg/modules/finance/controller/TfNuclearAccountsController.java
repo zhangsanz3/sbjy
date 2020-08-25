@@ -410,7 +410,8 @@ public class TfNuclearAccountsController {
 				 tfCostobjectService.save(costboot);
 			 }
 		 }catch (Exception e){
-			 log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
+		 	log.info(e.getMessage());
+		 	log.info(Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]","").replaceAll(",","\n"));
 		 }
 
 	 }

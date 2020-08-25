@@ -54,6 +54,12 @@ public class JeecgBootExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public Result<?> handleException(Exception e){
+		StackTraceElement stackTraceElement= e.getStackTrace()[0];
+		try{
+			log.error("异常:\n---------->"+stackTraceElement.getClassName()+"==>"+stackTraceElement.getMethodName());
+		}catch (Exception ex){
+			log.info("JeecgBootExceptionHandler:异常获取类失败=>异常");
+		}
 		log.error(e.getMessage(), e);
 		return Result.error("操作失败，"+e.getMessage());
 	}

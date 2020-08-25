@@ -333,7 +333,7 @@ public class TfReimbursementController {
 		 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 		 wrapper.eq("tfsb_cnum",contractnum);
 		 TfStandingBook book = tfStandingBookService.getOne(wrapper);
-		 return Result.ok(book.getTfsbAmountpaid() == null ? 0 : book.getTfsbAmountpaid());
+		 return Result.ok(StringUtil.isNotEmpty(book.getTfsbAmountpaid()) ? book.getTfsbAmountpaid() : 0);
 	 }
 
 		 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
