@@ -5,6 +5,7 @@ import org.jeecg.modules.finance.entity.TfCostobject;
 import org.jeecg.modules.finance.mapper.TfCostobjectMapper;
 import org.jeecg.modules.finance.mapper.TfContractMapper;
 import org.jeecg.modules.finance.service.ITfContractService;
+import org.jeecg.modules.system.util.Constants;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,7 @@ public class TfContractServiceImpl extends ServiceImpl<TfContractMapper, TfContr
 			for(TfCostobject entity:tfCostobjectList) {
 				//外键设置
 				entity.setTfcoInfotypeid(tfContract.getId());
+				entity.setTfcoInfotype(Constants.CONTRACT);
 				tfCostobjectMapper.insert(entity);
 			}
 		}
@@ -53,6 +55,7 @@ public class TfContractServiceImpl extends ServiceImpl<TfContractMapper, TfContr
 			for(TfCostobject entity:tfCostobjectList) {
 				//外键设置
 				entity.setTfcoInfotypeid(tfContract.getId());
+				entity.setTfcoInfotype(Constants.CONTRACT);
 				tfCostobjectMapper.insert(entity);
 			}
 		}

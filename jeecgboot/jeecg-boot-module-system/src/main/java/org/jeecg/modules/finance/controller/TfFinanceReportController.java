@@ -347,7 +347,7 @@ public class TfFinanceReportController {
 			  * 子表
 			  */
 			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
-			 TfCostobject costboot = financeService.setBookCost(costentity,contractObjList,contract,tfFinanceReport.getId(),getReportCostAmount(costentity.getTfcoContractnum(),costentity.getTfcoName()),Constants.ACCOUNTS);
+			 TfCostobject costboot = financeService.setBookCost(costentity,contractObjList,contract,tfFinanceReport.getId(),getReportCostAmount(costentity.getTfcoContractnum(),costentity.getTfcoName()),Constants.VALREPORT);
 			 costboot.setTfcoInfotypeid(book.getId());
 			 costboot.setTfcoPaytime(new Date());
 			 tfCostobjectService.save(costboot);

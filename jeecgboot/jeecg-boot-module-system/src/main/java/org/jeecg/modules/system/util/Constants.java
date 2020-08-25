@@ -53,4 +53,5 @@ public class Constants {
 	public static final String ACPUSH = "acpush";//合同员类型数据字典
     public static final String GCGL = "GC_GL";//工程管理合同
     public static final String BSNCODE = "bsncode";//业务编码字典key
+    public static final String CONTRACT = "contract";
 }
