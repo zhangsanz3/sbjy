@@ -709,7 +709,7 @@ public class IFinanceServiceImpl implements IFinanceService {
         costboot.setTfcoContractnum(contract.getTfcProjectnum());
         //合同含税金额,单项成本对象的金额
         Map<String, BigDecimal> map = splitCostToMap(costobj);
-        costboot.setTfcoContracttax(map.get(cost.getTfcoName()));
+        costboot.setTfcoContracttax(map.get(costboot.getTfcoName()));
         //单项产值
          BigDecimal oval = getReportCostAmount(contract.getTfcProjectnum(), costboot.getTfcoName());
          //已付,单项成本对象的已付
