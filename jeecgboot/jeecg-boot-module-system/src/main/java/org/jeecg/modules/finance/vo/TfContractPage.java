@@ -195,5 +195,5 @@ public class TfContractPage {
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;
-	
+
 }

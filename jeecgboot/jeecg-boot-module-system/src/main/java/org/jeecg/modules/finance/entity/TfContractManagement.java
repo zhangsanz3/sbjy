@@ -149,4 +149,13 @@ public class TfContractManagement implements Serializable {
     @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
+    /**补充协议合同编号*/
+    @Excel(name = "补充协议合同编号", width = 15)
+    @ApiModelProperty(value = "补充协议合同编号")
+    private String tfcSupplementnum;
+    /**是否为补充协议*/
+    @Excel(name = "是否为补充协议", width = 15)
+    @ApiModelProperty(value = "是否为补充协议")
+    private String tfcSupplement;
+
 }

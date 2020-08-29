@@ -9,7 +9,6 @@ import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFDataFormat;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
@@ -27,8 +26,6 @@ import org.jeecg.modules.finance.service.ITfContractService;
 import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
-import org.jeecgframework.poi.util.ExcelUtil;
-import org.jeecgframework.poi.util.PoiElUtil;
 import org.jeecgframework.poi.util.PoiPublicUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -38,12 +35,9 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.util.*;
 
@@ -102,14 +96,40 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-添加", notes="合同管理-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfContractManagement tfContractManagement) {
-		String countnum = StringUtil.getNum(tfContractManagementService.count(getnumwapper(tfContractManagement))+"");
-		countnum = countnum.substring(2,6);
-		String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
-				+ "-" + tfContractManagement.getTfcmType()
-				+ "-" + DateUtils.getYear() + "-" + countnum;
-		tfContractManagement.setTfcmNum(num);
+		if(StringUtil.isEmpty(tfContractManagement.getTfcSupplement())){
+			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
+			wapper.notLike("tfcm_num","补");
+			String countnum = StringUtil.getNum(tfContractManagementService.count(wapper)+"");
+			countnum = countnum.substring(2,6);
+			String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
+					+ "-" + tfContractManagement.getTfcmType()
+					+ "-" + DateUtils.getYear() + "-" + countnum;
+			tfContractManagement.setTfcmNum(num);
+		}else{
+			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
+			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
+			int count = tfContractManagementService.count(wapper) + 1;
+			String contractnum = tfContractManagement.getTfcSupplementnum();
+			int len = count+"".toCharArray().length;
+			if(len < 3){
+				if(len == 1){
+					contractnum = contractnum + "补00" + count;
+				}
+				if(len == 2){
+					contractnum = contractnum + "补0" + count;
+				}
+			}else{
+				contractnum = contractnum + "补" +count;
+			}
+			tfContractManagement.setTfcmNum(contractnum);
+		}
+		TfContractManagement manage = tfContractManagementService.getById(tfContractManagement.getId());
+		String num = null;
+		if(manage != null){
+			num = manage.getTfcmNum();
+		}
 		//生成合同台账编号
-		addContractBook(tfContractManagement);
+		addContractBook(tfContractManagement,num);
 		tfContractManagementService.save(tfContractManagement);
 		return Result.ok("添加成功！");
 	}
@@ -122,8 +142,14 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	 /**
 	  * 生成合同台账编号
 	  * @param tfContractManagement
+	  * @param num
 	  */
-	 private void addContractBook(TfContractManagement tfContractManagement) {
+	 private void addContractBook(TfContractManagement tfContractManagement, String num) {
+	 	if(StringUtil.isNotEmpty(num)){
+			QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("tfsb_cnum",num);
+			tfStandingBookService.remove(queryWrapper);
+		}
 	 	 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
 		 queryWrapper.eq("tfsb_cnum",tfContractManagement.getTfcmNum());
 		 List<TfStandingBook> li = tfStandingBookService.list(queryWrapper);
@@ -138,25 +164,25 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	 /**
 	  * 审批完成后入合同台账
 	  */
-	 private void addContract(TfContractManagement entity){
-		 try {
-			 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
-			 queryWrapper.eq("tfsb_cnum",entity.getTfcmNum());
-			 TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
-			 //查询合同管理
-			 book.setTfsbSigningtime(entity.getTfcmDate());
-			 book.setTfsbWarrant(entity.getTfcmDeposit());
-			 book.setTfsbWarranttime(entity.getTfcmPaytime());
-			 book.setTfsbCertificatenum(entity.getTfcmLandnum());
-			 book.setTfsbConstruction(entity.getTfcmCertificate());
-			 book.setTfsbStamptax(entity.getTfcmTax());
-			 book.setTfsbStampamount(entity.getTfcmPtax());
-			 tfStandingBookService.updateById(book);
-		 }catch (Exception e){
-			 log.info("\n--------->异常:"
-					 + Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]", "").replaceAll(",", "\n--->"));
-		 }
-	 }
+//	 private void addContract(TfContractManagement entity){
+//		 try {
+//			 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
+//			 queryWrapper.eq("tfsb_cnum",entity.getTfcmNum());
+//			 TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
+//			 //查询合同管理
+//			 book.setTfsbSigningtime(entity.getTfcmDate());
+//			 book.setTfsbWarrant(entity.getTfcmDeposit());
+//			 book.setTfsbWarranttime(entity.getTfcmPaytime());
+//			 book.setTfsbCertificatenum(entity.getTfcmLandnum());
+//			 book.setTfsbConstruction(entity.getTfcmCertificate());
+//			 book.setTfsbStamptax(entity.getTfcmTax());
+//			 book.setTfsbStampamount(entity.getTfcmPtax());
+//			 tfStandingBookService.updateById(book);
+//		 }catch (Exception e){
+//			 log.info("\n--------->异常:"
+//					 + Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]", "").replaceAll(",", "\n--->"));
+//		 }
+//	 }
 
 	 /**
 	  *  流程处理
@@ -178,9 +204,41 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-编辑", notes="合同管理-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfContractManagement tfContractManagement) {
+		if(StringUtil.isEmpty(tfContractManagement.getTfcSupplement())){
+			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
+			wapper.notLike("tfcm_num","补");
+			String countnum = StringUtil.getNum(tfContractManagementService.count(wapper)+"");
+			countnum = countnum.substring(2,6);
+			String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
+					+ "-" + tfContractManagement.getTfcmType()
+					+ "-" + DateUtils.getYear() + "-" + countnum;
+			tfContractManagement.setTfcmNum(num);
+		}else{
+			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
+			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
+			int count = tfContractManagementService.count(wapper) + 1;
+			String contractnum = tfContractManagement.getTfcSupplementnum();
+			int len = count+"".toCharArray().length;
+			if(len < 3){
+				if(len == 1){
+					contractnum = contractnum + "补00" + count;
+				}
+				if(len == 2){
+					contractnum = contractnum + "补0" + count;
+				}
+			}else{
+				contractnum = contractnum + "补" +count;
+			}
+			tfContractManagement.setTfcmNum(contractnum);
+		}
 		tfContractManagementService.updateById(tfContractManagement);
+		TfContractManagement manage = tfContractManagementService.getById(tfContractManagement.getId());
+		String num = null;
+		if(manage != null){
+			num = manage.getTfcmNum();
+		}
 		//生成合同台账编号
-		addContract(tfContractManagement);
+		addContractBook(tfContractManagement, num);
 		return Result.ok("编辑成功!");
 	}
 	
@@ -228,6 +286,22 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		}
 		return Result.ok(tfContractManagement);
 	}
+
+	 /**
+	  * 获取合同管理信息
+	  */
+	 @AutoLog(value = "合同管理-通过合同编号查询信息")
+	 @ApiOperation(value="合同管理-通过合同编号查询信息", notes="合同管理-通过合同编号查询信息")
+	 @GetMapping(value = "/queryByNumManage")
+	 public Result<?> queryByNumManage(@RequestParam(name="num",required=true) String num) {
+		 QueryWrapper<TfContractManagement> wrapper = new QueryWrapper<TfContractManagement>();
+		 wrapper.eq("tfcm_num",num);
+		 TfContractManagement entity = tfContractManagementService.getOne(wrapper);
+		 if(entity==null) {
+			 return Result.error("未找到对应数据");
+		 }
+		 return Result.ok(entity);
+	 }
 
 	 /**
 	  * 依据合同编号获取请示信息
