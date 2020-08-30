@@ -423,4 +423,29 @@
         where
         c.id = #{id}
     </select>
+    <select id="getCostListUseNuclearAccounts" resultType="org.jeecg.modules.finance.entity.TfCostobject">
+        select
+            o.*
+        from
+         tf_loan l
+        join
+         tf_nuclear_accounts a
+        on
+          l.tfl_num = a.tfna_loannum
+        JOIN
+         tf_costobject o
+        on
+         a.id = o.tfco_infotypeid
+        where
+         a.tfna_contractno = #{contractnum}
+        and o.tfco_name = #{tfcoName}
+    </select>
+    <select id="queryEntity" resultType="java.util.Map" statementType="STATEMENT" >/*预编译语句*/
+        select
+          *
+        from
+          ${tab}
+        where
+        id = ${id}
+    </select>
 </mapper>

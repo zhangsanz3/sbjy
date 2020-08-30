@@ -737,6 +737,25 @@ public class IFinanceServiceImpl implements IFinanceService {
         financeMapper.PendingUpdateCostByInfotypeId(new Date(), infotypeid);
     }
 
+    //单项已付
+    @Override
+    public BigDecimal getPaidByContractNumAndCostObj(String contractnum, String tfcoName) {
+        BigDecimal Ldeciaml = getLoanAmountByCostAndContractNum(contractnum,tfcoName);
+        BigDecimal Rdecimal = getRAmountByCostAndContractNum(contractnum,tfcoName);
+        //获取所有的核账单的子表
+        BigDecimal decimal = BigDecimal.ZERO;
+        List<TfCostobject> list = financeMapper.getCostListUseNuclearAccounts(contractnum,tfcoName);
+        for (TfCostobject cost : list) {
+            decimal = BigDecimalUtil.safeAdd(decimal, cost.getTfcoAudited());
+        }
+        return BigDecimalUtil.safeAdd(Ldeciaml,Rdecimal).subtract(decimal);
+    }
+
+    @Override
+    public Map queryEntity(String tab, String id) {
+        return financeMapper.queryEntity(tab,id);
+    }
+
     private BigDecimal getReportCostAmount(String contractnum, String tfcoName) {
         List<TfCostobject>  costlist = queryCostByCostAndContractNum(contractnum,tfcoName);
         BigDecimal decimal = BigDecimal.ZERO;

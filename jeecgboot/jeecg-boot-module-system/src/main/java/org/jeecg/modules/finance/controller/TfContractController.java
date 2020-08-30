@@ -2,6 +2,7 @@ package org.jeecg.modules.finance.controller;
 
 import java.io.UnsupportedEncodingException;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -166,7 +167,25 @@ public class TfContractController {
 //		 }
 		 return Result.ok(list);
 	 }
-
+	 @AutoLog(value = "获取合同单的成本对象的初始金额")
+	 @ApiOperation(value="获取合同单的成本对象的初始金额", notes="获取合同单的成本对象的初始金额")
+	 @GetMapping(value = "/getCostAmount")
+	 public Result<?> getCostAmount(@RequestParam(name="contractnum",required=true) String contractnum,
+									@RequestParam(name="costobj",required=true) String costobj) {
+		 TfContract contract = financeService.getContractByNum(contractnum);
+		 if(contract == null || !contract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+			 return Result.ok();
+		 }
+	 	List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(contract.getId());
+		BigDecimal decimal = BigDecimal.ZERO;
+		for (TfCostobject cost: tfCostobjectList) {
+	 		if(cost.getTfcoName().equals(costobj)){
+	 			decimal = cost.getTfcoAmount();
+	 			break;
+			}
+	 	}
+		return Result.ok(decimal);
+	 }
 	/**
 	 *  编辑
 	 *

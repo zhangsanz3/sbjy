@@ -96,4 +96,8 @@ public interface FinanceMapper {
     List<Map<String, Object>> getContractCost(String id);
 
     void PendingUpdateCostByInfotypeId(Date date, String infotypeid);
+
+    List<TfCostobject> getCostListUseNuclearAccounts(String contractnum, String tfcoName);
+
+    Map queryEntity(String tab, String id);
 }

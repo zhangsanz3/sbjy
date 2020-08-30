@@ -251,26 +251,6 @@ public class TfFinanceReportController {
 		return Result.ok(tfCostobjectList);
 	}
 
-	 @AutoLog(value = "某合同单号下某成本对象的剩余金额,仅产值上报可用")
-	 @ApiOperation(value="某合同单号下某成本对象的剩余金额,仅产值上报可用", notes="某合同单号下某成本对象的剩余金额,仅产值上报可用")
-	 @GetMapping(value = "/QuerySurByContractAndObj")
-	 public Result<?> QuerySurByContractAndObj(@RequestParam(name="contractnum",required=true) String contractnum,
-	 @RequestParam(name="costobj",required=true) String costobj) {
-		 BigDecimal repval = getReportCostAmount(contractnum,costobj);
-		 BigDecimal alreadyAmount = financeService.getPaidByContractNum(contractnum);
-		 BigDecimal sur = BigDecimal.ZERO;
-		 if(repval.compareTo(BigDecimal.ZERO) ==0){
-			 //合同 - 已付
-			 TfContract contract = financeService.getContractByNum(contractnum);
-			 sur = BigDecimalUtil.safeSubtract(contract.getTfcAmount(),alreadyAmount);
-		 }else{
-			 //产值 - 已付
-			 sur = BigDecimalUtil.safeSubtract(repval,alreadyAmount);
-		 }
-		 return Result.ok(sur);
-	 }
-
-
 
 	 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
 		 Map<String, Object> map = new HashMap<String, Object>();
@@ -346,14 +326,15 @@ public class TfFinanceReportController {
 			 /**
 			  * 子表
 			  */
+			 //获取单项成本对象的已付
+			 BigDecimal decilmal = financeService.getPaidByContractNumAndCostObj(contract.getTfcProjectnum(), costentity.getTfcoName());
 			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
-			 TfCostobject costboot = financeService.setBookCost(costentity,contractObjList,contract,tfFinanceReport.getId(),getReportCostAmount(costentity.getTfcoContractnum(),costentity.getTfcoName()),Constants.VALREPORT);
+			 TfCostobject costboot = financeService.setBookCost(costentity,contractObjList,contract,tfFinanceReport.getId(),decilmal,Constants.VALREPORT);
 			 costboot.setTfcoInfotypeid(book.getId());
 			 costboot.setTfcoPaytime(new Date());
 			 tfCostobjectService.save(costboot);
 		 }
 	 }
-
 
 	 /**
 	  * 某合同单号的 某成本对象的 累计的 本月审核产值

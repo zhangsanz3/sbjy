@@ -304,6 +304,41 @@ public class TfApplyController {
 		return Result.ok(tfTravelTripList);
 	}
 
+	@AutoLog(value = "是否允许报销发起")
+	@ApiOperation(value="是否允许报销发起", notes="是否允许报销发起")
+	@GetMapping(value = "/queryAllowByNum")
+	public Result<?> queryAllowByNum(@RequestParam(name="applynum",required=true) String applynum,
+									 @RequestParam(name="contractnum",required=true) String contractnum) {
+		if(StringUtil.isNotEmpty(applynum)){
+			TfApply apply = financeService.getApplyByNum(applynum);
+			if (apply == null) {
+				return Result.error("未找到对应数据");
+			}
+			if(StringUtil.isNotEmpty(apply.getTfaHascontract()) && apply.getTfaHascontract().equals(Constants.Y)){
+				//查询合同
+				TfContract contract = financeService.getContractByApplyNum(applynum);
+				if(contract == null){
+					return Result.error("请填写合同审批完成");
+				}
+				if(!contract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+					return Result.error("合同单未审批完成!");
+				}
+			}
+			return Result.ok(apply);
+		}
+		if(StringUtil.isNotEmpty(contractnum)){
+			TfContract contract = financeService.getContractByNum(contractnum);
+			if (contract == null) {
+				return Result.error("未找到对应数据");
+			}
+			if(!contract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+				return Result.error("合同单未审批完成!");
+			}
+			return Result.ok(contract);
+		}
+		return Result.error("请填写请示编号或者合同编号");
+	}
+
 	/**
 	 * 依据请示编号获取请示信息
 	 */

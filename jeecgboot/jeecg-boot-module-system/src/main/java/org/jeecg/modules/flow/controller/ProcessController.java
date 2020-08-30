@@ -2,19 +2,18 @@ package org.jeecg.modules.flow.controller;
 
 import java.io.File;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.DateUtils;
+import org.jeecg.common.util.SpringContextUtils;
+import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.flow.entity.FlowInterface;
 import org.jeecg.modules.flow.entity.FlowLog;
 import org.jeecg.modules.flow.entity.FlowProcess;
@@ -65,7 +64,8 @@ public class ProcessController {
 	private IFlowInterfaceService flowInterfaceService;
 	@Autowired
 	private IProcessService processService;
-	
+	@Autowired
+	private IFinanceService financeService;
 	
 	@Value(value = "${jeecg.path.upload}")
 	private String uploadpath;
@@ -480,4 +480,21 @@ public class ProcessController {
 		return Result.ok("撤销成功");
 	}
 
+	@AutoLog(value = "processFormkey获取实体数据")
+	@ApiOperation(value="processFormkey获取数据获取数据", notes="processFormkey获取数据获取数据")
+	@GetMapping(value = "/getDataByprocessFormkey")
+	public Result<?> getDataByprocessFormkey(@RequestParam(name="processFormkey",required=true) String processFormkey) {
+		try {
+			String []  arr = processFormkey.split("_");
+			Class calzz = Class.forName(arr[0]);
+			TableName tabname = (TableName)calzz.getAnnotation(TableName.class);
+			String tab = tabname.value();
+			String id = "'" + arr[1] + "'";
+			Map obj = financeService.queryEntity(tab,id);
+			System.out.println(Result.ok(obj));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return Result.ok("撤销成功");
+	}
 }

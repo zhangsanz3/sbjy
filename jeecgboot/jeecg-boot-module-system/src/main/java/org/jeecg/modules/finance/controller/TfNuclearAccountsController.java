@@ -370,12 +370,11 @@ public class TfNuclearAccountsController {
 			 /**
 			  *  台账主表
 			  */
-
 			 //======>产值
 			 BigDecimal outval = financeService.getcostobj(lf.getTfnaContractno());//产值(累计审核产值)
 			 book.setTfsbOval(outval);
 			 //======>已付
-			 BigDecimal alreadyamount = book.getTfsbAmountpaid().subtract(lf.getTfnaAuditedamount());//合同台账的已付金额-核账金额
+			 BigDecimal alreadyamount = book.getTfsbAmountpaid().subtract(lf.getTfnaReturn());//合同台账的已付金额-退还金额
 			 book.setTfsbAmountpaid(alreadyamount);
 			 //======>未付
 			 //未付金额
@@ -405,7 +404,7 @@ public class TfNuclearAccountsController {
 			 List<TfCostobject> costobjectList = tfCostobjectService.selectByMainId(lf.getId());
 			 List<TfCostobject> contractObjList = tfCostobjectService.selectByMainId(contract.getId());
 			 for (TfCostobject cost : costobjectList) {
-				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,lf.getId(), cost.getTfcoAudited().negate(), Constants.ACCOUNTS);
+				 TfCostobject costboot = financeService.setBookCost(cost,contractObjList,contract,lf.getId(), cost.getTfcoRamount().negate(), Constants.ACCOUNTS);
 				 costboot.setTfcoInfotypeid(book.getId());
 				 tfCostobjectService.save(costboot);
 			 }
