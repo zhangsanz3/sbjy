@@ -378,7 +378,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 
 		 String filename = part.getName();
 		 Workbook book = new XSSFWorkbook(part.getInputStream());
-		 Sheet sheet = book.getSheetAt(0);
+		 int num = book.getNumberOfSheets();
+		 for (int x = 0; x < num; x++) {
+
+		 Sheet sheet = book.getSheetAt(x);
 		 int rowsize = sheet.getLastRowNum();
 		 Map<Integer,String> titlemap = new HashMap<>();
 		 List<Map<String,Object>> datalist = new ArrayList<>();
@@ -434,7 +437,8 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				 Object dataval = cellval;
 				 if(StringUtil.isNotEmpty(cellval)){
 					 if(str.contains("金额") || str.equals("合同不含税价") || str.equals("进项税额") || str.equals("发票不含税价") || str.equals("发票进项税") || str.equals("印花税额")){
-						 dataval = new BigDecimal(cellval);
+							dataval = new BigDecimal(cellval);
+							System.out.println(str+"============>"+dataval);
 					 }
 					 if(str.equals("签订时间")){
 						 try {
@@ -468,12 +472,12 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 }
 			 datalist.add(data);
 		 }
-		 int i = 0;
+		 int j = 0;
 //		 for (Map<String,String> li : datalist) {
-//			 System.out.println(i++ + "-->"+JSONObject.toJSONString(li));
+//			 System.out.println(j++ + "-->"+JSONObject.toJSONString(li));
 //		 }
 //		 System.out.println(JSONArray.toJSONString(datalist));
-
+	 }
 		 return Result.ok();
 	 }
 
@@ -525,7 +529,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				 break;
 		 }
 		 if(obj != null) {
-			 if(obj.toString().indexOf("E") != -1) {
+			 if(isFloat(obj)){
 				 BigDecimal bd1 = new BigDecimal(obj.toString());
 				 obj = bd1.toPlainString();
 			 }
@@ -535,6 +539,16 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 }
 		 return obj == null ? null : obj.toString().trim();
 	 }
+
+	 private static boolean isFloat(Object obj) {
+	 	try{
+			Float.parseFloat(obj.toString());
+		}catch (Exception e){
+	 		return false;
+		}
+	 	return  true;
+	 }
+
 	 private static Map<String,String> usermap = new HashMap<>();
 	 private static Map<String,String> companymap = new HashMap<>();
 	 private static Map<String,String> projectmap = new HashMap<>();
@@ -600,5 +614,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 //			 System.out.println(pro.value());
 //		 }
 //	 }
+
+
 
  }
