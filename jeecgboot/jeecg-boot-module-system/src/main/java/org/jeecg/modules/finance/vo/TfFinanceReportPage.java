@@ -101,6 +101,10 @@ public class TfFinanceReportPage {
 	@Excel(name = "所属年月", width = 15)
 	@ApiModelProperty(value = "所属年月")
 	private java.lang.String tffrDate;
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;

@@ -4,6 +4,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -136,6 +137,7 @@ public class TfApplyController {
 	@ApiOperation(value="请示-添加", notes="请示-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfApplyPage tfApplyPage) {
+		tfApplyPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfApply tfApply = new TfApply();
 		BeanUtils.copyProperties(tfApplyPage, tfApply);
 		tfApply.setTfaNum(createNum(tfApply.getCompany(),tfApply.getBsncode()));
@@ -523,6 +525,7 @@ public class TfApplyController {
 	private QueryWrapper getnumwapper(String company){
 		QueryWrapper<TfApply> wapper = new QueryWrapper<>();
 		wapper.eq("company",company);
+		wapper.eq("current_year", LocalDate.now().getYear());
 		return wapper;
 	}
 

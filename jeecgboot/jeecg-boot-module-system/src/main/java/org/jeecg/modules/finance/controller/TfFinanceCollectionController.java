@@ -1,6 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +15,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import net.sf.json.JSONObject;
 import org.apache.poi.ss.formula.functions.T;
+import org.apache.tomcat.jni.Local;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
@@ -104,6 +106,7 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 	@ApiOperation(value="收票管理-添加", notes="收票管理-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFinanceCollection tfFinanceCollection) {
+		tfFinanceCollection.setCurrentYear(LocalDate.now().getYear()+"");
 		tfFinanceCollection.setTffcnum(financeService.getNum(Constants.SP,tfFinanceCollection.getTffcCompany(),tfFinanceCollection.getTffcPname(),tfFinanceCollectionService.count(getnumwapper(tfFinanceCollection.getTffcCompany()))+""));
 		tfFinanceCollection.setFlowkey(financeService.getshortflowkey(tfFinanceCollection.getTffcCompany(),Constants.TICKETCOLLECTION));
 		tfFinanceCollectionService.save(tfFinanceCollection);
@@ -122,6 +125,7 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceCollection> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);
+		 wapper.eq("current_year", LocalDate.now().getYear());
 		 return wapper;
 	 }
 	 /**

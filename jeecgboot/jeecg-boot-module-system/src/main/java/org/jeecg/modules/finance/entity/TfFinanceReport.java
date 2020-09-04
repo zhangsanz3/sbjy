@@ -118,4 +118,8 @@ public class TfFinanceReport implements Serializable {
     @Excel(name = "所属年月", width = 15)
     @ApiModelProperty(value = "所属年月")
     private java.lang.String tffrDate;
+    /**年*/
+    @Excel(name = "年", width = 15)
+    @ApiModelProperty(value = "年")
+    private java.lang.String currentYear;
 }

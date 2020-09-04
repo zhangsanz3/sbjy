@@ -192,5 +192,8 @@ public class TfContract implements Serializable {
     @Excel(name = "合同剩余金额", width = 15)
     @ApiModelProperty(value = "合同剩余金额")
     private BigDecimal tfcSuramount;
-
+    /**年*/
+    @Excel(name = "年", width = 15)
+    @ApiModelProperty(value = "年")
+    private java.lang.String currentYear;
 }

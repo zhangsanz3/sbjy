@@ -149,5 +149,8 @@ public class TfApply implements Serializable {
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "经办部门")
 	private java.lang.String jingban;
-	
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 }

@@ -180,5 +180,8 @@ public class TfStandingBook implements Serializable {
     @Excel(name = "印花税额", width = 15)
     @ApiModelProperty(value = "印花税额")
     private java.math.BigDecimal tfsbStampamount;
-
+    /**年*/
+    @Excel(name = "年", width = 15)
+    @ApiModelProperty(value = "年")
+    private java.lang.String currentYear;
 }

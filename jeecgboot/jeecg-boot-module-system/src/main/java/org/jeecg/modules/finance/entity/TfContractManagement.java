@@ -157,5 +157,8 @@ public class TfContractManagement implements Serializable {
     @Excel(name = "是否为补充协议", width = 15)
     @ApiModelProperty(value = "是否为补充协议")
     private String tfcSupplement;
-
+    /**年*/
+    @Excel(name = "年", width = 15)
+    @ApiModelProperty(value = "年")
+    private java.lang.String currentYear;
 }

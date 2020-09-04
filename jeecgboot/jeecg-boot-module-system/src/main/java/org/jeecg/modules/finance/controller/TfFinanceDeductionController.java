@@ -1,6 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -101,6 +102,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 	@ApiOperation(value="扣款单-添加", notes="扣款单-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFinanceDeduction tfFinanceDeduction) {
+		tfFinanceDeduction.setCurrentYear(LocalDate.now().getYear()+"");
 		String num = financeService.getNum("KK",tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffdPname(),tfFinanceDeductionService.count(getnumwapper(tfFinanceDeduction.getTffdCompany()))+"");
 		tfFinanceDeduction.setTffcNum(num);
 		tfFinanceDeduction.setFlowkey(Constants.DEDUCTION);
@@ -134,6 +136,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceDeduction> wapper = new QueryWrapper<>();
 		 wapper.eq("tffd_company",company);
+		 wapper.eq("current_year", LocalDate.now().getYear());
 		 return wapper;
 	 }
 	 /**

@@ -10,25 +10,35 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.ReflectHelper;
+import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.TfContract;
 import org.jeecg.modules.finance.entity.TfContractManagement;
+import org.jeecg.modules.finance.entity.TfCostobject;
 import org.jeecg.modules.finance.entity.TfStandingBook;
-import org.jeecg.modules.finance.service.IFinanceService;
-import org.jeecg.modules.finance.service.ITfContractManagementService;
-import org.jeecg.modules.finance.service.ITfContractService;
-import org.jeecg.modules.finance.service.ITfStandingBookService;
+import org.jeecg.modules.finance.service.*;
+import org.jeecg.modules.finance.vo.TfContractManagementPage;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
+import org.jeecgframework.poi.excel.ExcelImportUtil;
+import org.jeecgframework.poi.excel.def.NormalExcelConstants;
+import org.jeecgframework.poi.excel.entity.ExportParams;
+import org.jeecgframework.poi.excel.entity.ImportParams;
+import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecgframework.poi.util.PoiPublicUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.ServletException;
@@ -39,9 +49,11 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
- /**
+/**
  * @Description: 合同管理
  * @Author: jeecg-boot
  * @Date:   2020-06-10
@@ -60,7 +72,8 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	 private ITfContractService tfContractService;
 	 @Autowired
 	 private IFinanceService financeService;
-
+	 @Autowired
+	 private ITfCostobjectService tfCostobjectService;
 
 	/**
 	 * 分页列表查询
@@ -89,24 +102,30 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	/**
 	 *   添加
 	 *
-	 * @param tfContractManagement
+	 * @param tfContractManagementPage
 	 * @return
 	 */
 	@AutoLog(value = "合同管理-添加")
 	@ApiOperation(value="合同管理-添加", notes="合同管理-添加")
 	@PostMapping(value = "/add")
-	public Result<?> add(@RequestBody TfContractManagement tfContractManagement) {
+	public Result<?> add(@RequestBody TfContractManagementPage tfContractManagementPage) {
+		tfContractManagementPage.setCurrentYear(LocalDate.now().getYear()+"");
+		TfContractManagement tfContractManagement = new TfContractManagement();
+		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
 		if(StringUtil.isEmpty(tfContractManagement.getTfcSupplement())){
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
 			wapper.notLike("tfcm_num","补");
+			wapper.eq("current_year", LocalDate.now().getYear());
 			String countnum = StringUtil.getNum(tfContractManagementService.count(wapper)+"");
 			countnum = countnum.substring(2,6);
 			String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
 					+ "-" + tfContractManagement.getTfcmType()
 					+ "-" + DateUtils.getYear() + "-" + countnum;
 			tfContractManagement.setTfcmNum(num);
+			tfContractManagementPage.setTfcmNum(num);
 		}else{
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
+			wapper.eq("current_year", LocalDate.now().getYear());
 			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
 			int count = tfContractManagementService.count(wapper) + 1;
 			String contractnum = tfContractManagement.getTfcSupplementnum();
@@ -122,6 +141,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				contractnum = contractnum + "补" +count;
 			}
 			tfContractManagement.setTfcmNum(contractnum);
+			tfContractManagementPage.setTfcmNum(contractnum);
 		}
 		TfContractManagement manage = tfContractManagementService.getById(tfContractManagement.getId());
 		String num = null;
@@ -130,7 +150,8 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		}
 		//生成合同台账编号
 		addContractBook(tfContractManagement,num);
-		tfContractManagementService.save(tfContractManagement);
+		tfContractManagementService.saveMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
+//		tfContractManagementService.save(tfContractManagement);
 		return Result.ok("添加成功！");
 	}
 	 private QueryWrapper getnumwapper(TfContractManagement contarctmanager){
@@ -158,6 +179,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 }
 		 TfStandingBook book = new TfStandingBook();
 		 book.setTfsbCnum(tfContractManagement.getTfcmNum());
+		 book.setCurrentYear(LocalDate.now().getYear()+"");
 		 tfStandingBookService.save(book);
 	 }
 //	 公司+项目+JA+年份+编号
@@ -197,25 +219,30 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	 /**
       *  编辑
       *
-      * @param tfContractManagement
+      * @param tfContractManagementPage
       * @return
       */
 	@AutoLog(value = "合同管理-编辑")
 	@ApiOperation(value="合同管理-编辑", notes="合同管理-编辑")
 	@PutMapping(value = "/edit")
-	public Result<?> edit(@RequestBody TfContractManagement tfContractManagement) {
+	public Result<?> edit(@RequestBody TfContractManagementPage tfContractManagementPage) {
+		TfContractManagement tfContractManagement = new TfContractManagement();
+		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
 		if(StringUtil.isEmpty(tfContractManagement.getTfcSupplement())){
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
 			wapper.notLike("tfcm_num","补");
+			wapper.eq("current_year", LocalDate.now().getYear());
 			String countnum = StringUtil.getNum(tfContractManagementService.count(wapper)+"");
 			countnum = countnum.substring(2,6);
 			String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
 					+ "-" + tfContractManagement.getTfcmType()
 					+ "-" + DateUtils.getYear() + "-" + countnum;
 			tfContractManagement.setTfcmNum(num);
+			tfContractManagementPage.setTfcmNum(num);
 		}else{
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
 			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
+			wapper.eq("current_year", LocalDate.now().getYear());
 			int count = tfContractManagementService.count(wapper) + 1;
 			String contractnum = tfContractManagement.getTfcSupplementnum();
 			int len = count+"".toCharArray().length;
@@ -230,8 +257,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				contractnum = contractnum + "补" +count;
 			}
 			tfContractManagement.setTfcmNum(contractnum);
+			tfContractManagementPage.setTfcmNum(contractnum);
 		}
-		tfContractManagementService.updateById(tfContractManagement);
+		tfContractManagementService.updateMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
+//		tfContractManagementService.updateById(tfContractManagement);
 		TfContractManagement manage = tfContractManagementService.getById(tfContractManagement.getId());
 		String num = null;
 		if(manage != null){
@@ -252,7 +281,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-通过id删除", notes="合同管理-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
-		tfContractManagementService.removeById(id);
+		tfContractManagementService.delMain(id);
 		return Result.ok("删除成功!");
 	}
 	
@@ -266,7 +295,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-批量删除", notes="合同管理-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.tfContractManagementService.removeByIds(Arrays.asList(ids.split(",")));
+		this.tfContractManagementService.delBatchMain(Arrays.asList(ids.split(",")));
 		return Result.ok("批量删除成功!");
 	}
 	
@@ -286,6 +315,19 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		}
 		return Result.ok(tfContractManagement);
 	}
+	 /**
+	  * 通过id查询
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @AutoLog(value = "成本对象通过主表ID查询")
+	 @ApiOperation(value="成本对象主表ID查询", notes="成本对象-通主表ID查询")
+	 @GetMapping(value = "/queryTfCostobjectByMainId")
+	 public Result<?> queryTfCostobjectListByMainId(@RequestParam(name="id",required=true) String id) {
+		 List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(id);
+		 return Result.ok(tfCostobjectList);
+	 }
 
 	 /**
 	  * 获取合同管理信息
@@ -330,30 +372,87 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 
 
 
-    /**
-    * 导出excel
-    *
-    * @param request
-    * @param tfContractManagement
-    */
-    @RequestMapping(value = "/exportXls")
-    @PermissionData(pageComponent = "finance/TfContractManagementList")
-    public ModelAndView exportXls(HttpServletRequest request, TfContractManagement tfContractManagement) {
-        return super.exportXls(request, tfContractManagement, TfContractManagement.class, "合同管理");
-    }
+	 /**
+	  * 导出excel
+	  *
+	  * @param request
+	  * @param tfContractManagement
+	  */
+	 @RequestMapping(value = "/exportXls")
+	 public ModelAndView exportXls(HttpServletRequest request, TfContractManagement tfContractManagement) {
+		 // Step.1 组装查询条件查询数据
+		 QueryWrapper<TfContractManagement> queryWrapper = QueryGenerator.initQueryWrapper(tfContractManagement, request.getParameterMap());
+		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
 
-    /**
-      * 通过excel导入数据
-    *
-    * @param request
-    * @param response
-    * @return
-    */
-    @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
-    
-    public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
-        return super.importExcel(request, response, TfContractManagement.class);
-    }
+		 //Step.2 获取导出数据
+		 List<TfContractManagement> queryList = tfContractManagementService.list(queryWrapper);
+		 // 过滤选中数据
+		 String selections = request.getParameter("selections");
+		 List<TfContractManagement> tfContractManagementList = new ArrayList<TfContractManagement>();
+		 if(oConvertUtils.isEmpty(selections)) {
+			 tfContractManagementList = queryList;
+		 }else {
+			 List<String> selectionList = Arrays.asList(selections.split(","));
+			 tfContractManagementList = queryList.stream().filter(item -> selectionList.contains(item.getId())).collect(Collectors.toList());
+		 }
+
+		 // Step.3 组装pageList
+		 List<TfContractManagementPage> pageList = new ArrayList<TfContractManagementPage>();
+		 for (TfContractManagement main : tfContractManagementList) {
+			 TfContractManagementPage vo = new TfContractManagementPage();
+			 BeanUtils.copyProperties(main, vo);
+			 List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(main.getId());
+			 vo.setTfCostobjectList(tfCostobjectList);
+			 pageList.add(vo);
+		 }
+
+		 // Step.4 AutoPoi 导出Excel
+		 ModelAndView mv = new ModelAndView(new JeecgEntityExcelView());
+		 mv.addObject(NormalExcelConstants.FILE_NAME, "tf_contract_management列表");
+		 mv.addObject(NormalExcelConstants.CLASS, TfContractManagementPage.class);
+		 mv.addObject(NormalExcelConstants.PARAMS, new ExportParams("tf_contract_management数据", "导出人:"+sysUser.getRealname(), "tf_contract_management"));
+		 mv.addObject(NormalExcelConstants.DATA_LIST, pageList);
+		 return mv;
+	 }
+
+	/**
+	 * 通过excel导入数据
+	 *
+	 * @param request
+	 * @param response
+	 * @return
+	 */
+	@RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+	public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
+		MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
+		Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
+		for (Map.Entry<String, MultipartFile> entity : fileMap.entrySet()) {
+			MultipartFile file = entity.getValue();// 获取上传文件对象
+			ImportParams params = new ImportParams();
+			params.setTitleRows(2);
+			params.setHeadRows(1);
+			params.setNeedSave(true);
+			try {
+				List<TfContractManagementPage> list = ExcelImportUtil.importExcel(file.getInputStream(), TfContractManagementPage.class, params);
+				for (TfContractManagementPage page : list) {
+					TfContractManagement po = new TfContractManagement();
+					BeanUtils.copyProperties(page, po);
+					tfContractManagementService.saveMain(po, page.getTfCostobjectList());
+				}
+				return Result.ok("文件导入成功！数据行数:" + list.size());
+			} catch (Exception e) {
+				log.error(e.getMessage(),e);
+				return Result.error("文件导入失败:"+e.getMessage());
+			} finally {
+				try {
+					file.getInputStream().close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return Result.ok("文件导入失败！");
+	}
 
 	 /**
 	  *

@@ -192,6 +192,10 @@ public class TfContractPage {
     @Excel(name = "结算金额", width = 15)
     @ApiModelProperty(value = "结算金额")
     private BigDecimal tfcSettlementamount;
+    /**年*/
+    @Excel(name = "年", width = 15)
+    @ApiModelProperty(value = "年")
+    private java.lang.String currentYear;
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;

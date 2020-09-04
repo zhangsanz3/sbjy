@@ -4,6 +4,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -104,6 +105,7 @@ public class TfContractController {
 	@ApiOperation(value="合同单-添加", notes="合同单-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfContractPage tfContractPage) {
+		tfContractPage.setCurrentYear(LocalDate.now().getYear()+"");
 		Result res = queryByNum(tfContractPage.getTfcProjectnum());
 		TfContract con = (TfContract) res.getResult();
 		if(con != null){

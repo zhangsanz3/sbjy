@@ -214,5 +214,9 @@ public class TfReimbursementPage {
 	@Excel(name = "已付金额", width = 15)
 	@ApiModelProperty(value = "已付金额")
 	private java.math.BigDecimal tfrAlreadymount;
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 
 }

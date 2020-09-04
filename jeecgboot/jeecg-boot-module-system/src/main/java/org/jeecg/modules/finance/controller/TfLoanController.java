@@ -4,6 +4,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -107,6 +108,7 @@ public class TfLoanController {
 	@ApiOperation(value="借款-添加", notes="借款-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfLoanPage tfLoanPage) {
+		tfLoanPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfLoan tfLoan = new TfLoan();
 		BeanUtils.copyProperties(tfLoanPage, tfLoan);
 		String num = financeService.getNum("JK",tfLoanPage.getTflCompany(), tfLoanPage.getTflPname(),tfLoanService.count(getnumwapper(tfLoanPage.getTflCompany()))+"");
@@ -133,6 +135,7 @@ public class TfLoanController {
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfLoan> wapper = new QueryWrapper<>();
 		 wapper.eq("tfl_company", company);
+		 wapper.eq("current_year", LocalDate.now().getYear());
 		 return wapper;
 	 }
 

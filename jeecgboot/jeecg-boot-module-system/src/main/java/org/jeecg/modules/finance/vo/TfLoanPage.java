@@ -137,7 +137,10 @@ public class TfLoanPage {
 	@ApiModelProperty(value = "流程状态")
 	@Dict(dicCode = "flowstatus")
 	private java.lang.String flowstatus;
-	
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;

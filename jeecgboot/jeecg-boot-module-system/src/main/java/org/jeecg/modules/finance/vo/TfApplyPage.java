@@ -126,6 +126,10 @@ public class TfApplyPage {
 	@ApiModelProperty(value = "类型")
 	@Dict( dicCode = "applycodetype")
 	private java.lang.String tfaCodetype;
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 
 	@ExcelCollection(name="市内交通费")
 	@ApiModelProperty(value = "市内交通费")

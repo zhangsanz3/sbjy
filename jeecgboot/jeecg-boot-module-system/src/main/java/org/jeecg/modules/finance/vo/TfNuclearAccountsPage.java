@@ -90,7 +90,10 @@ public class TfNuclearAccountsPage {
 	@Excel(name = "退还金额", width = 15)
 	@ApiModelProperty(value = "退还金额")
 	private java.math.BigDecimal tfnaReturn;
-	
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 	@ExcelCollection(name="预算科目")
 	@ApiModelProperty(value = "预算科目")
 	private List<TfCostobject> tfCostobjectList;

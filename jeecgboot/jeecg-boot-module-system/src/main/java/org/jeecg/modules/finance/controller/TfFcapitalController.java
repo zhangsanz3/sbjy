@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.controller;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -97,6 +98,7 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 	@ApiOperation(value="资金-添加", notes="资金-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFcapital tfFcapital) {
+		tfFcapital.setCurrentYear(LocalDate.now().getYear()+"");
 			String num = financeService.getNum("ZJ",tfFcapital.getTffcCompany(),tfFcapital.getTffcProjectname(),tfFcapitalService.count(getnumwapper(tfFcapital.getTffcCompany()))+"");
 			tfFcapital.setTffcNum(num);
 		String flowkey = financeService.companyShortName(tfFcapital.getTffcCompany())+ Constants.CAPITAL + tfFcapital.getTffcFundCategory();
@@ -108,6 +110,7 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFcapital> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);
+		 wapper.eq("current_year", LocalDate.now().getYear());
 		 return wapper;
 	 }
 	 /**
