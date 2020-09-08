@@ -241,7 +241,7 @@ public class JwtUtil {
 			}else {
 				String[] orgCodes = orgcode.split(",");
 				for (String string : orgCodes) {
-					if(!org.springframework.util.StringUtils.isEmpty(string)) result += "^"+string+"|";
+					if(!org.springframework.util.StringUtils.isEmpty(string)) result += "^"+string+"|" +","+string+"|";
 				}
 				result = result.substring(0,result.length()-1);
 				returnValue = result;

@@ -23,7 +23,7 @@ spring:
   mail:
     host: smtp.163.com
     username: sbjs2020@163.com
-    password: VKGHGACJBXFMURWZcc
+    password: VKGHGACJBXFMURWZ
     properties:
       mail:
         smtp:
