@@ -16,6 +16,7 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.query.QueryRuleEnum;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.ReflectHelper;
@@ -98,7 +99,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		IPage<TfContractManagement> pageList = tfContractManagementService.page(page, queryWrapper);
 		return Result.ok(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -113,14 +114,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		TfContractManagement tfContractManagement = new TfContractManagement();
 		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
 		if(StringUtil.isEmpty(tfContractManagement.getTfcSupplement())){
-			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
-			wapper.notLike("tfcm_num","补");
-			wapper.eq("current_year", LocalDate.now().getYear());
-			String countnum = StringUtil.getNum(tfContractManagementService.count(wapper)+"");
-			countnum = countnum.substring(2,6);
-			String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
-					+ "-" + tfContractManagement.getTfcmType()
-					+ "-" + DateUtils.getYear() + "-" + countnum;
+			String num = createNum(tfContractManagement);
 			tfContractManagement.setTfcmNum(num);
 			tfContractManagementPage.setTfcmNum(num);
 		}else{
@@ -151,8 +145,35 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		//生成合同台账编号
 		addContractBook(tfContractManagement,num);
 		tfContractManagementService.saveMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
-//		tfContractManagementService.save(tfContractManagement);
 		return Result.ok("添加成功！");
+	}
+
+	private String createNum(TfContractManagement management){
+		String numCode = financeService.getprojectCode(management.getProjectname()) + "-" +
+				management.getTfcmType() + "-" + LocalDate.now().getYear();
+		QueryWrapper<TfContractManagement> wapper = new QueryWrapper<>();
+		wapper.like("tfcm_num",numCode);
+		wapper.orderByDesc("tfcm_num");
+		List<TfContractManagement> list = tfContractManagementService.list(wapper);
+		if(list.size() == 0){return StringUtil.getNum("0");}
+		return backRealNum(list,0);
+	}
+	private String backRealNum(List<TfContractManagement> list, int index){
+		TfContractManagement manage = list.get(index);
+		String [] arr = manage.getTfcmNum().split("-");
+		String backnum = null;
+		try{
+			String num = arr[arr.length-1];
+			backnum = Integer.parseInt(num) + "";
+		}catch (Exception e){
+			if(list.size() == 1){//治疗一出手就是非法编号
+				return "0";
+			}
+			index++;
+			return backRealNum(list,index);
+		}
+		return backnum;
+
 	}
 	 private QueryWrapper getnumwapper(TfContractManagement contarctmanager){
 		 QueryWrapper<TfContractManagement> wapper = new QueryWrapper<>();
@@ -228,46 +249,11 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	public Result<?> edit(@RequestBody TfContractManagementPage tfContractManagementPage) {
 		TfContractManagement tfContractManagement = new TfContractManagement();
 		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
-		if(StringUtil.isEmpty(tfContractManagement.getTfcSupplement())){
-			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
-			wapper.notLike("tfcm_num","补");
-			wapper.eq("current_year", LocalDate.now().getYear());
-			String countnum = StringUtil.getNum(tfContractManagementService.count(wapper)+"");
-			countnum = countnum.substring(2,6);
-			String num =  financeService.getprojectCode(tfContractManagement.getProjectname())
-					+ "-" + tfContractManagement.getTfcmType()
-					+ "-" + DateUtils.getYear() + "-" + countnum;
-			tfContractManagement.setTfcmNum(num);
-			tfContractManagementPage.setTfcmNum(num);
-		}else{
-			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
-			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
-			wapper.eq("current_year", LocalDate.now().getYear());
-			int count = tfContractManagementService.count(wapper) + 1;
-			String contractnum = tfContractManagement.getTfcSupplementnum();
-			int len = count+"".toCharArray().length;
-			if(len < 3){
-				if(len == 1){
-					contractnum = contractnum + "补00" + count;
-				}
-				if(len == 2){
-					contractnum = contractnum + "补0" + count;
-				}
-			}else{
-				contractnum = contractnum + "补" +count;
-			}
-			tfContractManagement.setTfcmNum(contractnum);
-			tfContractManagementPage.setTfcmNum(contractnum);
-		}
 		tfContractManagementService.updateMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
 //		tfContractManagementService.updateById(tfContractManagement);
 		TfContractManagement manage = tfContractManagementService.getById(tfContractManagement.getId());
-		String num = null;
-		if(manage != null){
-			num = manage.getTfcmNum();
-		}
 		//生成合同台账编号
-		addContractBook(tfContractManagement, num);
+		addContractBook(tfContractManagement, manage.getTfcmNum());
 		return Result.ok("编辑成功!");
 	}
 	
@@ -536,8 +522,11 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 				 Object dataval = cellval;
 				 if(StringUtil.isNotEmpty(cellval)){
 					 if(str.contains("金额") || str.equals("合同不含税价") || str.equals("进项税额") || str.equals("发票不含税价") || str.equals("发票进项税") || str.equals("印花税额")){
+//						try{
 							dataval = new BigDecimal(cellval);
+//						}catch (Exception e){
 							System.out.println(str+"============>"+dataval);
+//						}
 					 }
 					 if(str.equals("签订时间")){
 						 try {
@@ -555,16 +544,19 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 //生成管理合同数据
 			 TfContractManagement manager = new TfContractManagement();
 			 getMap(TfContractManagement.class,manager,data);
+			 manager.setCurrentYear(getNumYear(manager.getTfcmNum()));
 			 tfContractManagementService.save(manager);
 			 //生成合同数据
 			 TfContract contract = new TfContract();
 			 getMap(TfContract.class,contract,data);
+			 contract.setCurrentYear(getNumYear(contract.getTfcProjectnum()));
 			 contract.setFlowstatus(Constants.FLOWABLE_PASS);
 
 			 tfContractService.save(contract);
 			 //生成合同台账数据
 			 TfStandingBook contractbook = new TfStandingBook();
 			 getMap(TfStandingBook.class,contractbook,data);
+			 contractbook.setCurrentYear(getNumYear(contractbook.getTfsbCnum()));
 			 tfStandingBookService.save(contractbook);
 			 if(data.isEmpty()){
 				 continue;
@@ -588,7 +580,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 }
 	 	return result;
 	 }
-
+	private static String getNumYear(String num){
+	 	return num.split("-")[2];
+	}
 
 	 private static String getKeyValue(Cell cell) {
 		 if(cell == null) {

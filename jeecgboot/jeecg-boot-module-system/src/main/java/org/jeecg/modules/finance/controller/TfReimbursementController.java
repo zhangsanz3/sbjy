@@ -451,6 +451,11 @@ public class TfReimbursementController {
 		 if(StringUtil.isNotEmpty(lf.getTfrApplynum())){
 			 return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(lf.getTfrApplynum()));
 		 }else{
+			 if(StringUtil.isNotEmpty(lf.getTfrPlan()) && lf.getTfrPlan().equals(Constants.PLAN_OUT)){//计划外
+				 Map<String, String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+				 String code = map.get(financeService.getContractByNum(lf.getTfrContractno()).getTfcProjectclassify());
+				 return Constants.OUTSIDE_THE_PLAN  + Constants.REIMBURSEMENT + code.replace("_","");
+			 }
 			 return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(lf.getTfrContractno()),null);
 		 }
 	 }
