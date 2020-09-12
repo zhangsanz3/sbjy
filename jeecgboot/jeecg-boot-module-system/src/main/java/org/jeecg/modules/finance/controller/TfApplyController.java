@@ -519,13 +519,21 @@ public class TfApplyController {
 
 	private String createNum(String companyId ,String bsncode){
 		SysDepart depart = sysDepartService.getById(companyId);
-		return depart.getShortname() + "-QS-" + DateUtils.getYear() + "-" + StringUtil.getNum(tfApplyService.count(getnumwapper(companyId))+"");
+		return depart.getShortname() + "-QS-" + DateUtils.getYear() + "-" + StringUtil.getMoreOne(lastNum(companyId));
 	}
-
+	private String lastNum(String companyId) {
+		Map m = tfApplyService.getMap(getnumwapper(companyId));
+		if(m==null) {
+			return "0";
+		}else {
+			return (String)m.get("num");
+		}
+	}
 	private QueryWrapper getnumwapper(String company){
 		QueryWrapper<TfApply> wapper = new QueryWrapper<>();
 		wapper.eq("company",company);
 		wapper.eq("current_year", LocalDate.now().getYear());
+		wapper.select("max(tfa_num) as num");
 		return wapper;
 	}
 

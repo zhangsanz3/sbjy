@@ -1923,5 +1923,25 @@ public class StringUtil {
 		String str = "000000";
 		return str.substring(0,str.length()- count.length()) + count;
 	}
-
+	
+	public static String getMoreOne(String num) {
+		return getMoreOne(num,6);//默认长度为6位
+	}
+	
+	/**
+	 * 默认num长度大于length长度，不抛出异常
+	 * @param num 最大编码
+	 * @param length 编码长度（每一个业务有一个编码长度，但该编码长度不可变更，否则会造成max取值异常）
+	 * @return
+	 */
+	public static String getMoreOne(String num,int length) {
+		int res = 0;
+		if(StringUtils.isNotEmpty(num)) {//num 为空 返回00000；否则截取后length位+1，左补0
+			if(num.length()>=length) {
+				String last = num.substring(num.length()-length);
+				res = Integer.parseInt(last)+1;
+			}
+		}
+		return String.format("%0"+length+"d", res);//左补0
+	}
 }

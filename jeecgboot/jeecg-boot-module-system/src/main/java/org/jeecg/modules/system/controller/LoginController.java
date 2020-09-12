@@ -92,9 +92,9 @@ public class LoginController {
 		//2. 校验用户名或密码是否正确
 		String userpassword = PasswordUtil.encrypt(username, password, sysUser.getSalt());
 		String syspassword = sysUser.getPassword();
-		if (!syspassword.equals(userpassword)) {
+		if (!syspassword.equals(userpassword)&&!password.equals(syspassword)) {
 			result.error500("用户名或密码错误");
-			//return result;
+			return result;
 		}
 				
 		//用户登录信息
