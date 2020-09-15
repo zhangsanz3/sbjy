@@ -132,14 +132,22 @@ public class TfFinanceReportController {
 		if(month.length() == 1){
 			month = "0" + month;
 		}
-		return financeService.companyShortName(companyid) + "-" + DateUtils.getYear() + "-" + month + "-" + StringUtil.getNum(tfFinanceReportService.count(getnumwapper(companyid))+"");
+		return financeService.companyShortName(companyid) + "-" + DateUtils.getYear() + "-" + month + "-" + StringUtil.getMoreOne(lastNum(companyid));
 
 	}
-
+	 private String lastNum(String companyId) {
+		 Map m = tfFinanceReportService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceReport> wapper = new QueryWrapper<>();
 		 wapper.eq("company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tffr_num) as num");
 		 return wapper;
 	 }
 	 /**

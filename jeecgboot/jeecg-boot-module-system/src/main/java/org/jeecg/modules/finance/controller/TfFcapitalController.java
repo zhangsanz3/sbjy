@@ -29,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -99,18 +100,28 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFcapital tfFcapital) {
 		tfFcapital.setCurrentYear(LocalDate.now().getYear()+"");
-			String num = financeService.getNum("ZJ",tfFcapital.getTffcCompany(),tfFcapital.getTffcProjectname(),tfFcapitalService.count(getnumwapper(tfFcapital.getTffcCompany()))+"");
-			tfFcapital.setTffcNum(num);
+		String num = financeService.getNumX("ZJ",tfFcapital.getTffcCompany(),tfFcapital.getTffcProjectname(), StringUtil.getMoreOne(lastNum(tfFcapital.getTffcCompany())));
+		tfFcapital.setTffcNum(num);
 		String flowkey = financeService.companyShortName(tfFcapital.getTffcCompany())+ Constants.CAPITAL + tfFcapital.getTffcFundCategory();
 //		String 	flowkey = financeService.getshortflowkey(tfFcapital.getTffcCompany(),Constants.CAPITAL) + tfFcapital.getTffcFundCategory();
 		tfFcapital.setFlowkey(flowkey.toLowerCase());
 		tfFcapitalService.save(tfFcapital);
 		return Result.ok("添加成功！");
 	}
+	 private String lastNum(String companyId) {
+		 Map m = tfFcapitalService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFcapital> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tffc_num) as num");
 		 return wapper;
 	 }
 	 /**

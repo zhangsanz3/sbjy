@@ -111,7 +111,7 @@ public class TfLoanController {
 		tfLoanPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfLoan tfLoan = new TfLoan();
 		BeanUtils.copyProperties(tfLoanPage, tfLoan);
-		String num = financeService.getNum("JK",tfLoanPage.getTflCompany(), tfLoanPage.getTflPname(),tfLoanService.count(getnumwapper(tfLoanPage.getTflCompany()))+"");
+		String num = financeService.getNumX("JK",tfLoanPage.getTflCompany(), tfLoanPage.getTflPname(),StringUtil.getMoreOne(lastNum(tfLoanPage.getTflCompany())));
 		tfLoan.setTflNum(num);
 		tfLoan.setFlowkey(getflowkey(tfLoan));
 		tfLoanService.saveMain(tfLoan, tfLoanPage.getTfCostobjectList());
@@ -132,10 +132,21 @@ public class TfLoanController {
 			return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(tfLoan.getTflContractnum()),null);
 		}
 	 }
+
+	 private String lastNum(String companyId) {
+		 Map m = tfLoanService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfLoan> wapper = new QueryWrapper<>();
 		 wapper.eq("tfl_company", company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tfl_num) as num");
 		 return wapper;
 	 }
 

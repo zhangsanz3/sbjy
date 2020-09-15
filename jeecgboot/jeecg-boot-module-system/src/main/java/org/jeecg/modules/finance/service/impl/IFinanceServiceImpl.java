@@ -40,12 +40,12 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @param count
      */
     @Override
-    public String getNum(String code, String companyid, String projectid, String count) {
+    public String getNumX(String code, String companyid, String projectid, String count) {
         String month = DateUtils.getMonth() +"";
         if(month.length() == 1){
             month = "0" + month;
         }
-        return companyShortName(companyid) + "-" + (StringUtil.isEmpty(projectid)?"":getprojectCode(projectid) + "-" )+ code + "-" + DateUtils.getYear() + "-" + month + "-" + StringUtil.getNum(count);
+        return companyShortName(companyid) + "-" + (StringUtil.isEmpty(projectid)?"":getprojectCode(projectid) + "-" )+ code + "-" + DateUtils.getYear() + "-" + month + "-" + count;
     }
 
     @Override

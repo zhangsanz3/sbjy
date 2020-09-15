@@ -124,5 +124,8 @@ public class TfFinancePurchase implements Serializable {
     @Excel(name = "权限", width = 15)
     @ApiModelProperty(value = "权限")
     private java.lang.String sys_org_code;
-
+    /**年*/
+    @Excel(name = "年", width = 15)
+    @ApiModelProperty(value = "年")
+    private java.lang.String currentYear;
 }

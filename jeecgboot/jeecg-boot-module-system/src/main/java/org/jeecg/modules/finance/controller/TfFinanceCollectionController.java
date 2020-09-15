@@ -35,6 +35,7 @@ import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -107,7 +108,7 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFinanceCollection tfFinanceCollection) {
 		tfFinanceCollection.setCurrentYear(LocalDate.now().getYear()+"");
-		tfFinanceCollection.setTffcnum(financeService.getNum(Constants.SP,tfFinanceCollection.getTffcCompany(),tfFinanceCollection.getTffcPname(),tfFinanceCollectionService.count(getnumwapper(tfFinanceCollection.getTffcCompany()))+""));
+		tfFinanceCollection.setTffcnum(financeService.getNumX(Constants.SP,tfFinanceCollection.getTffcCompany(),tfFinanceCollection.getTffcPname(), StringUtil.getMoreOne(lastNum(tfFinanceCollection.getTffcCompany()))));
 		tfFinanceCollection.setFlowkey(financeService.getshortflowkey(tfFinanceCollection.getTffcCompany(),Constants.TICKETCOLLECTION));
 		tfFinanceCollectionService.save(tfFinanceCollection);
 		if(Constants.IS_TEST){
@@ -122,10 +123,20 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 updatestatus(tfFinanceCollection);
 	 }
 
+	 private String lastNum(String companyId) {
+		 Map m = tfFinanceCollectionService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceCollection> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tffcnum) as num");
 		 return wapper;
 	 }
 	 /**

@@ -148,15 +148,25 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		return Result.ok("添加成功！");
 	}
 
+	/*
+	合同编号规则
+		公司
+		合同类型
+		年份
+		数量累计
+	 */
 	private String createNum(TfContractManagement management){
-		String numCode = financeService.getprojectCode(management.getProjectname()) + "-" +
-				management.getTfcmType() + "-" + LocalDate.now().getYear();
-		QueryWrapper<TfContractManagement> wapper = new QueryWrapper<>();
-		wapper.like("tfcm_num",numCode);
-		wapper.orderByDesc("tfcm_num");
-		List<TfContractManagement> list = tfContractManagementService.list(wapper);
-		if(list.size() == 0){return StringUtil.getNum("0");}
-		return backRealNum(list,0);
+		QueryWrapper<TfContractManagement> wapper = getnumwapper(management);
+		wapper.eq("current_year", LocalDate.now().getYear());
+		wapper.select("max(tfcm_num) as num");
+		Map<String, Object>  map = tfContractManagementService.getMap(wapper);
+		String code = financeService.getprojectCode(management.getProjectname()) + "-" +
+				management.getTfcmType() + "-" + LocalDate.now().getYear() +"-";
+		if(map==null) {
+			return code + String.format("%0"+4+"d", 1);
+		}else {
+			return code + StringUtil.getMoreOne(map.get("num").toString(),4);
+		}
 	}
 	private String backRealNum(List<TfContractManagement> list, int index){
 		TfContractManagement manage = list.get(index);
@@ -173,7 +183,6 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			return backRealNum(list,index);
 		}
 		return backnum;
-
 	}
 	 private QueryWrapper getnumwapper(TfContractManagement contarctmanager){
 		 QueryWrapper<TfContractManagement> wapper = new QueryWrapper<>();

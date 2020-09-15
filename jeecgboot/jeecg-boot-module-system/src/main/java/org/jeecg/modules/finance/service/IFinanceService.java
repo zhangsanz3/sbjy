@@ -17,7 +17,7 @@ public interface IFinanceService {
      * @param projectid
      * @param size
      */
-    public String getNum(String bsncode, String companyid, String projectid, String size) ;
+    public String getNumX(String bsncode, String companyid, String projectid, String size) ;
 
     String getprojectCode(String projectid);
 

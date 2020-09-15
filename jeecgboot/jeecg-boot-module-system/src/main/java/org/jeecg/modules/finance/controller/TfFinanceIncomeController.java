@@ -3,6 +3,7 @@ package org.jeecg.modules.finance.controller;
 import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.net.URLDecoder;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -10,10 +11,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import net.sf.json.JSONObject;
+import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.TfFinanceDeduction;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -98,18 +101,30 @@ public class TfFinanceIncomeController {
 	@ApiOperation(value="收入-添加", notes="收入-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFinanceIncomePage tfFinanceIncomePage) {
+		tfFinanceIncomePage.setCurrentYear(DateUtils.getYear()+"");
 		TfFinanceIncome tfFinanceIncome = new TfFinanceIncome();
 		BeanUtils.copyProperties(tfFinanceIncomePage, tfFinanceIncome);
-		String num = financeService.getNum("JS",tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiPname(),tfFinanceIncomeService.count(getnumwapper(tfFinanceIncome.getTffiCompany()))+"");
+		String num = financeService.getNumX("JS",tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiPname(), StringUtil.getMoreOne(lastNum(tfFinanceIncome.getTffiCompany())));
 		tfFinanceIncome.setTffiNum(num);
 		tfFinanceIncome.setFlowkey(financeService.getshortflowkey(tfFinanceIncome.getTffiCompany(),Constants.INCOME));
 		tfFinanceIncomeService.saveMain(tfFinanceIncome, tfFinanceIncomePage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
 
+	 private String lastNum(String companyId) {
+		 Map m = tfFinanceIncomeService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceIncome> wapper = new QueryWrapper<>();
 		 wapper.eq("tffi_company",company);
+		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tffi_num) as num");
 		 return wapper;
 	 }
 

@@ -5,7 +5,7 @@ public class Constants {
 	/**
 	 * (财务)是否是测试状态,禁止作为常量使用
 	 */
-	public static final boolean IS_TEST = false;
+	public static final boolean IS_TEST = true;
 
 	/*
 	 * 审批流程状态

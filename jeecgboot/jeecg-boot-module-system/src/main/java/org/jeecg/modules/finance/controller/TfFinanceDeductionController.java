@@ -30,6 +30,7 @@ import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.util.BigDecimalUtil;
 import org.jeecg.modules.system.util.Constants;
+import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -103,7 +104,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfFinanceDeduction tfFinanceDeduction) {
 		tfFinanceDeduction.setCurrentYear(LocalDate.now().getYear()+"");
-		String num = financeService.getNum("KK",tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffdPname(),tfFinanceDeductionService.count(getnumwapper(tfFinanceDeduction.getTffdCompany()))+"");
+		String num = financeService.getNumX("KK",tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffdPname(), StringUtil.getMoreOne(lastNum(tfFinanceDeduction.getTffdCompany())));
 		tfFinanceDeduction.setTffcNum(num);
 		tfFinanceDeduction.setFlowkey(Constants.DEDUCTION);
 		tfFinanceDeduction.setCodekey(getcodekey(tfFinanceDeduction));
@@ -133,10 +134,21 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		 return contract.getFlowkey();
 	 }
 
+
+	 private String lastNum(String companyId) {
+		 Map m = tfFinanceDeductionService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company){
 		 QueryWrapper<TfFinanceDeduction> wapper = new QueryWrapper<>();
 		 wapper.eq("tffd_company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tffc_num) as num");
 		 return wapper;
 	 }
 	 /**

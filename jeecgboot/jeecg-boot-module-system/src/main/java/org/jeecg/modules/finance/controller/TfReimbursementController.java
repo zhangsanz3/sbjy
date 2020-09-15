@@ -124,7 +124,7 @@ public class TfReimbursementController {
 		tfReimbursementPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfReimbursement tfReimbursement = new TfReimbursement();
 		BeanUtils.copyProperties(tfReimbursementPage, tfReimbursement);
-		String num = financeService.getNum("BX",tfReimbursementPage.getCompany(), tfReimbursementPage.getProjectname(),tfReimbursementService.count(getnumwapper(tfReimbursementPage.getCompany()))+"");
+		String num = financeService.getNumX("BX",tfReimbursementPage.getCompany(), tfReimbursementPage.getProjectname(),StringUtil.getMoreOne(lastNum(tfReimbursementPage.getCompany())));
 		tfReimbursement.setTfrNum(num);
 		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
 		tfReimbursementService.saveMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
@@ -138,10 +138,20 @@ public class TfReimbursementController {
 		updatestatus(tf);
 	 }
 
+	 private String lastNum(String companyId) {
+		 Map m = tfReimbursementService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfReimbursement> wapper = new QueryWrapper<>();
 		 wapper.eq("company", company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tfr_num) as num");
 		 return wapper;
 	 }
 

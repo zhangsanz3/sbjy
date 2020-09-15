@@ -106,5 +106,9 @@ public class TfFinanceIncomePage {
 	@ExcelCollection(name="预算科目")
 	@ApiModelProperty(value = "预算科目")
 	private List<TfCostobject> tfCostobjectList;
+	/**年*/
+	@Excel(name = "年", width = 15)
+	@ApiModelProperty(value = "年")
+	private java.lang.String currentYear;
 	
 }

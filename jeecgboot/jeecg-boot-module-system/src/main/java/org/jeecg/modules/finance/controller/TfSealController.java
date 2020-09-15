@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.controller;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -257,12 +258,23 @@ public class TfSealController extends JeecgController<TfSeal, ITfSealService> {
     }
 
 	 private String getNum(TfSeal tfSeal) {
-		 return financeService.companyShortName(tfSeal.getTfsCompany()) + "-YY-" + DateUtils.getYear() + "-" +StringUtil.getNum(tfSealService.count(getnumwapper(tfSeal.getTfsCompany()))+"");
+		 return financeService.companyShortName(tfSeal.getTfsCompany()) + "-YY-" + DateUtils.getYear() + "-" +StringUtil.getMoreOne(lastNum(tfSeal.getTfsCompany()));
+	 }
+
+	 private String lastNum(String companyId) {
+		 Map m = tfSealService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
 	 }
 
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfSeal> wapper = new QueryWrapper<>();
 		 wapper.eq("tfs_company", company);
+		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tfs_num) as num");
 		 return wapper;
 	 }
 }

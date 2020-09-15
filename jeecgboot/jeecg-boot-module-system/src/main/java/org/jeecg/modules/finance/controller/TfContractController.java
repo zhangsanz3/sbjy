@@ -106,6 +106,11 @@ public class TfContractController {
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfContractPage tfContractPage) {
 		tfContractPage.setCurrentYear(LocalDate.now().getYear()+"");
+		//处理子表单
+		List<TfCostobject> list = tfContractPage.getTfCostobjectList();
+		for (TfCostobject cost: list) {
+			cost.setId(UUID.randomUUID().toString().replaceAll("-",""));
+		}
 		Result res = queryByNum(tfContractPage.getTfcProjectnum());
 		TfContract con = (TfContract) res.getResult();
 		if(con != null){

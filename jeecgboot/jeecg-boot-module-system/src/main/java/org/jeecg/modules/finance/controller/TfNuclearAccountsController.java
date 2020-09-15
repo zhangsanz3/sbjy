@@ -107,7 +107,7 @@ public class TfNuclearAccountsController {
 		tfNuclearAccountsPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfNuclearAccounts tfNuclearAccounts = new TfNuclearAccounts();
 		BeanUtils.copyProperties(tfNuclearAccountsPage, tfNuclearAccounts);
-		String num = financeService.getNum("HZ",tfNuclearAccountsPage.getTfnaCompany(), tfNuclearAccountsPage.getTfnaPname(),tfNuclearAccountsService.count(getnumwapper(tfNuclearAccountsPage.getTfnaCompany()))+"");
+		String num = financeService.getNumX("HZ",tfNuclearAccountsPage.getTfnaCompany(), tfNuclearAccountsPage.getTfnaPname(), StringUtil.getMoreOne(lastNum(tfNuclearAccountsPage.getTfnaCompany())));
 		tfNuclearAccounts.setTfnaNum(num);
 		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
 		tfNuclearAccounts.setCodekey(getcodekey(tfNuclearAccounts));
@@ -142,10 +142,20 @@ public class TfNuclearAccountsController {
 		return null;
 	 }
 
+	 private String lastNum(String companyId) {
+		 Map m = tfLoanService.getMap(getnumwapper(companyId));
+		 if(m==null) {
+			 return "0";
+		 }else {
+			 return (String)m.get("num");
+		 }
+	 }
+
 	 private QueryWrapper getnumwapper(String company) {
 		 QueryWrapper<TfNuclearAccounts> wapper = new QueryWrapper<>();
 		 wapper.eq("tfna_company", company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 wapper.select("max(tfna_num) as num");
 		 return wapper;
 	 }
 
