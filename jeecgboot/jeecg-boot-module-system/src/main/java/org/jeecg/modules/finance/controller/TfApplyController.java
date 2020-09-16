@@ -349,6 +349,7 @@ public class TfApplyController {
 	@GetMapping(value = "/queryByApplyNum")
 	public Result<?> queryByApplyNum(@RequestParam(name="applynum",required=true) String applynum,
 									 @RequestParam(name="hasContract",required=false) String hasContract,
+									 @RequestParam(name="contractid",required=false) String contractid,
 									 @RequestParam(name="needchack",required=false) String needchack) {
 		QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
 		wrapper.eq("tfa_num",applynum);
@@ -358,17 +359,23 @@ public class TfApplyController {
 		}
 		QueryWrapper<TfContractManagement> contractQueryWrapper = new QueryWrapper<TfContractManagement>();
 		contractQueryWrapper.eq("tfcm_applynum",applynum);
-		int count = tfContractManagementService .count(contractQueryWrapper);
+		List<TfContractManagement> contracts = tfContractManagementService .list(contractQueryWrapper);
 		//判断是否含有合同
 		if(StringUtil.isNotEmpty(hasContract)){
-			if(count != 0){
-				return Result.error("请示编号已经存在,请不要重复添加!");
+			if(contracts.size() == 1){
+				if(!contracts.get(0).getId().equals(contractid)){
+					return Result.error("请示编号已经存在,请不要重复添加!");
+				}
+			}else{
+				if(contracts.size() >1 ){
+					return Result.error("编号数量异常,请联系管理员!");
+				}
 			}
 		}else{
 			//是否需要合同
 			if(StringUtil.isNotEmpty(needchack)){
 				if(StringUtil.isNotEmpty(apply.getTfaHascontract()) && apply.getTfaHascontract().equals(Constants.Y)) {
-					if(count == 0){
+					if(contracts.size() == 0){
 						return Result.error("请添加合同!");
 					}
 				}

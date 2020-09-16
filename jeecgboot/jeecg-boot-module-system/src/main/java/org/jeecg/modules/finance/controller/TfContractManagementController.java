@@ -357,6 +357,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 if(StringUtil.isNotEmpty(hasContract)){//合同编号唯一校验
 			 QueryWrapper<TfContract> contractQueryWrapper = new QueryWrapper<TfContract>();
 			 contractQueryWrapper.eq("tfc_projectnum",num);
+			 contractQueryWrapper.and(e->e.eq("flowstatus",Constants.FLOWABLE_RUNNING)
+			 .or().eq("flowstatus",Constants.FLOWABLE_DRAFT)
+			 .or().eq("flowstatus",Constants.FLOWABLE_PASS));
 			 int count = tfContractService.count(contractQueryWrapper);
 			 if(count != 0){
 				 return Result.error("合同编号已经存在,请不要重复添加!");
