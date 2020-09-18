@@ -97,7 +97,6 @@ public class TfContractController {
 	
 	/**
 	 *   添加
-	 *
 	 * @param tfContractPage
 	 * @return
 	 */
@@ -129,6 +128,18 @@ public class TfContractController {
 		con.setFlowstatus(Constants.FLOWABLE_PASS);
 		tfContractService.updateById(con);
 		updatestatus(con);
+	 }
+
+	 @AutoLog(value = "同步合同台账数据")
+	 @ApiOperation(value="同步合同台账数据", notes="同步合同台账数据")
+	 @GetMapping(value = "/SynchronizeData")
+	 public Result<?> SynchronizeData(@RequestParam(name="contractnum",required=true) String contractnum) {
+		TfContract contract = financeService.getContractByNum(contractnum);
+		if(contract == null){
+			return Result.error("添加成功！");
+		}
+		addContract(contract);
+		return Result.ok("添加成功！");
 	 }
 
 	 /**queryByNum
@@ -316,6 +327,11 @@ public class TfContractController {
 			 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
 			 queryWrapper.eq("tfsb_cnum",TfContract.getTfcProjectnum());
 			 TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
+			 if(book == null){
+				 book = new TfStandingBook();
+				 book.setTfsbCnum(TfContract.getTfcProjectnum());
+				 book.setCurrentYear(LocalDate.now().getYear()+"");
+			 }
 			 book.setTfsbCnum(TfContract.getTfcProjectnum());
 			 book.setTfsbCompany(TfContract.getTfcCompany());
 			 book.setTfsbPname(TfContract.getTfcProjectname());
