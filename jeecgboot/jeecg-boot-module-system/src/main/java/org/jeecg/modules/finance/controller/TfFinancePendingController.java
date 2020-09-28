@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.modules.finance.entity.TfContract;
 import org.jeecg.modules.finance.entity.TfCostobject;
 import org.jeecg.modules.finance.entity.TfFinancePending;
 import org.jeecg.modules.finance.entity.TfStandingBook;
@@ -171,17 +172,15 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 	@ApiOperation(value="出纳待办-通过id查询", notes="出纳待办-通过id查询")
 	@GetMapping(value = "/queryById")
 	public Result<?> queryById(@RequestParam(name="id",required=true) String id) {
-		TfFinancePending tfFinancePending = new TfFinancePending();
-		tfFinancePending.setId(id);
-		tfFinancePending.setTffpStatus(Constants.STATUS_OK);
-		tfFinancePendingService.updateById(tfFinancePending);
+		TfFinancePending tfFinancePending = tfFinancePendingService.getById(id);
 		if(tfFinancePending==null) {
 			return Result.error("未找到对应数据");
 		}
 		return Result.ok(tfFinancePending);
 	}
 
-    /**
+
+	 /**
     * 导出excel
     *
     * @param request
