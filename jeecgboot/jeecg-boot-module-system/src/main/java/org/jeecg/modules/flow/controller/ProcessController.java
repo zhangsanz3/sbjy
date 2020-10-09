@@ -2,6 +2,7 @@ package org.jeecg.modules.flow.controller;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.*;
 
 import javax.servlet.http.HttpServletRequest;
@@ -13,7 +14,9 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.SpringContextUtils;
+import org.jeecg.modules.finance.entity.TfReimbursement;
 import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.finance.service.ITfReimbursementService;
 import org.jeecg.modules.flow.entity.FlowInterface;
 import org.jeecg.modules.flow.entity.FlowLog;
 import org.jeecg.modules.flow.entity.FlowProcess;
@@ -66,6 +69,8 @@ public class ProcessController {
 	private IProcessService processService;
 	@Autowired
 	private IFinanceService financeService;
+	@Autowired
+	private ITfReimbursementService tfReimbursementService;
 	
 	@Value(value = "${jeecg.path.upload}")
 	private String uploadpath;
@@ -204,7 +209,17 @@ public class ProcessController {
 					List tmplist = tmp.getJSONArray("vi");
 					for (Object obj : tmplist) {
 						JSONObject tmpo = JSONObject.fromObject(obj);
-						tmp.put(tmpo.get("name"), tmpo.get("textValue"));
+						String tmpname  = tmpo.getString("name");
+						if(tmpname.equals("money")) {
+							Double db = tmpo.getDouble("dbValue");
+							if(db!=null && db !=0) {
+								tmp.put(tmpname, tmpo.getDouble("dbValue"));
+							}else {
+								tmp.put(tmpname, 0.00+tmpo.getLong("textValue"));
+							}
+						}else {
+							tmp.put(tmpname, tmpo.get("textValue"));
+						}
 					}
 					Object o = JsonUtils.fromJsonToObject(JsonUtils.toJson(tmp),FlowTask.class);
 					res.add(o);
@@ -377,6 +392,7 @@ public class ProcessController {
 		map.put("ceoconfirm", json.get("ceoconfirm"));
 		map.put("message", json.get("message"));
 		map.put("type", json.get("type"));
+		map.put("money",json.get("money"));
 		
 		FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "complete"));
 		
@@ -392,6 +408,16 @@ public class ProcessController {
 		JSONObject data = JSONObject.fromObject(result);
 		int status = data.optInt("respCode"); 
 		if (status == 0) {
+			String type = json.getString("type");
+			if(type.equals("4")) {//制单人调降金额
+				String bsnid = json.getString("processKey");
+				TfReimbursement tfReimbursementEntity = tfReimbursementService.getById(bsnid);
+				if(tfReimbursementEntity==null) {
+					return Result.error("未找到对应数据");
+				}
+				tfReimbursementEntity.setTfrAmount(new BigDecimal(json.getDouble("money")));
+				tfReimbursementService.saveOrUpdate(tfReimbursementEntity);
+			}
 			return Result.ok();
 		}else {
 			return  Result.error("审批失败，请联系管理员");

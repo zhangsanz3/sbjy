@@ -90,4 +90,10 @@ public class FlowTask implements Serializable {
 	@Dict(dicCode = "emergency_status")
 	@ApiModelProperty(value = "加急")
 	private java.lang.String urgent;
+	/**标题*/
+	@ApiModelProperty(value = "flowkey")
+	private java.lang.String processKey;
+	/**标题*/
+	@ApiModelProperty(value = "money")
+	private java.math.BigDecimal money;
 }

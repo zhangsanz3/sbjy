@@ -30,12 +30,15 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.vo.TfReimbursementPage;
+import org.jeecg.modules.flow.entity.FlowInterface;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -358,6 +361,15 @@ public class TfReimbursementController {
 		 }
 		 String id = req.getParameter("id");
 		 TfReimbursement lf = tfReimbursementService.getById(id);
+		 String connum = lf.getTfrContractno();
+		 map.put("hascontract", "0");
+		 if(StringUtil.isNotEmpty(connum)) {
+			 map.put("hascontract", "1");
+		 }else {
+			 TfApply apply = tfApplyService.getOne(new LambdaQueryWrapper<TfApply>().eq(TfApply::getTfaNum, lf.getTfrApplynum()));
+			 map.put("hascontract",apply.getTfaHascontract());
+		 }
+		 
 		 map.put("gbmfzr", financeService.getgbmfzr(null));
 		 map.put("headline", lf.getTfrTitle());
 		 map.put("urgent",lf.getUrgent());

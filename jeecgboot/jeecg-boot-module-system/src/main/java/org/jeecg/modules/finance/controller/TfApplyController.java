@@ -404,6 +404,7 @@ public class TfApplyController {
 		map.put("urgent",apply.getUrgent());//加急
 		map.put("projectname",apply.getProjectname());//项目名称
 		map.put("company",apply.getCompany());//公司名称
+		map.put("hascontract",apply.getTfaHascontract());//公司名称
 		return map;
 	}
 	public Object getConfirmDetail(HttpServletRequest req,String id) {
