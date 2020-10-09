@@ -1,6 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -133,6 +134,7 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 	 public Result<?> charesTdo(@RequestParam(name="id",required=true) String id) {
 		 TfFinancePending pending = tfFinancePendingService.getById(id);
 		 pending.setTffpStatus(Constants.STATUS_OK);
+		 pending.setTffpTodo(new Date());
 		 tfFinancePendingService.updateById(pending);
 		 updateBook(pending);
 		 return Result.ok("成功!");
