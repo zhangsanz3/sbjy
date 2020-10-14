@@ -151,6 +151,8 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 	@ApiOperation(value="资金-编辑", notes="资金-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfFcapital tfFcapital) {
+		String flowkey = financeService.companyShortName(tfFcapital.getTffcCompany())+ Constants.CAPITAL + tfFcapital.getTffcFundCategory();
+		tfFcapital.setFlowkey(flowkey.toLowerCase());
 		tfFcapitalService.updateById(tfFcapital);
 		return Result.ok("编辑成功!");
 	}
