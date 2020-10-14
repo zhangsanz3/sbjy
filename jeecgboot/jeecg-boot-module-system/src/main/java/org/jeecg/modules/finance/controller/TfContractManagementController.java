@@ -168,22 +168,27 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			return code + StringUtil.getMoreOne(map.get("num").toString(),4);
 		}
 	}
-	private String backRealNum(List<TfContractManagement> list, int index){
-		TfContractManagement manage = list.get(index);
-		String [] arr = manage.getTfcmNum().split("-");
-		String backnum = null;
-		try{
-			String num = arr[arr.length-1];
-			backnum = Integer.parseInt(num) + "";
-		}catch (Exception e){
-			if(list.size() == 1){//治疗一出手就是非法编号
-				return "0";
-			}
-			index++;
-			return backRealNum(list,index);
-		}
-		return backnum;
+
+	public static void main(String[] args) {
+		System.out.println(StringUtil.getMoreOne("ASHP-QQ-2020-0019",4));
 	}
+
+//	private String backRealNum(List<TfContractManagement> list, int index){
+//		TfContractManagement manage = list.get(index);
+//		String [] arr = manage.getTfcmNum().split("-");
+//		String backnum = null;
+//		try{
+//			String num = arr[arr.length-1];
+//			backnum = Integer.parseInt(num) + "";
+//		}catch (Exception e){
+//			if(list.size() == 1){//治疗一出手就是非法编号
+//				return "0";
+//			}
+//			index++;
+//			return backRealNum(list,index);
+//		}
+//		return backnum;
+//	}
 	 private QueryWrapper getnumwapper(TfContractManagement contarctmanager){
 		 QueryWrapper<TfContractManagement> wapper = new QueryWrapper<>();
 		 wapper.eq("company",contarctmanager.getCompany());
@@ -196,6 +201,11 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	  * @param num
 	  */
 	 private void addContractBook(TfContractManagement tfContractManagement, String num) {
+	 	TfContract contract = financeService.getContractByNum(num);
+	 	if(null != contract){//同步数据
+			addContract(contract);
+			return;
+	 	}
 	 	if(StringUtil.isNotEmpty(num)){
 			QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
 			queryWrapper.eq("tfsb_cnum",num);
@@ -212,6 +222,47 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 book.setCurrentYear(LocalDate.now().getYear()+"");
 		 tfStandingBookService.save(book);
 	 }
+
+
+	private void addContract(TfContract TfContract){
+		try {
+			QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("tfsb_cnum",TfContract.getTfcProjectnum());
+			TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
+			if(book == null){
+				book = new TfStandingBook();
+				book.setTfsbCnum(TfContract.getTfcProjectnum());
+				book.setCurrentYear(LocalDate.now().getYear()+"");
+			}
+			book.setTfsbCnum(TfContract.getTfcProjectnum());
+			book.setTfsbCompany(TfContract.getTfcCompany());
+			book.setTfsbPname(TfContract.getTfcProjectname());
+			book.setTfsbCname(TfContract.getTfcContractname());
+			book.setTfsbPb(TfContract.getTfcCompanyb());
+			book.setTfsbContext(TfContract.getTfcContext());
+			book.setTfsbCtype(TfContract.getTfcProjectclassify());
+			book.setTfsbPayterm(TfContract.getTfcPaymentterms());
+			book.setTfsbCamount(TfContract.getTfcAmount());
+			book.setTfsbPtax(TfContract.getTfcUcontractprice());
+			book.setTfsbIntax(TfContract.getTfcAmounttax());
+			//查询合同管理
+			QueryWrapper<TfContractManagement> wrapper = new QueryWrapper<TfContractManagement>();
+			wrapper.eq("tfcm_num",TfContract.getTfcProjectnum());
+			TfContractManagement entity = tfContractManagementService.getOne(wrapper);
+			book.setTfsbSigningtime(entity.getTfcmDate());
+			book.setTfsbWarrant(entity.getTfcmDeposit());
+			book.setTfsbWarranttime(entity.getTfcmPaytime());
+			book.setTfsbCertificatenum(entity.getTfcmLandnum());
+			book.setTfsbConstruction(entity.getTfcmCertificate());
+			book.setTfsbStamptax(entity.getTfcmTax());
+			book.setTfsbStampamount(entity.getTfcmPtax());
+			tfStandingBookService.updateById(book);
+		}catch (Exception e){
+			log.info("\n--------->异常:"
+					+ Arrays.toString(e.getStackTrace()).replaceAll("\\[|\\]", "").replaceAll(",", "\n--->"));
+		}
+	}
+
 //	 公司+项目+JA+年份+编号
 	 /**
 	  * 审批完成后入合同台账
