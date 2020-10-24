@@ -111,7 +111,7 @@ public class TfFinanceReportController {
 		tfFinanceReportPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfFinanceReport tfFinanceReport = new TfFinanceReport();
 		BeanUtils.copyProperties(tfFinanceReportPage, tfFinanceReport);
-		tfFinanceReport.setFlowkey(Constants.VALREPORT);
+		tfFinanceReport.setFlowkey((financeService.companyShortName(tfFinanceReport.getCompany())+Constants.VALREPORT).toLowerCase());
 		tfFinanceReport.setTffrNum(getnum(tfFinanceReport.getCompany()));
 		tfFinanceReportService.saveMain(tfFinanceReport, tfFinanceReportPage.getTfCostobjectList());
 		if(Constants.IS_TEST){
@@ -195,6 +195,7 @@ public class TfFinanceReportController {
 		if(tfFinanceReportEntity==null) {
 			return Result.error("未找到对应数据");
 		}
+		tfFinanceReport.setFlowkey((financeService.companyShortName(tfFinanceReport.getCompany())+Constants.VALREPORT).toLowerCase());
 		tfFinanceReportService.updateMain(tfFinanceReport, tfFinanceReportPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}

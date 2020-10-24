@@ -105,7 +105,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		tfFinanceSettlement.setCurrentYear(LocalDate.now().getYear()+"");
 		String num = financeService.getNumX("JS",tfFinanceSettlement.getTffsCompany(), tfFinanceSettlement.getTffsPname(), StringUtil.getMoreOne(lastNum(tfFinanceSettlement.getTffsCompany())));
 		tfFinanceSettlement.setTffsNum(num);
-		tfFinanceSettlement.setFlowkey(Constants.SETTLEMENT);
+		tfFinanceSettlement.setFlowkey(getFlowKey(tfFinanceSettlement));
 		tfFinanceSettlement.setCodekey(getcodekey(tfFinanceSettlement));
 		tfFinanceSettlementService.save(tfFinanceSettlement);
 		if(Constants.IS_TEST){
@@ -113,6 +113,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		}
 		return Result.ok("添加成功！");
 	}
+
 
 	private void test(TfFinanceSettlement lf) {
 		lf.setFlowstatus(Constants.FLOWABLE_PASS);
@@ -183,8 +184,26 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	@ApiOperation(value="结算单-编辑", notes="结算单-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfFinanceSettlement tfFinanceSettlement) {
+		tfFinanceSettlement.setFlowkey(getFlowKey(tfFinanceSettlement));
 		tfFinanceSettlementService.updateById(tfFinanceSettlement);
 		return Result.ok("编辑成功!");
+	}
+
+
+
+	private String getFlowKey(TfFinanceSettlement lf) {
+		TfContract contract = financeService.getContractByNum(lf.getTffsContract());
+		if(StringUtil.isNotEmpty(contract.getTfcApplynum())){
+			TfApply apply = financeService.getApplyByNum(contract.getTfcApplynum());
+			String code = financeService.getApplyOneType(apply.getTfaApplytype());
+			String flowkey = financeService.companyShortName(lf.getTffsCompany()) + code + Constants.SETTLEMENT;
+			return flowkey;
+		}
+		Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+		String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
+		//默认
+		String flowkey = financeService.companyShortName(lf.getTffsCompany()) + code + Constants.SETTLEMENT;
+		return flowkey.toLowerCase();
 	}
 
 	/**

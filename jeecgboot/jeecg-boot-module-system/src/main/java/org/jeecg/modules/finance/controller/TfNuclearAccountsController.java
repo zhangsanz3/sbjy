@@ -109,7 +109,7 @@ public class TfNuclearAccountsController {
 		BeanUtils.copyProperties(tfNuclearAccountsPage, tfNuclearAccounts);
 		String num = financeService.getNumX("HZ",tfNuclearAccountsPage.getTfnaCompany(), tfNuclearAccountsPage.getTfnaPname(), StringUtil.getMoreOne(lastNum(tfNuclearAccountsPage.getTfnaCompany())));
 		tfNuclearAccounts.setTfnaNum(num);
-		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
+		tfNuclearAccounts.setFlowkey(getFlowKey(tfNuclearAccounts));
 		tfNuclearAccounts.setCodekey(getcodekey(tfNuclearAccounts));
 		tfNuclearAccountsService.saveMain(tfNuclearAccounts, tfNuclearAccountsPage.getTfCostobjectList());
 		if(Constants.IS_TEST){test(tfNuclearAccounts);}
@@ -157,6 +157,21 @@ public class TfNuclearAccountsController {
 		 wapper.eq("current_year", LocalDate.now().getYear());
 		 wapper.select("max(tfna_num) as num");
 		 return wapper;
+	 }
+
+	 private String getFlowKey(TfNuclearAccounts lf) {
+	 	if(StringUtil.isEmpty(lf.getTfnaContractno())){
+			QueryWrapper<TfLoan> wrapper = new QueryWrapper<TfLoan>();
+			wrapper.eq("tfl_num",lf.getTfnaLoannum());
+			TfLoan loan = tfLoanService.getOne(wrapper);
+			TfApply tfApply = financeService.getApplyByNum(loan.getTflApplynum());
+			return financeService.getFlowKey(lf.getTfnaCompany(),tfApply.getTfaPlan(), tfApply.getTfaApplytype(), Constants.ACCOUNTS, false);
+		}
+		TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
+		Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+		String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
+		String flowkey = financeService.companyShortName(lf.getTfnaCompany())+code;
+		return flowkey.toLowerCase();
 	 }
 
 	 /**
@@ -216,7 +231,7 @@ public class TfNuclearAccountsController {
 		if(tfNuclearAccountsEntity==null) {
 			return Result.error("未找到对应数据");
 		}
-		tfNuclearAccounts.setFlowkey(financeService.getshortflowkey(tfNuclearAccounts.getTfnaCompany(),Constants.ACCOUNTS));
+		tfNuclearAccounts.setFlowkey(getFlowKey(tfNuclearAccounts));
 		tfNuclearAccountsService.updateMain(tfNuclearAccounts, tfNuclearAccountsPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}

@@ -126,12 +126,69 @@ public class TfLoanController {
 	}
 
 	 private String getflowkey(TfLoan tfLoan) {
-		if(StringUtil.isNotEmpty(tfLoan.getTflApplynum())){
-			return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(tfLoan.getTflApplynum()));
-		}else{
-			return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(tfLoan.getTflContractnum()),null);
-		}
+		return financeService.getFlowKey(tfLoan.getTflCompany(),getLoanPlan(tfLoan), getLoantype(tfLoan), Constants.LOAN, false);
 	 }
+
+	 /**
+	  * 获取计划 请示/合同的
+	  * @param tfLoan
+	  * @return
+	  */
+	 private String getLoanPlan(TfLoan tfLoan){
+		 String applynum = tfLoan.getTflApplynum();
+		 String contractnum = tfLoan.getTflContractnum();
+		 String plantype = Constants.PLAN_OUT;//计划外
+		 TfApply apply = null;
+		 TfContract contract = null;
+		 if(StringUtil.isNotEmpty(applynum)){
+			 apply = financeService.getApplyByNum(applynum);
+		 }
+		 if(StringUtil.isNotEmpty(contractnum)){
+			 contract = financeService.getContractByNum(contractnum);
+		 }
+		 if(apply != null && contract != null
+				 && StringUtil.isNotEmpty(apply.getTfaPlan()) && StringUtil.isNotEmpty(contract.getTfaPlan())){
+			 if(apply.getTfaPlan().equals(contract.getTfaPlan())){
+				 return apply.getTfaPlan();
+			 }
+		 }
+		 if(apply != null){
+			 return apply.getTfaPlan();
+		 }
+		 if(contract != null){
+			 return contract.getTfaPlan();
+		 }
+		 return plantype;
+	 }
+
+	 /**
+	  * 获取类型 请示/合同的
+	  * @param tfLoan
+	  * @return
+	  */
+	 private String getLoantype(TfLoan tfLoan){
+		 String applynum = tfLoan.getTflApplynum();
+		 String contractnum = tfLoan.getTflContractnum();
+		 String type = null;
+		 TfApply apply = null;
+		 TfContract contract = null;
+		 if(StringUtil.isNotEmpty(applynum)){
+			 apply = financeService.getApplyByNum(applynum);
+		 }
+		 if(StringUtil.isNotEmpty(contractnum)){
+			 contract = financeService.getContractByNum(contractnum);
+		 }
+		 if(apply != null){
+			 return financeService.getApplyOneType(apply.getTfaApplytype());
+		 }
+		 if(contract != null){
+			 Map<String, String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+			 String code = map.get(contract.getTfcProjectclassify());
+			 return code.replace("_","").toLowerCase();
+		 }
+		 return null;
+	 }
+
 
 	 private String lastNum(String companyId) {
 		 Map m = tfLoanService.getMap(getnumwapper(companyId));

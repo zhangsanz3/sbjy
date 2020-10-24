@@ -81,7 +81,7 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public String getFlowKeyByApplyNum(String applyNum, String bsncode){
        TfApply apply = getApplyByNum(applyNum);
-       return  getFlowKey(apply, bsncode, null);
+       return  getFlowKey(apply, bsncode, null, apply.getTfaPlan());
     }
 
     @Override
@@ -102,10 +102,10 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @return
      */
     @Override
-    public String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply){
+    public String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply, String plantype){
         //正常的审批流
         if(apply != null){
-            return getFlowKey(apply, Constants.REIMBURSEMENT, null);
+            return getFlowKey(apply, Constants.REIMBURSEMENT, null, plantype);
         }
 
         /**
@@ -145,13 +145,74 @@ public class IFinanceServiceImpl implements IFinanceService {
 
 
     /**
-     * 审批流的key
-     * @param apply
-     * @param contractnum
+     * 审批流的key=>请示 ,合同, 借款, 核账, 报销
+     * flowkey生成规则
+     * 集团>计划外>普通
+     * 公司简称 + 一级类型 + 二级分类
+     *
+     * @param company
+     * @param tfaPlan
+     * @param tfaApplytype
+     * @param bsncode
      * @return
      */
     @Override
-    public String getFlowKey(TfApply apply, String bsncode, String contractnum){
+    public String getFlowKey(String company, String tfaPlan, String tfaApplytype, String bsncode, boolean outplanfg) {
+        if(Constants.JT_COMPANY_ID.equals(company)) {//集团审批
+            return getGroupFlowKey(tfaApplytype, bsncode);
+        }
+        if(tfaApplytype.equals(Constants.PLAN_OUT) || outplanfg){//计划外审批流
+            String code = getApplyOneType(tfaApplytype);
+            return OutPlanFlowKey(company, code);
+        }
+        //计划内的=>默认的
+        String code = getApplyOneType(tfaApplytype);
+        String flowkey = companyShortName(company) + code;
+        return flowkey.toLowerCase();
+    }
+
+    /**
+     * 计划外审批流
+     * @param company
+     * @param code
+     * @return
+     */
+    @Override
+    public String OutPlanFlowKey(String company, String code){
+        String flowkey = companyShortName(company) + code;
+        return flowkey.toLowerCase();
+    }
+    /**
+     * 集团审批流
+     * @param tfaApplytype
+     * @param bsncode
+     * @return
+     */
+    @Override
+    public String getGroupFlowKey(String tfaApplytype, String bsncode){
+       String code = getApplyOneType(tfaApplytype);
+        return GroupFlowKey(code, bsncode);
+    }
+
+    @Override
+    public String GroupFlowKey(String code, String bsncode){
+        if(code.equals(Constants.GZSB)){//集团的特殊审批流
+            return (Constants.JT_APPROVAL.replace("_","")+bsncode+code).toLowerCase();
+        }
+        return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
+    }
+
+    //获取申请类型的的code
+    @Override
+    public String getApplyOneType(String applytype){
+        String code_id = applytype.split(",")[1];
+        String code =  financeMapper.getsysCategory(code_id);
+        return code.replace("_","").toLowerCase();
+
+    }
+
+
+    private String getFlowKey(TfApply apply, String bsncode, String contractnum, String plantype){
         String [] ids = apply.getTfaApplytype().split(",");
         String code = null;
         for ( String id : ids) {
@@ -167,7 +228,7 @@ public class IFinanceServiceImpl implements IFinanceService {
             }
             return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
         }
-        if(StringUtil.isNotEmpty(apply.getTfaPlan()) && apply.getTfaPlan().equals(Constants.PLAN_OUT)){//计划外
+        if(StringUtil.isNotEmpty(plantype) && plantype.equals(Constants.PLAN_OUT)){//计划外
            return outplanCode(bsncode,apply,contractnum);
         }
 

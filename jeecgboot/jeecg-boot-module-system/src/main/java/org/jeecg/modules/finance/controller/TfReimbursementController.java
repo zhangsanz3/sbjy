@@ -129,7 +129,7 @@ public class TfReimbursementController {
 		BeanUtils.copyProperties(tfReimbursementPage, tfReimbursement);
 		String num = financeService.getNumX("BX",tfReimbursementPage.getCompany(), tfReimbursementPage.getProjectname(),StringUtil.getMoreOne(lastNum(tfReimbursementPage.getCompany())));
 		tfReimbursement.setTfrNum(num);
-		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
+		tfReimbursement.setFlowkey(getFlowKey(tfReimbursement));
 		tfReimbursementService.saveMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
 		if(Constants.IS_TEST){test(tfReimbursement);}
 		return Result.ok("添加成功！");
@@ -193,7 +193,7 @@ public class TfReimbursementController {
 		if(tfReimbursementEntity==null) {
 			return Result.error("未找到对应数据");
 		}
-		tfReimbursement.setFlowkey(getflowkey(tfReimbursement));
+		tfReimbursement.setFlowkey(getFlowKey(tfReimbursement));
 		tfReimbursementService.updateMain(tfReimbursement, tfReimbursementPage.getTfTravelTrafficList(),tfReimbursementPage.getTfTravelStayList(),tfReimbursementPage.getTfTravelTripList(),tfReimbursementPage.getTfTravelCityfeeList(),tfReimbursementPage.getTfTravelAllowanceList(),tfReimbursementPage.getTfTravelOtherList(),tfReimbursementPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}
@@ -421,12 +421,12 @@ public class TfReimbursementController {
 		 TfApply apply  = null;
 		 if(StringUtil.isNotEmpty(applynum)){
 			 suramount =  financeService.getSurAmountByApplyNum(applynum);
-			 apply = getapply(applynum);
+			 apply = financeService.getApplyByNum(applynum);
 			 initamount = apply.getTfaApplytotal();
 			 code = apply.getTfaApplytype();
 		 }else{
 			 suramount = financeService.getSurAmountByContractNum(lf.getTfrContractno());
-			 TfContract contract = getContract(lf.getTfrContractno());
+			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
 			 initamount = contract.getTfcAmount();
 			 //编码
 			 Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
@@ -447,54 +447,113 @@ public class TfReimbursementController {
 	 }
 	 private String getFlowKey(TfReimbursement lf) {
 		 if(StringUtil.isEmpty(lf.getTfrApplynum())){//半截合同
-			 TfContract contract = getContract(lf.getTfrContractno());
+			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
+			 Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+			 String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
+			 //集团审批
+			 if(lf.getCompany().equals(Constants.JT_COMPANY_ID)){
+				 return financeService.GroupFlowKey(code, Constants.REIMBURSEMENT);
+			 }
+			 //是否是计划外
+			 if(lf.getTfrPlan().equals(Constants.PLAN_OUT)){
+				 return financeService.OutPlanFlowKey(lf.getCompany(), code);
+			 }
+			 //预算不满足走,计划外
 			 BigDecimal initamount = contract.getTfcAmount();
 			 BigDecimal spanamount = financeService.getSurAmountByContractNum(lf.getTfrContractno());//合同花费金额
 			 BigDecimal surdecimal = BigDecimalUtil.safeAdd(initamount,spanamount);
 			 if(surdecimal.compareTo(surdecimal) < 0) {//预算不满足,走预算外
-				 Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-				 String code = map.get(contract.getTfcProjectclassify());
-				 String outplancode = Constants.OUTSIDE_THE_PLAN + Constants.REIMBURSEMENT + code.replaceAll("_","");
-				 return outplancode.toLowerCase();
+			 	return financeService.OutPlanFlowKey(lf.getCompany(), code);
 			 }
-			 return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(lf.getTfrContractno()),null);
+			 //默认
+			 String flowkey = financeService.companyShortName(lf.getCompany())+code;
+			 return flowkey.toLowerCase();
 		 }else{
-			 TfApply apply = getapply(lf.getTfrApplynum());
+			 //集团审批
+			 TfApply apply = financeService.getApplyByNum(lf.getTfrApplynum());
+			 if(lf.getCompany().equals(Constants.JT_COMPANY_ID)){
+				 return financeService.getGroupFlowKey(financeService.getApplyOneType(apply.getTfaApplytype()), Constants.REIMBURSEMENT);
+			 }
+			 //是否是计划外
+			 if(lf.getTfrPlan().equals(Constants.PLAN_OUT)){
+				 return financeService.OutPlanFlowKey(lf.getCompany(), financeService.getApplyOneType(apply.getTfaApplytype()));
+			 }
+			 //预算是否满足,不满足走计划外
 			 BigDecimal spanamount =  financeService.getSurAmountByApplyNum(lf.getTfrApplynum());//请示花费金额
 			 BigDecimal surdecimal = BigDecimalUtil.safeAdd(apply.getTfaApplytotal(),spanamount);
 			 if(surdecimal.compareTo(surdecimal) < 0) {//预算不满足,走预算外
-				 return financeService.outplanCode(Constants.REIMBURSEMENT,apply,lf.getTfrContractno());
+				 return financeService.OutPlanFlowKey(lf.getCompany(), financeService.getApplyOneType(apply.getTfaApplytype()));
 			 }
-			 return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(lf.getTfrApplynum()));
+			 String flowkey = financeService.companyShortName(lf.getCompany()) + financeService.getApplyOneType(apply.getTfaApplytype());
+			 return flowkey.toLowerCase();
 		 }
 	 }
 
-	 private String getflowkey(TfReimbursement lf) {
-		 if(StringUtil.isNotEmpty(lf.getTfrApplynum())){
-			 return financeService.getFlowKeyLoanOrReimbursement(null,financeService.getApplyByNum(lf.getTfrApplynum()));
-		 }else{
-			 if(StringUtil.isNotEmpty(lf.getTfrPlan()) && lf.getTfrPlan().equals(Constants.PLAN_OUT)){//计划外
-				 Map<String, String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-				 String code = map.get(financeService.getContractByNum(lf.getTfrContractno()).getTfcProjectclassify());
-				 return Constants.OUTSIDE_THE_PLAN  + Constants.REIMBURSEMENT + code.replace("_","");
-			 }
-			 return financeService.getFlowKeyLoanOrReimbursement(financeService.getContractByNum(lf.getTfrContractno()),null);
+
+	 /**获取报销的计划
+	  *
+	  * @param lf
+	  * @return
+	  */
+	 private String getRPlan(TfReimbursement lf){
+	 	if(Constants.PLAN_OUT.equals(lf.getTfrPlan())){
+	 		return Constants.PLAN_OUT;
+		}
+		 String applynum = lf.getTfrApplynum();
+		 String contractnum = lf.getTfrContractno();
+		 String plantype = Constants.PLAN_OUT;//计划外
+		 TfApply apply = null;
+		 TfContract contract = null;
+		 if(StringUtil.isNotEmpty(applynum)){
+			 apply = financeService.getApplyByNum(applynum);
 		 }
+		 if(StringUtil.isNotEmpty(contractnum)){
+			 contract = financeService.getContractByNum(contractnum);
+		 }
+		 if(apply != null && contract != null
+				 && StringUtil.isNotEmpty(apply.getTfaPlan()) && StringUtil.isNotEmpty(contract.getTfaPlan())){
+			 if(apply.getTfaPlan().equals(contract.getTfaPlan())){
+				 return apply.getTfaPlan();
+			 }
+		 }
+		 if(apply != null){
+			 return apply.getTfaPlan();
+		 }
+		 if(contract != null){
+			 return contract.getTfaPlan();
+		 }
+		 return plantype;
 	 }
 
-	 private TfContract getContract(String num){
-		 QueryWrapper<TfContract> wrapper = new QueryWrapper<TfContract>();
-		 wrapper.eq("tfc_projectnum",num);
-		 TfContract contract =  tfContractService.getOne(wrapper);
-		 return contract;
+
+	 /**
+	  * 获取类型 请示/合同的
+	  * @param lf
+	  * @return
+	  */
+	 private String getRtype(TfReimbursement lf){
+		 String applynum = lf.getTfrApplynum();
+		 String contractnum = lf.getTfrContractno();
+		 String type = null;
+		 TfApply apply = null;
+		 TfContract contract = null;
+		 if(StringUtil.isNotEmpty(applynum)){
+			 apply = financeService.getApplyByNum(applynum);
+		 }
+		 if(StringUtil.isNotEmpty(contractnum)){
+			 contract = financeService.getContractByNum(contractnum);
+		 }
+		 if(apply != null){
+			 return financeService.getApplyOneType(apply.getTfaApplytype());
+		 }
+		 if(contract != null){
+			 Map<String, String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
+			 String code = map.get(contract.getTfcProjectclassify());
+			 return code.replace("_","").toLowerCase();
+		 }
+		 return null;
 	 }
 
-	 private TfApply getapply(String num){
-		 QueryWrapper<TfApply> wrapper = new QueryWrapper<TfApply>();
-		 wrapper.eq("tfa_num",num);
-		 TfApply apply =  tfApplyService.getOne(wrapper);
-		 return apply;
-	 }
 
 
 

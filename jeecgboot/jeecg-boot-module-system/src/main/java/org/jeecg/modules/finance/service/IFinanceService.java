@@ -36,11 +36,21 @@ public interface IFinanceService {
 
     TfContract getContractByNum(String contractnum);
 
-    String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply);
+    String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply, String plantype);
 
     String getsysCategory(String id);
 
-    String getFlowKey(TfApply apply, String bsncode, String contractnum);
+    String getFlowKey(String company, String tfaPlan, String tfaApplytype, String bsncode, boolean outplanfg);
+    //String getFlowKey(TfApply apply, String bsncode, String contractnum, String plantype);
+
+    String OutPlanFlowKey(String company, String code);
+
+    String getGroupFlowKey(String tfaApplytype, String bsncode);
+
+    String GroupFlowKey(String code, String bsncode);
+
+    //获取申请类型的的code
+    String getApplyOneType(String applytype);
 
     String outplanCode(String bsncode, TfApply apply, String contractnum);
 
@@ -121,4 +131,5 @@ public interface IFinanceService {
     BigDecimal getPaidByContractNumAndCostObj(String tfcProjectnum, String tfcoName);
 
     Map queryEntity(String tab, String id);
+
 }

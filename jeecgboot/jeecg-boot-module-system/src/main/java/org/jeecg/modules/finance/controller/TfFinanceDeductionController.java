@@ -106,7 +106,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		tfFinanceDeduction.setCurrentYear(LocalDate.now().getYear()+"");
 		String num = financeService.getNumX("KK",tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffdPname(), StringUtil.getMoreOne(lastNum(tfFinanceDeduction.getTffdCompany())));
 		tfFinanceDeduction.setTffcNum(num);
-		tfFinanceDeduction.setFlowkey(Constants.DEDUCTION);
+		tfFinanceDeduction.setFlowkey((financeService.companyShortName(tfFinanceDeduction.getTffdCompany())+Constants.DEDUCTION).toLowerCase());
 		tfFinanceDeduction.setCodekey(getcodekey(tfFinanceDeduction));
 		tfFinanceDeductionService.save(tfFinanceDeduction);
 		if(Constants.IS_TEST){
@@ -180,6 +180,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 	@ApiOperation(value="扣款单-编辑", notes="扣款单-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfFinanceDeduction tfFinanceDeduction) {
+		tfFinanceDeduction.setFlowkey((financeService.companyShortName(tfFinanceDeduction.getTffdCompany())+Constants.DEDUCTION).toLowerCase());
 		tfFinanceDeductionService.updateById(tfFinanceDeduction);
 		return Result.ok("编辑成功!");
 	}
