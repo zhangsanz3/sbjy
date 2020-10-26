@@ -1,9 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
-import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URLDecoder;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -11,8 +9,6 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import net.sf.json.JSONObject;
-import com.fasterxml.jackson.databind.ser.ContainerSerializer;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
@@ -30,7 +26,6 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.vo.TfReimbursementPage;
-import org.jeecg.modules.flow.entity.FlowInterface;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -43,7 +38,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
-import com.alibaba.fastjson.JSON;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.jeecg.common.aspect.annotation.AutoLog;
@@ -456,17 +450,17 @@ public class TfReimbursementController {
 			 }
 			 //是否是计划外
 			 if(lf.getTfrPlan().equals(Constants.PLAN_OUT)){
-				 return financeService.OutPlanFlowKey(lf.getCompany(), code);
+				 return financeService.OutPlanFlowKey(lf.getCompany(), Constants.REIMBURSEMENT, code);
 			 }
 			 //预算不满足走,计划外
 			 BigDecimal initamount = contract.getTfcAmount();
 			 BigDecimal spanamount = financeService.getSurAmountByContractNum(lf.getTfrContractno());//合同花费金额
 			 BigDecimal surdecimal = BigDecimalUtil.safeAdd(initamount,spanamount);
 			 if(surdecimal.compareTo(surdecimal) < 0) {//预算不满足,走预算外
-			 	return financeService.OutPlanFlowKey(lf.getCompany(), code);
+			 	return financeService.OutPlanFlowKey(lf.getCompany(), Constants.REIMBURSEMENT, code);
 			 }
 			 //默认
-			 String flowkey = financeService.companyShortName(lf.getCompany())+code;
+			 String flowkey = financeService.companyShortName(lf.getCompany()) +  Constants.REIMBURSEMENT + code;
 			 return flowkey.toLowerCase();
 		 }else{
 			 //集团审批
@@ -476,15 +470,15 @@ public class TfReimbursementController {
 			 }
 			 //是否是计划外
 			 if(lf.getTfrPlan().equals(Constants.PLAN_OUT)){
-				 return financeService.OutPlanFlowKey(lf.getCompany(), financeService.getApplyOneType(apply.getTfaApplytype()));
+				 return financeService.OutPlanFlowKey(lf.getCompany(),  Constants.REIMBURSEMENT, financeService.getApplyOneType(apply.getTfaApplytype()));
 			 }
 			 //预算是否满足,不满足走计划外
 			 BigDecimal spanamount =  financeService.getSurAmountByApplyNum(lf.getTfrApplynum());//请示花费金额
 			 BigDecimal surdecimal = BigDecimalUtil.safeAdd(apply.getTfaApplytotal(),spanamount);
 			 if(surdecimal.compareTo(surdecimal) < 0) {//预算不满足,走预算外
-				 return financeService.OutPlanFlowKey(lf.getCompany(), financeService.getApplyOneType(apply.getTfaApplytype()));
+				 return financeService.OutPlanFlowKey(lf.getCompany(),  Constants.REIMBURSEMENT, financeService.getApplyOneType(apply.getTfaApplytype()));
 			 }
-			 String flowkey = financeService.companyShortName(lf.getCompany()) + financeService.getApplyOneType(apply.getTfaApplytype());
+			 String flowkey = financeService.companyShortName(lf.getCompany()) +  Constants.REIMBURSEMENT + financeService.getApplyOneType(apply.getTfaApplytype());
 			 return flowkey.toLowerCase();
 		 }
 	 }

@@ -43,7 +43,7 @@ public interface IFinanceService {
     String getFlowKey(String company, String tfaPlan, String tfaApplytype, String bsncode, boolean outplanfg);
     //String getFlowKey(TfApply apply, String bsncode, String contractnum, String plantype);
 
-    String OutPlanFlowKey(String company, String code);
+    String OutPlanFlowKey(String company, String bsncode, String code);
 
     String getGroupFlowKey(String tfaApplytype, String bsncode);
 

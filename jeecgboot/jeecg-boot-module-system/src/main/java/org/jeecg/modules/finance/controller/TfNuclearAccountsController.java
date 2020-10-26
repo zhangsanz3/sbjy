@@ -170,7 +170,7 @@ public class TfNuclearAccountsController {
 		TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
 		Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
 		String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
-		String flowkey = financeService.companyShortName(lf.getTfnaCompany())+code;
+		String flowkey = financeService.companyShortName(lf.getTfnaCompany())+ Constants.ACCOUNTS +code;
 		return flowkey.toLowerCase();
 	 }
 
@@ -206,7 +206,7 @@ public class TfNuclearAccountsController {
 //		 TfStandingBook tfStandingBook = book.setTfsbAmountpaid(alreadyAmount);
 //		 //未付金额
 //		 book.setTfsbUamount(BigDecimalUtil.safeSubtract(false,book.getTfsbCamount(),book.getTfsbAmountpaid()));
-//		 tfStandingBookService.updateById(book);
+//		 tfStandingBookService.updacontractteById(book);
 //	 }
 
 	 private TfStandingBook getStandingBook(String contractnum){
@@ -344,6 +344,11 @@ public class TfNuclearAccountsController {
 		 map.put("projectname",accounts.getTfnaPname());//项目名称
 		 map.put("company",accounts.getTfnaCompany());//公司名称
 		 map.put("money",accounts.getTfnaAuditedamount());//核账金额
+		 if(StringUtil.isNotEmpty(accounts.getTfnaContractno())){
+			 map.put("hascontract", Constants.Y);
+		 }else{
+			 map.put("hascontract", Constants.N);
+		 }
 		 return map;
 	 }
 

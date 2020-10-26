@@ -1,8 +1,6 @@
 package org.jeecg.modules.finance.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import lombok.val;
-import org.apache.http.annotation.Contract;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
@@ -21,10 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.*;
-
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-
-import static javax.swing.text.html.HTML.Tag.SELECT;
 
 @Service
 public class IFinanceServiceImpl implements IFinanceService {
@@ -163,23 +157,25 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         if(tfaApplytype.equals(Constants.PLAN_OUT) || outplanfg){//计划外审批流
             String code = getApplyOneType(tfaApplytype);
-            return OutPlanFlowKey(company, code);
+            return OutPlanFlowKey(company, bsncode, code);
         }
         //计划内的=>默认的
         String code = getApplyOneType(tfaApplytype);
-        String flowkey = companyShortName(company) + code;
+        String flowkey = companyShortName(company) + bsncode + code;
         return flowkey.toLowerCase();
     }
 
     /**
      * 计划外审批流
+     *
      * @param company
+     * @param bsncode
      * @param code
      * @return
      */
     @Override
-    public String OutPlanFlowKey(String company, String code){
-        String flowkey = companyShortName(company) + code;
+    public String OutPlanFlowKey(String company, String bsncode, String code){
+        String flowkey = companyShortName(company) + bsncode + code;
         return flowkey.toLowerCase();
     }
     /**
