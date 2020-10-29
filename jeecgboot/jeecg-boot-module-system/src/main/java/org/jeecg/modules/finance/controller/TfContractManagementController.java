@@ -123,7 +123,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
 			int count = tfContractManagementService.count(wapper) + 1;
 			String contractnum = tfContractManagement.getTfcSupplementnum();
-			int len = count+"".toCharArray().length;
+			int len = count-1+"".toCharArray().length;
 			if(len < 3){
 				if(len == 1){
 					contractnum = contractnum + "补00" + count;
