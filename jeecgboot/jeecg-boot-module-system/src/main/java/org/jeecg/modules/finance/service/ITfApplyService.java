@@ -1,5 +1,6 @@
 package org.jeecg.modules.finance.service;
 
+import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.finance.entity.TfTravelCityfee;
 import org.jeecg.modules.finance.entity.TfTravelOther;
 import org.jeecg.modules.finance.entity.TfTravelAllowance;
@@ -8,9 +9,12 @@ import org.jeecg.modules.finance.entity.TfTravelTraffic;
 import org.jeecg.modules.finance.entity.TfTravelTrip;
 import org.jeecg.modules.finance.entity.TfApply;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.system.model.TreeSelectModel;
+
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description: 请示
@@ -42,4 +46,5 @@ public interface ITfApplyService extends IService<TfApply> {
      */
     public void delBatchMain (Collection<? extends Serializable> idList);
 
+    List<TreeSelectModel> getApplyType(String company, Map<String, String> query);
 }

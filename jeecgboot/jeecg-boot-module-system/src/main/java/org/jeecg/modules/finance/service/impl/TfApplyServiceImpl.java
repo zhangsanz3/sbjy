@@ -1,5 +1,10 @@
 package org.jeecg.modules.finance.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.apache.ibatis.annotations.Param;
+import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.TfApply;
 import org.jeecg.modules.finance.entity.TfTravelCityfee;
 import org.jeecg.modules.finance.entity.TfTravelOther;
@@ -15,6 +20,9 @@ import org.jeecg.modules.finance.mapper.TfTravelTrafficMapper;
 import org.jeecg.modules.finance.mapper.TfTravelTripMapper;
 import org.jeecg.modules.finance.mapper.TfApplyMapper;
 import org.jeecg.modules.finance.service.ITfApplyService;
+import org.jeecg.modules.system.entity.SysCategory;
+import org.jeecg.modules.system.model.TreeSelectModel;
+import org.jeecg.modules.system.util.Constants;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Collection;
+import java.util.Map;
 
 /**
  * @Description: 请示
@@ -177,6 +186,13 @@ public class TfApplyServiceImpl extends ServiceImpl<TfApplyMapper, TfApply> impl
             tfTravelTripMapper.deleteByMainId(id.toString());
             tfApplyMapper.deleteById(id);
         }
+    }
+
+
+    @Override
+    public List<TreeSelectModel> getApplyType(String company, Map<String, String> query) throws JeecgBootException {
+        String pid = tfApplyMapper.queryPid(company);
+        return tfApplyMapper.queryListByPid(pid, company ,query);
     }
 
 }

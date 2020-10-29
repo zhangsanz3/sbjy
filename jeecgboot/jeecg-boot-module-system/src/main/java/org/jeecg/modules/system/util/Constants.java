@@ -55,4 +55,5 @@ public class Constants {
     public static final String GCGL = "GC_GL";//工程管理合同
     public static final String BSNCODE = "bsncode";//业务编码字典key
     public static final String CONTRACT = "contract";
+    public static final String APPLT_TYPE_CODE = "B03";
 }

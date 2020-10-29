@@ -11,11 +11,13 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import net.sf.json.JSONObject;
 import org.apache.http.annotation.Contract;
 import org.apache.poi.ss.formula.functions.T;
 import org.apache.tomcat.util.bcel.Const;
 import org.jeecg.common.constant.WebsocketConst;
+import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
@@ -23,8 +25,11 @@ import org.jeecg.modules.message.websocket.WebSocket;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.system.entity.SysAnnouncement;
 import org.jeecg.modules.system.entity.SysAnnouncementSend;
+import org.jeecg.modules.system.entity.SysCategory;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.model.DepartIdModel;
+import org.jeecg.modules.system.model.TreeSelectModel;
+import org.jeecg.modules.system.service.ISysCategoryService;
 import org.jeecg.modules.system.service.ISysDepartService;
 import org.jeecg.modules.system.service.ISysUserDepartService;
 import org.jeecg.modules.system.util.BigDecimalUtil;
@@ -103,6 +108,8 @@ public class TfApplyController {
 	private ITfContractManagementService tfContractManagementService;
 	@Autowired
 	private ITfFinanceSettlementService tfFinanceSettlementService;
+	@Autowired
+	private ISysCategoryService sysCategoryService;
 	/**
 	 * 分页列表查询
 	 *
@@ -645,6 +652,40 @@ public class TfApplyController {
 		return BigDecimal.ZERO;
 	}
 
+
+	/**
+	 * 获取请示类型,依据公司
+	 */
+	@AutoLog(value = "依据公司ID获取请示类型")
+	@ApiOperation(value="依据公司ID获取请示类型", notes="依据公司ID获取请示类型")
+	@GetMapping(value = "/getapplytype")
+	public Result<List<TreeSelectModel>> getApplyType(@RequestParam(name="company",required=true) String company) {
+		Result<List<TreeSelectModel>> result = new Result<List<TreeSelectModel>>();
+		try{
+			List<TreeSelectModel> ls = tfApplyService.getApplyType(company, null);
+			loadAllCategoryChildren(ls);
+			result.setResult(ls);
+			result.setSuccess(true);
+		}catch (Exception e){
+			e.printStackTrace();
+			result.setMessage(e.getMessage());
+			result.setSuccess(false);
+		}
+		return result;
+	}
+
+	/**
+	 * 递归求子节点 同步加载用到
+	 */
+	private void loadAllCategoryChildren(List<TreeSelectModel> ls) {
+		for (TreeSelectModel tsm : ls) {
+			List<TreeSelectModel> temp = this.sysCategoryService.queryListByPid(tsm.getKey());
+			if (temp != null && temp.size() > 0) {
+				tsm.setChildren(temp);
+				loadAllCategoryChildren(temp);
+			}
+		}
+	}
 	/**
 	 * 1.小于结算金额
 	 * 2.小于产值上报金额

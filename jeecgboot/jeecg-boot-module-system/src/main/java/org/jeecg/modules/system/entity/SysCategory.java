@@ -60,4 +60,7 @@ public class SysCategory implements Serializable {
 	/**请示类型*/
 	@Excel(name = "请示类型", width = 15)
 	private java.lang.String applyCode;
+	/**所属公司*/
+	@Excel(name = "所属公司", width = 15)
+	private java.lang.String company;
 }
