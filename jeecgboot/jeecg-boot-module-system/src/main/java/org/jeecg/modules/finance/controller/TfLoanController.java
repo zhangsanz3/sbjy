@@ -126,9 +126,12 @@ public class TfLoanController {
 	}
 
 	 private String getflowkey(TfLoan tfLoan) {
-		return financeService.getFlowKey(tfLoan.getTflCompany(),getLoanPlan(tfLoan), getLoantype(tfLoan), Constants.LOAN, false);
+		return financeService.getFlowKey(tfLoan.getTflCompany() ,getapplycode(tfLoan), Constants.LOAN, getPlanType(tfLoan));
 	 }
 
+	 private boolean getPlanType(TfLoan tfLoan){
+		return financeService.isoutplan(getLoanPlan(tfLoan));
+	 }
 	 /**
 	  * 获取计划 请示/合同的
 	  * @param tfLoan
@@ -162,11 +165,11 @@ public class TfLoanController {
 	 }
 
 	 /**
-	  * 获取类型 请示/合同的
+	  * 获取请示编码
 	  * @param tfLoan
 	  * @return
 	  */
-	 private String getLoantype(TfLoan tfLoan){
+	 private String getapplycode(TfLoan tfLoan){
 		 String applynum = tfLoan.getTflApplynum();
 		 String contractnum = tfLoan.getTflContractnum();
 		 String type = null;
@@ -182,9 +185,7 @@ public class TfLoanController {
 			 return financeService.getApplyOneType(apply.getTfaApplytype());
 		 }
 		 if(contract != null){
-			 Map<String, String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-			 String code = map.get(contract.getTfcProjectclassify());
-			 return code.replace("_","").toLowerCase();
+			 return financeService.getNoApplyContractCode(contract.getTfcProjectnum());
 		 }
 		 return null;
 	 }

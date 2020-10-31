@@ -9,6 +9,15 @@
         where
         tfco_upayment = #{infotypeid}
     </update>
+    <update id="updatecontractmanage">
+        update
+            tf_contract_management
+        set
+            tfc_applycode = #{code}
+        where
+            id = #{id}
+
+    </update>
     <select id="getrojectCode" parameterType="String" resultType="java.lang.String">
         select
             tfp_code
@@ -447,5 +456,13 @@
           ${tab}
         where
         id = ${id}
+    </select>
+    <select id="getContractManage" resultType="org.jeecg.modules.finance.entity.TfContractManagement">
+        select
+            *
+        from
+        tf_contract_management
+        where
+         tfcm_num = #{contractnum}
     </select>
 </mapper>

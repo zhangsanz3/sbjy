@@ -161,4 +161,8 @@ public class TfContractManagement implements Serializable {
     @Excel(name = "年", width = 15)
     @ApiModelProperty(value = "年")
     private java.lang.String currentYear;
+    /**请示类型编码*/
+    @Excel(name = "请示类型编码", width = 15)
+    @ApiModelProperty(value = "请示类型编码")
+    private java.lang.String tfcApplycode;
 }

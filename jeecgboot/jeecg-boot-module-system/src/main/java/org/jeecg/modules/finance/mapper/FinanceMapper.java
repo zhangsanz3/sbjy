@@ -100,4 +100,8 @@ public interface FinanceMapper {
     List<TfCostobject> getCostListUseNuclearAccounts(String contractnum, String tfcoName);
 
     Map queryEntity(String tab, String id);
+
+    TfContractManagement getContractManage(String contractnum);
+
+    void updatecontractmanage(String id, String code);
 }

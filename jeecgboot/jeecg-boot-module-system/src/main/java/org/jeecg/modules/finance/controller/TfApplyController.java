@@ -148,7 +148,7 @@ public class TfApplyController {
 		TfApply tfApply = new TfApply();
 		BeanUtils.copyProperties(tfApplyPage, tfApply);
 		tfApply.setTfaNum(createNum(tfApply.getCompany(),tfApply.getBsncode()));
-		tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(),tfApply.getTfaPlan(), tfApply.getTfaApplytype(), tfApply.getBsncode(), false));
+		tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(), tfApply.getTfaApplytype(), tfApply.getBsncode(), financeService.isoutplan(tfApply.getTfaPlan())));
 		tfApplyService.saveMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());
 		if(Constants.IS_TEST){test(tfApply);}
 		return Result.ok("添加成功！");
@@ -177,7 +177,7 @@ public class TfApplyController {
 		}
 		if(tfApply.getFlowstatus().equals(Constants.FLOWABLE_DRAFT)){
 			if(StringUtils.isNotEmpty(tfApply.getTfaApplytype())) {
-				tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(),tfApply.getTfaPlan(), tfApply.getTfaApplytype(), tfApply.getBsncode(), false));
+				tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(), tfApply.getTfaApplytype(), tfApply.getBsncode(), financeService.isoutplan(tfApply.getTfaPlan())));
 			}
 		}
 		tfApplyService.updateMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());

@@ -165,11 +165,9 @@ public class TfNuclearAccountsController {
 			wrapper.eq("tfl_num",lf.getTfnaLoannum());
 			TfLoan loan = tfLoanService.getOne(wrapper);
 			TfApply tfApply = financeService.getApplyByNum(loan.getTflApplynum());
-			return financeService.getFlowKey(lf.getTfnaCompany(),tfApply.getTfaPlan(), tfApply.getTfaApplytype(), Constants.ACCOUNTS, false);
+			return financeService.getFlowKey(lf.getTfnaCompany(), financeService.getApplyOneType(tfApply.getTfaApplytype()), Constants.ACCOUNTS, financeService.isoutplan(tfApply.getTfaPlan()));
 		}
-		TfContract contract = financeService.getContractByNum(lf.getTfnaContractno());
-		Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-		String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
+		String code = financeService.getNoApplyContractCode(lf.getTfnaContractno());
 		String flowkey = financeService.companyShortName(lf.getTfnaCompany())+ Constants.ACCOUNTS +code;
 		return flowkey.toLowerCase();
 	 }

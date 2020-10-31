@@ -199,8 +199,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 			String flowkey = financeService.companyShortName(lf.getTffsCompany()) + Constants.SETTLEMENT + code;
 			return flowkey;
 		}
-		Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-		String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
+		String code = financeService.getNoApplyContractCode(lf.getTffsContract());
 		//默认
 		String flowkey = financeService.companyShortName(lf.getTffsCompany()) + Constants.SETTLEMENT + code;
 		return flowkey.toLowerCase();

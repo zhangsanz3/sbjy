@@ -423,8 +423,7 @@ public class TfReimbursementController {
 			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
 			 initamount = contract.getTfcAmount();
 			 //编码
-			 Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-			 code = map.get(contract.getTfcProjectclassify());
+			 code = financeService.getNoApplyContractCode(lf.getTfrContractno());
 			 if(!StringUtil.isNotEmpty(code)){
 			 	throw new RuntimeException("没有该合同所对应的审批流!");
 			 }
@@ -442,14 +441,13 @@ public class TfReimbursementController {
 	 private String getFlowKey(TfReimbursement lf) {
 		 if(StringUtil.isEmpty(lf.getTfrApplynum())){//半截合同
 			 TfContract contract = financeService.getContractByNum(lf.getTfrContractno());
-			 Map<String,String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-			 String code = map.get(contract.getTfcProjectclassify()).replace("_","").toLowerCase();
+			 String code = financeService.getNoApplyContractCode(lf.getTfrContractno());
 			 //集团审批
 			 if(lf.getCompany().equals(Constants.JT_COMPANY_ID)){
 				 return financeService.GroupFlowKey(code, Constants.REIMBURSEMENT);
 			 }
 			 //是否是计划外
-			 if(lf.getTfrPlan().equals(Constants.PLAN_OUT)){
+			 if(financeService.isoutplan(contract.getTfaPlan())){
 				 return financeService.OutPlanFlowKey(lf.getCompany(), Constants.REIMBURSEMENT, code);
 			 }
 			 //预算不满足走,计划外
@@ -469,7 +467,7 @@ public class TfReimbursementController {
 				 return financeService.getGroupFlowKey(financeService.getApplyOneType(apply.getTfaApplytype()), Constants.REIMBURSEMENT);
 			 }
 			 //是否是计划外
-			 if(lf.getTfrPlan().equals(Constants.PLAN_OUT)){
+			 if(financeService.isoutplan(apply.getTfaPlan())){
 				 return financeService.OutPlanFlowKey(lf.getCompany(),  Constants.REIMBURSEMENT, financeService.getApplyOneType(apply.getTfaApplytype()));
 			 }
 			 //预算是否满足,不满足走计划外
@@ -519,13 +517,12 @@ public class TfReimbursementController {
 		 return plantype;
 	 }
 
-
 	 /**
-	  * 获取类型 请示/合同的
+	  * 获取请示编码
 	  * @param lf
 	  * @return
 	  */
-	 private String getRtype(TfReimbursement lf){
+	 private String getapplytype(TfReimbursement lf){
 		 String applynum = lf.getTfrApplynum();
 		 String contractnum = lf.getTfrContractno();
 		 String type = null;
@@ -541,9 +538,7 @@ public class TfReimbursementController {
 			 return financeService.getApplyOneType(apply.getTfaApplytype());
 		 }
 		 if(contract != null){
-			 Map<String, String> map = financeService.getDictByCode(Constants.CONTRACT_TYPE_DICT);
-			 String code = map.get(contract.getTfcProjectclassify());
-			 return code.replace("_","").toLowerCase();
+			 return financeService.getNoApplyContractCode(contractnum);
 		 }
 		 return null;
 	 }

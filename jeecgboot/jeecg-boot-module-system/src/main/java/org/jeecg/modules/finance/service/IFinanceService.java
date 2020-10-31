@@ -26,22 +26,23 @@ public interface IFinanceService {
      * @param companyid
      * @return
      */
-    public String companyShortName(String companyid);
+    String companyShortName(String companyid);
 
-    String getFlowKeyByContractNum(String contractNum, String bsncode);
+//    String getFlowKeyByContractNum(String contractNum, String bsncode);
 
     String getFlowKeyByApplyNum(String applyNum, String bsncode);
+
+    boolean isoutplan(String planstatus);
 
     TfApply getApplyByNum(String applyNum);
 
     TfContract getContractByNum(String contractnum);
 
-    String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply, String plantype);
-
     String getsysCategory(String id);
 
-    String getFlowKey(String company, String tfaPlan, String tfaApplytype, String bsncode, boolean outplanfg);
-    //String getFlowKey(TfApply apply, String bsncode, String contractnum, String plantype);
+    String getNoApplyContractCode(String contractnum);
+
+    String getFlowKey(String company, String tfaApplytype, String bsncode, boolean outplanfg);
 
     String OutPlanFlowKey(String company, String bsncode, String code);
 
@@ -62,19 +63,19 @@ public interface IFinanceService {
 
     void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum);
 
-    BigDecimal getLoanFlowingByContractNum(String contractid);
-
-    BigDecimal getReimbursementFlowingByContractNum(String contractid);
-
-    String getPurchaseDep(TfApply apply);
+//    BigDecimal getLoanFlowingByContractNum(String contractid);
+//
+//    BigDecimal getReimbursementFlowingByContractNum(String contractid);
+//
+//    String getPurchaseDep(TfApply apply);
 
     String getPurchasePurchaseDep(TfApply apply);
 
     String getUserIdByCreateBy(String username);
 
-    BigDecimal getLoanFlowingByApplyNum(String id);
+//    BigDecimal getLoanFlowingByApplyNum(String id);
 
-    BigDecimal getReimbursementFlowingByApplyNum(String id);
+//    BigDecimal getReimbursementFlowingByApplyNum(String id);
 
     BigDecimal getSurAmountByApplyNum(String applynum);
 
@@ -92,7 +93,7 @@ public interface IFinanceService {
 
     Map<String, String> projectmap();
 
-    void cansee(QueryWrapper<?> queryWrapper);
+//    void cansee(QueryWrapper<?> queryWrapper);
 
     String getshortflowkey(String company, String bsncode);
 

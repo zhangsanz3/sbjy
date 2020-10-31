@@ -21,10 +21,7 @@ import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.ReflectHelper;
 import org.jeecg.common.util.oConvertUtils;
-import org.jeecg.modules.finance.entity.TfContract;
-import org.jeecg.modules.finance.entity.TfContractManagement;
-import org.jeecg.modules.finance.entity.TfCostobject;
-import org.jeecg.modules.finance.entity.TfStandingBook;
+import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
 import org.jeecg.modules.finance.vo.TfContractManagementPage;
 import org.jeecg.modules.system.util.Constants;
@@ -144,6 +141,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		}
 		//生成合同台账编号
 		addContractBook(tfContractManagement,num);
+		tfContractManagement.setTfcApplycode(getApplyCode(tfContractManagement));
 		tfContractManagementService.saveMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
@@ -309,12 +307,36 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	public Result<?> edit(@RequestBody TfContractManagementPage tfContractManagementPage) {
 		TfContractManagement tfContractManagement = new TfContractManagement();
 		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
+		tfContractManagement.setTfcApplycode(getApplyCode(tfContractManagement));
 		tfContractManagementService.updateMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
 //		tfContractManagementService.updateById(tfContractManagement);
 		TfContractManagement manage = tfContractManagementService.getById(tfContractManagement.getId());
 		//生成合同台账编号
 		addContractBook(tfContractManagement, manage.getTfcmNum());
 		return Result.ok("编辑成功!");
+	}
+
+	private String getApplyCode(TfContractManagement tfContractManagement){
+		String code = "";
+		try {
+			TfApply apply = financeService.getApplyByNum(tfContractManagement.getTfcmApplynum());
+			code = financeService.getApplyOneType(apply.getTfaApplytype());
+		}catch (Exception e){
+
+		}
+		return code;
+	}
+
+
+	@AutoLog(value = "添加请示编码")
+	@ApiOperation(value="添加请示编码", notes="添加请示编码")
+	@GetMapping(value = "/savecode")
+	public Result<?> savecode(@RequestParam(name="tfcApplycode",required=true) String applycode,
+							  @RequestParam(name="id",required=true) String id) {
+		TfContractManagement contractmanage = tfContractManagementService.getById(id);
+		contractmanage.setTfcApplycode(financeService.getApplyOneType(applycode));
+		tfContractManagementService.updateById(contractmanage);
+		return Result.ok();
 	}
 	
 	/**

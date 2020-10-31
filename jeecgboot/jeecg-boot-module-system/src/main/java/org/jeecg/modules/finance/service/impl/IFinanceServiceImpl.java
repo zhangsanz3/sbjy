@@ -60,11 +60,11 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @param bsncode
      * @return
      */
-    @Override
-    public String getFlowKeyByContractNum(String contractNum, String bsncode){
-        TfContractManagement constractManager = financeMapper.getConstractManager(contractNum);
-        return getFlowKeyByApplyNum(constractManager.getTfcmApplynum(),bsncode);
-    }
+//    @Override
+//    public String getFlowKeyByContractNum(String contractNum, String bsncode){
+//        TfContractManagement constractManager = financeMapper.getConstractManager(contractNum);
+//        return getFlowKeyByApplyNum(constractManager.getTfcmApplynum(),bsncode);
+//    }
 
     /**
      *
@@ -75,7 +75,24 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public String getFlowKeyByApplyNum(String applyNum, String bsncode){
        TfApply apply = getApplyByNum(applyNum);
-       return  getFlowKey(apply, bsncode, null, apply.getTfaPlan());
+       String  code = getApplyOneType(apply.getTfaApplytype());
+       return getFlowKey(apply.getCompany(), code, bsncode, isoutplan(apply.getTfaPlan()));
+    }
+
+    /**
+     *  没有计划是计划内
+     * @param planstatus
+     * @return
+     */
+    @Override
+    public boolean isoutplan(String planstatus){
+        if(StringUtil.isEmpty(planstatus)){
+            return false;
+        }
+        if(planstatus.equals(Constants.PLAN_IN)){
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -95,37 +112,36 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @param contract
      * @return
      */
-    @Override
-    public String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply, String plantype){
-        //正常的审批流
-        if(apply != null){
-            return getFlowKey(apply, Constants.REIMBURSEMENT, null, plantype);
-        }
-
-        /**
-         *半截合同的借款和报销
-         */
-        //合同类型获取请示类型
-        Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
-        String code = map.get(contract.getTfcProjectclassify());
-        String flowKey = null;
-        if(Constants.JT_COMPANY_ID.equals(contract.getTfcCompany())){//集团审批
-            String [] codearr = code.split(",");
-            if(codearr.length == 2 && codearr[1].equals(Constants.GZSB)){//集团的特殊审批流
-                return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT+codearr[1]).toLowerCase();
-            }
-            return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT).toLowerCase();
-        }
-        ///生成合同编码,没有计划外的审批
-        if (StringUtil.isNotEmpty(code)) {
-            String pCode = companyShortName(contract.getTfcCompany()).toLowerCase();
-            flowKey = pCode + Constants.REIMBURSEMENT + code.replace("_","");
-        }
-        if(StringUtil.isEmpty(flowKey)){
-            return "";
-        }
-        return flowKey.toLowerCase();
-    }
+//    @Override
+//    public String getFlowKeyLoanOrReimbursement(TfContract contract, TfApply apply, String plantype){
+//        //正常的审批流
+//        if(apply != null){
+//            return getFlowKey(apply, Constants.REIMBURSEMENT, null, plantype);
+//        }
+//
+//        /**
+//         *半截合同的借款和报销
+//         */
+//        //合同类型获取请示类型
+//        String code = getNoApplyContractCode(contract.getTfcProjectnum());
+//        String flowKey = null;
+//        if(Constants.JT_COMPANY_ID.equals(contract.getTfcCompany())){//集团审批
+//            String [] codearr = code.split(",");
+//            if(codearr.length == 2 && codearr[1].equals(Constants.GZSB)){//集团的特殊审批流
+//                return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT+codearr[1]).toLowerCase();
+//            }
+//            return (Constants.JT_APPROVAL.replace("_","")+Constants.REIMBURSEMENT).toLowerCase();
+//        }
+//        ///生成合同编码,没有计划外的审批
+//        if (StringUtil.isNotEmpty(code)) {
+//            String pCode = companyShortName(contract.getTfcCompany()).toLowerCase();
+//            flowKey = pCode + Constants.REIMBURSEMENT + code.replace("_","");
+//        }
+//        if(StringUtil.isEmpty(flowKey)){
+//            return "";
+//        }
+//        return flowKey.toLowerCase();
+//    }
 
     /**
      * 获取数据字典 applyCode
@@ -137,7 +153,24 @@ public class IFinanceServiceImpl implements IFinanceService {
         return  financeMapper.getsysCategory(id);
     }
 
-
+    @Override
+    public String getNoApplyContractCode(String contractnum){
+       TfContractManagement contractmanage = financeMapper.getContractManage(contractnum);
+       String code = contractmanage.getTfcApplycode();
+       if(StringUtil.isNotEmpty(code)){
+           return code;
+       }
+       if(StringUtil.isNotEmpty(contractmanage.getTfcmApplynum())){
+           TfApply apply = getApplyByNum(contractmanage.getTfcmApplynum());
+           code  = getApplyOneType(apply.getTfaApplytype());
+           contractmanage.setTfcApplycode(code);
+           financeMapper.updatecontractmanage(contractmanage.getId(),code);
+           return code;
+       }
+       Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
+       code = map.get(contractmanage.getTfcmType()).replaceAll("_","").toLowerCase();
+       return code;
+    }
     /**
      * 审批流的key=>请示 ,合同, 借款, 核账, 报销
      * flowkey生成规则
@@ -145,23 +178,20 @@ public class IFinanceServiceImpl implements IFinanceService {
      * 公司简称 + 一级类型 + 二级分类
      *
      * @param company
-     * @param tfaPlan
-     * @param tfaApplytype
+     * @param applycode
      * @param bsncode
      * @return
      */
     @Override
-    public String getFlowKey(String company, String tfaPlan, String tfaApplytype, String bsncode, boolean outplanfg) {
+    public String getFlowKey(String company, String applycode, String bsncode, boolean outplanfg) {
         if(Constants.JT_COMPANY_ID.equals(company)) {//集团审批
-            return getGroupFlowKey(tfaApplytype, bsncode);
+            return GroupFlowKey(applycode, bsncode);
         }
-        if(tfaApplytype.equals(Constants.PLAN_OUT) || outplanfg){//计划外审批流
-            String code = getApplyOneType(tfaApplytype);
-            return OutPlanFlowKey(company, bsncode, code);
+        if(outplanfg){//计划外审批流
+            return OutPlanFlowKey(company, bsncode, applycode);
         }
         //计划内的=>默认的
-        String code = getApplyOneType(tfaApplytype);
-        String flowkey = companyShortName(company) + bsncode + code;
+        String flowkey = companyShortName(company) + bsncode + applycode;
         return flowkey.toLowerCase();
     }
 
@@ -208,32 +238,7 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
 
-    private String getFlowKey(TfApply apply, String bsncode, String contractnum, String plantype){
-        String [] ids = apply.getTfaApplytype().split(",");
-        String code = null;
-        for ( String id : ids) {
-            code =  financeMapper.getsysCategory(id);
-            if(StringUtil.isNotEmpty(code)){
-                break;
-            }
-        }
-        if(Constants.JT_COMPANY_ID.equals(apply.getCompany())){//集团审批
-            String [] codearr = code.split(",");
-            if(codearr.length == 2 && codearr[1].equals(Constants.GZSB)){//集团的特殊审批流
-                return (Constants.JT_APPROVAL.replace("_","")+bsncode+codearr[1]).toLowerCase();
-            }
-            return Constants.JT_APPROVAL.replace("_","")+bsncode.toLowerCase();
-        }
-        if(StringUtil.isNotEmpty(plantype) && plantype.equals(Constants.PLAN_OUT)){//计划外
-           return outplanCode(bsncode,apply,contractnum);
-        }
 
-
-
-        String pCode = companyShortName(apply.getCompany()).toLowerCase();
-        String flowKey = pCode + bsncode + code.replace("_","");
-        return flowKey.toLowerCase();
-    }
 
     @Override
     public String outplanCode(String bsncode, TfApply apply, String contractnum) {
@@ -250,9 +255,7 @@ public class IFinanceServiceImpl implements IFinanceService {
             String outplancode = Constants.OUTSIDE_THE_PLAN + bsncode + code.replaceAll("_","");
             return outmap.get(outplancode.toLowerCase());
         } else {
-            TfContract contract = getContractByNum(contractnum);
-            Map<String, String> map = getDictByCode(Constants.CONTRACT_TYPE_DICT);
-            String val = map.get(contract.getTfcProjectclassify());
+            String val = getNoApplyContractCode(contractnum);
             if (StringUtil.isNotEmpty(val)) {
                 String outplancode = Constants.OUTSIDE_THE_PLAN  + bsncode + val.replaceAll("_","");
                 return outmap.get(outplancode.toLowerCase());
@@ -326,15 +329,15 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @param contractid
      * @return
      */
-    @Override
-    public BigDecimal getLoanFlowingByContractNum(String contractid) {
-        List<BigDecimal> loanFlowingList = financeMapper.getLoanFlowingByContractNum(contractid);
-        BigDecimal all = BigDecimal.ZERO;
-        for (BigDecimal decimal: loanFlowingList) {
-            all = BigDecimalUtil.safeAdd(all,decimal);
-        }
-        return all;
-    }
+//    @Override
+//    public BigDecimal getLoanFlowingByContractNum(String contractid) {
+//        List<BigDecimal> loanFlowingList = financeMapper.getLoanFlowingByContractNum(contractid);
+//        BigDecimal all = BigDecimal.ZERO;
+//        for (BigDecimal decimal: loanFlowingList) {
+//            all = BigDecimalUtil.safeAdd(all,decimal);
+//        }
+//        return all;
+//    }
 
     /**
      *
@@ -342,15 +345,15 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @param contractid
      * @return
      */
-    @Override
-    public BigDecimal getReimbursementFlowingByContractNum(String contractid) {
-        List<BigDecimal> loanFlowingList = financeMapper.getReimbursementFlowingByContractNum(contractid);
-        BigDecimal all = BigDecimal.ZERO;
-        for (BigDecimal decmal: loanFlowingList) {
-            all = BigDecimalUtil.safeAdd(all,decmal);
-        }
-        return all;
-    }
+//    @Override
+//    public BigDecimal getReimbursementFlowingByContractNum(String contractid) {
+//        List<BigDecimal> loanFlowingList = financeMapper.getReimbursementFlowingByContractNum(contractid);
+//        BigDecimal all = BigDecimal.ZERO;
+//        for (BigDecimal decmal: loanFlowingList) {
+//            all = BigDecimalUtil.safeAdd(all,decmal);
+//        }
+//        return all;
+//    }
 
     /**
      * 推送部门=>
@@ -358,10 +361,10 @@ public class IFinanceServiceImpl implements IFinanceService {
      * @param apply
      * @return
      */
-    @Override
-    public String getPurchaseDep(TfApply apply) {
-        return getgbmfzr(getUserIdByCreateBy(apply.getCreateBy()));
-    }
+//    @Override
+//    public String getPurchaseDep(TfApply apply) {
+//        return getgbmfzr(getUserIdByCreateBy(apply.getCreateBy()));
+//    }
 
     /**
      * 获取某个公司的采购主管
@@ -396,27 +399,27 @@ public class IFinanceServiceImpl implements IFinanceService {
     public String getUserIdByCreateBy(String username){
         return financeMapper.getUserIdByCreateBy(username);
     }
-
-    @Override
-    public BigDecimal getLoanFlowingByApplyNum(String id) {
-        List<BigDecimal> loanFlowingList = financeMapper.getLoanFlowingByApplyNum(id);
-        BigDecimal all = BigDecimal.ZERO;
-        for (BigDecimal decimal: loanFlowingList) {
-            all = BigDecimalUtil.safeAdd(all,decimal);
-        }
-        return all;
-    }
-
-    @Override
-    public BigDecimal getReimbursementFlowingByApplyNum(String id) {
-        List<BigDecimal> loanFlowingList = financeMapper.getReimbursementFlowingByApplyNum(id);
-        BigDecimal all = BigDecimal.ZERO;
-        for (BigDecimal decimal: loanFlowingList) {
-            all = BigDecimalUtil.safeAdd(all,decimal);
-        }
-        return all;
-    }
-
+//
+//    @Override
+//    public BigDecimal getLoanFlowingByApplyNum(String id) {
+//        List<BigDecimal> loanFlowingList = financeMapper.getLoanFlowingByApplyNum(id);
+//        BigDecimal all = BigDecimal.ZERO;
+//        for (BigDecimal decimal: loanFlowingList) {
+//            all = BigDecimalUtil.safeAdd(all,decimal);
+//        }
+//        return all;
+//    }
+//
+//    @Override
+//    public BigDecimal getReimbursementFlowingByApplyNum(String id) {
+//        List<BigDecimal> loanFlowingList = financeMapper.getReimbursementFlowingByApplyNum(id);
+//        BigDecimal all = BigDecimal.ZERO;
+//        for (BigDecimal decimal: loanFlowingList) {
+//            all = BigDecimalUtil.safeAdd(all,decimal);
+//        }
+//        return all;
+//    }
+//
 
     /**
      * 根据职务编码获取
@@ -529,13 +532,13 @@ public class IFinanceServiceImpl implements IFinanceService {
         return map;
     }
 
-    @Override
-    public void cansee(QueryWrapper<?> queryWrapper) {
-        if(getLoginUser().getRealname().equals("admin")){
-            return;
-        }
-        queryWrapper.eq("create_by",getLoginUser().getUsername());
-    }
+//    @Override
+//    public void cansee(QueryWrapper<?> queryWrapper) {
+//        if(getLoginUser().getRealname().equals("admin")){
+//            return;
+//        }
+//        queryWrapper.eq("create_by",getLoginUser().getUsername());
+//    }
 
     @Override
     public String getshortflowkey(String company, String bsncode) {
