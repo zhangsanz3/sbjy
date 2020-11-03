@@ -445,8 +445,10 @@ public class TfApplyController {
 				if(StringUtil.isNotEmpty(tfaHascontract)
 						&& tfaHascontract.equals(Constants.Y)){//签订合同
 					try{
-						String type = financeService.getApplyOneType(tfApply.getTfaApplytype());
-						type  = type.split("_")[1];
+						String type = financeService.getapplytypeCode(tfApply.getTfaApplytype());
+						if(type.contains("_")){
+							type  = type.split("_")[1];
+						}
 						Map<String,String> map = financeService.getDictByCode(Constants.ACPUSH);
 						if(StringUtil.isNotEmpty(map.get(type))){
 							String contractusertype = map.get(type);//合同员类型
