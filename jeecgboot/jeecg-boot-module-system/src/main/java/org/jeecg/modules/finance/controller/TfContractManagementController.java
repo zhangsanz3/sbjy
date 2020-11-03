@@ -107,6 +107,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-添加", notes="合同管理-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfContractManagementPage tfContractManagementPage) {
+		tfContractManagementPage.setTfcmApplynum(tfContractManagementPage.getTfcmApplynum().trim());
 		tfContractManagementPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfContractManagement tfContractManagement = new TfContractManagement();
 		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
@@ -204,18 +205,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			addContract(contract);
 			return;
 	 	}
-	 	if(StringUtil.isNotEmpty(num)){
-			QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
-			queryWrapper.eq("tfsb_cnum",num);
-			tfStandingBookService.remove(queryWrapper);
-		}
-	 	 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
-		 queryWrapper.eq("tfsb_cnum",tfContractManagement.getTfcmNum());
-		 List<TfStandingBook> li = tfStandingBookService.list(queryWrapper);
-		 if(li.size() > 0){
-		 	return ;
-		 }
-		 TfStandingBook book = new TfStandingBook();
+
+		 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
+		 queryWrapper.eq("tfsb_cnum",num);
+		 TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
 		 book.setTfsbCnum(tfContractManagement.getTfcmNum());
 		 book.setCurrentYear(LocalDate.now().getYear()+"");
 		 tfStandingBookService.save(book);
@@ -305,6 +298,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-编辑", notes="合同管理-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfContractManagementPage tfContractManagementPage) {
+		tfContractManagementPage.setTfcmApplynum(tfContractManagementPage.getTfcmApplynum().trim());
 		TfContractManagement tfContractManagement = new TfContractManagement();
 		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
 		tfContractManagement.setTfcApplycode(getApplyCode(tfContractManagement));

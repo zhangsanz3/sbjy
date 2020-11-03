@@ -148,7 +148,7 @@ public class TfApplyController {
 		TfApply tfApply = new TfApply();
 		BeanUtils.copyProperties(tfApplyPage, tfApply);
 		tfApply.setTfaNum(createNum(tfApply.getCompany(),tfApply.getBsncode()));
-		tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(), tfApply.getTfaApplytype(), tfApply.getBsncode(), financeService.isoutplan(tfApply.getTfaPlan())));
+		tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(), financeService.getApplyOneType(tfApply.getTfaApplytype()), tfApply.getBsncode(), financeService.isoutplan(tfApply.getTfaPlan())));
 		tfApplyService.saveMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());
 		if(Constants.IS_TEST){test(tfApply);}
 		return Result.ok("添加成功！");
@@ -177,7 +177,7 @@ public class TfApplyController {
 		}
 		if(tfApply.getFlowstatus().equals(Constants.FLOWABLE_DRAFT)){
 			if(StringUtils.isNotEmpty(tfApply.getTfaApplytype())) {
-				tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(), tfApply.getTfaApplytype(), tfApply.getBsncode(), financeService.isoutplan(tfApply.getTfaPlan())));
+				tfApply.setFlowkey(financeService.getFlowKey(tfApply.getCompany(), financeService.getApplyOneType(tfApply.getTfaApplytype()), tfApply.getBsncode(), financeService.isoutplan(tfApply.getTfaPlan())));
 			}
 		}
 		tfApplyService.updateMain(tfApply, tfApplyPage.getTfTravelCityfeeList(),tfApplyPage.getTfTravelOtherList(),tfApplyPage.getTfTravelAllowanceList(),tfApplyPage.getTfTravelStayList(),tfApplyPage.getTfTravelTrafficList(),tfApplyPage.getTfTravelTripList());
@@ -463,9 +463,8 @@ public class TfApplyController {
 				if(StringUtil.isNotEmpty(tfaHascontract)
 						&& tfaHascontract.equals(Constants.Y)){//签订合同
 					try{
-						String ids = tfApply.getTfaApplytype();//申请类型
-						String type = ids.split(",")[1];
-						type  = type.split(",")[1];
+						String type = financeService.getApplyOneType(tfApply.getTfaApplytype());
+						type  = type.split("_")[1];
 						Map<String,String> map = financeService.getDictByCode(Constants.ACPUSH);
 						if(StringUtil.isNotEmpty(map.get(type))){
 							String contractusertype = map.get(type);//合同员类型

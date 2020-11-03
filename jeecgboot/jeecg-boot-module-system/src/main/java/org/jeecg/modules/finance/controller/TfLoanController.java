@@ -108,6 +108,8 @@ public class TfLoanController {
 	@ApiOperation(value="借款-添加", notes="借款-添加")
 	@PostMapping(value = "/add")
 	public Result<?> add(@RequestBody TfLoanPage tfLoanPage) {
+		tfLoanPage.setTflApplynum(tfLoanPage.getTflApplynum());
+		tfLoanPage.setTflContractnum(tfLoanPage.getTflContractnum());
 		tfLoanPage.setCurrentYear(LocalDate.now().getYear()+"");
 		TfLoan tfLoan = new TfLoan();
 		BeanUtils.copyProperties(tfLoanPage, tfLoan);
@@ -236,6 +238,8 @@ public class TfLoanController {
 	@ApiOperation(value="借款-编辑", notes="借款-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfLoanPage tfLoanPage) {
+		tfLoanPage.setTflApplynum(tfLoanPage.getTflApplynum());
+		tfLoanPage.setTflContractnum(tfLoanPage.getTflContractnum());
 		TfLoan tfLoan = new TfLoan();
 		BeanUtils.copyProperties(tfLoanPage, tfLoan);
 		TfLoan tfLoanEntity = tfLoanService.getById(tfLoan.getId());
