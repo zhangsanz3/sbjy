@@ -1,9 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
-import java.io.UnsupportedEncodingException;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URLDecoder;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -11,23 +9,12 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import net.sf.json.JSONObject;
-import org.apache.http.annotation.Contract;
-import org.apache.poi.ss.formula.functions.T;
-import org.apache.tomcat.util.bcel.Const;
-import org.jeecg.common.constant.WebsocketConst;
-import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
-import org.jeecg.modules.message.websocket.WebSocket;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
-import org.jeecg.modules.system.entity.SysAnnouncement;
-import org.jeecg.modules.system.entity.SysAnnouncementSend;
 import org.jeecg.modules.system.entity.SysCategory;
 import org.jeecg.modules.system.entity.SysDepart;
-import org.jeecg.modules.system.model.DepartIdModel;
 import org.jeecg.modules.system.model.TreeSelectModel;
 import org.jeecg.modules.system.service.ISysCategoryService;
 import org.jeecg.modules.system.service.ISysDepartService;
@@ -59,11 +46,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.extern.slf4j.Slf4j;
-import com.alibaba.fastjson.JSON;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.jeecg.common.aspect.annotation.AutoLog;
@@ -671,6 +653,36 @@ public class TfApplyController {
 			result.setSuccess(false);
 		}
 		return result;
+	}
+
+	/**
+	 * 获取请示类型,依据公司
+	 * @return
+	 */
+	@AutoLog(value = "获取申请类型翻译")
+	@ApiOperation(value="获取申请类型翻译", notes="获取申请类型翻译")
+	@GetMapping(value = "/translatetype")
+	public Result<Object> translatetype() {
+		Map<String,String> map = new HashMap<>();
+		QueryWrapper<SysCategory> wapper = new QueryWrapper();
+		wapper.eq("pid", "0");
+		wapper.isNotNull("company");
+		List<SysCategory> list = sysCategoryService.list(wapper);
+		for (SysCategory c: list) {
+			List<TreeSelectModel> temp = this.sysCategoryService.queryListByPid(c.getId());
+			if (temp != null && temp.size() > 0) {
+				for (TreeSelectModel t: temp){
+					String k1 = t.getKey();
+					List<TreeSelectModel> temp1 = this.sysCategoryService.queryListByPid(k1);
+					for (TreeSelectModel t1: temp1) {
+						String k2 = t1.getKey();
+						map.put(k1 + "," + k2, t.getTitle() +"/"+ t1.getTitle());
+					}
+				}
+					
+			}
+		}
+		return Result.ok(map);
 	}
 
 	/**
