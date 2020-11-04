@@ -209,6 +209,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 QueryWrapper<TfStandingBook>  queryWrapper = new QueryWrapper<>();
 		 queryWrapper.eq("tfsb_cnum",num);
 		 TfStandingBook book = tfStandingBookService.getOne(queryWrapper);
+		 if(book == null){
+			 book = new TfStandingBook();
+		 }
 		 book.setTfsbCnum(tfContractManagement.getTfcmNum());
 		 book.setCurrentYear(LocalDate.now().getYear()+"");
 		 tfStandingBookService.save(book);
