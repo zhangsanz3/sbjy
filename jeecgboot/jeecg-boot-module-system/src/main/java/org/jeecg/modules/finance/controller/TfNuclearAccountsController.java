@@ -143,7 +143,7 @@ public class TfNuclearAccountsController {
 	 }
 
 	 private String lastNum(String companyId) {
-		 Map m = tfLoanService.getMap(getnumwapper(companyId));
+		 Map m = tfNuclearAccountsService.getMap(getnumwapper(companyId));
 		 if(m==null) {
 			 return "0";
 		 }else {

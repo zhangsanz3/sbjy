@@ -157,6 +157,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	private String createNum(TfContractManagement management){
 		QueryWrapper<TfContractManagement> wapper = getnumwapper(management);
 		wapper.eq("current_year", LocalDate.now().getYear());
+		wapper.last("and CHAR_LENGTH(tfcm_num)=LENGTH(tfcm_num)");
 		wapper.select("max(tfcm_num) as num");
 		Map<String, Object>  map = tfContractManagementService.getMap(wapper);
 		String code = financeService.getprojectCode(management.getProjectname()) + "-" +
@@ -169,7 +170,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	}
 
 	public static void main(String[] args) {
-		System.out.println(StringUtil.getMoreOne("ASHP-QQ-2020-0019",4));
+		System.out.println(StringUtil.getMoreOne("ASHP-JA-2020-0001",4));
 	}
 
 //	private String backRealNum(List<TfContractManagement> list, int index){
