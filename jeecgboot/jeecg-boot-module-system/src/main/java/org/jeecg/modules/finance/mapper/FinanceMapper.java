@@ -2,6 +2,7 @@ package org.jeecg.modules.finance.mapper;
 
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.modules.finance.entity.*;
+import org.jeecg.modules.flow.entity.TsFlowformtask;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.entity.SysUser;
 
@@ -104,4 +105,6 @@ public interface FinanceMapper {
     TfContractManagement getContractManage(String contractnum);
 
     void updatecontractmanage(String id, String code);
+
+    TsFlowformtask getFlowFormTask(String infotypeid, String bsncode);
 }

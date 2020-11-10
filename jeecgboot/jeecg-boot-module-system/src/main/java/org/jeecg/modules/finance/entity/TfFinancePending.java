@@ -96,4 +96,10 @@ public class TfFinancePending implements Serializable {
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "处理时间")
     private java.util.Date tffpTodo;
+    /**审批完成时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "审批完成时间")
+    private java.util.Date tffpApprovaletime;
+
 }

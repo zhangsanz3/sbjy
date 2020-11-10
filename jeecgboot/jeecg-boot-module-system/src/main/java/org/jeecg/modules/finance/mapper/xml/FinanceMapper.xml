@@ -465,4 +465,16 @@
         where
          tfcm_num = #{contractnum}
     </select>
+    <select id="getFlowFormTask" resultType="org.jeecg.modules.flow.entity.TsFlowformtask">
+        select
+          *
+        from
+         ts_flowformtask
+         where
+         tsf_id = #{infotypeid}
+         and tsf_bsncode = #{bsncode}
+
+
+
+    </select>
 </mapper>

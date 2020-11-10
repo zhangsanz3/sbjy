@@ -8,6 +8,7 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.mapper.FinanceMapper;
 import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.flow.entity.TsFlowformtask;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.entity.SysUser;
 import org.jeecg.modules.system.util.BigDecimalUtil;
@@ -263,8 +264,6 @@ public class IFinanceServiceImpl implements IFinanceService {
         }
         return null;
     }
-
-
 
     @Override
     public String getCashierId(String companyid) {
@@ -592,6 +591,16 @@ public class IFinanceServiceImpl implements IFinanceService {
             pending.setTffpTitle(title);
             pending.setTffpNum(num);
             pending.setTffpInfotypeid(infotypeid);
+            Date approvalEndTime = new Date();
+            try {
+                TsFlowformtask flowformtask = financeMapper.getFlowFormTask(infotypeid,bsncode);
+                if(flowformtask != null){
+                    approvalEndTime = flowformtask.getCreateDate();
+                }
+            }catch (Exception e){
+
+            }
+            pending.setTffpApprovaletime(approvalEndTime);
             financeMapper.savePending(pending);
         }catch (Exception e){
 
