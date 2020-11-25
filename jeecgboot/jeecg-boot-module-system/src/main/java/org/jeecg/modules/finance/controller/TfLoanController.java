@@ -128,7 +128,7 @@ public class TfLoanController {
 	}
 
 	 private String getflowkey(TfLoan tfLoan) {
-		return financeService.getFlowKey(tfLoan.getTflCompany() ,getapplycode(tfLoan), Constants.LOAN, getPlanType(tfLoan));
+		return financeService.getFlowKey(tfLoan.getTflCompany() ,getapplycode(tfLoan), Constants.REIMBURSEMENT, getPlanType(tfLoan));
 	 }
 
 	 private boolean getPlanType(TfLoan tfLoan){
