@@ -193,7 +193,7 @@ public class ProcessController {
 		}
 		FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey,"taskType"));
 		String result = HttpUtil.getData(request, JsonUtils.toJson(map), flowInterface);
-		List<Object> res = new ArrayList<Object>();
+		List<FlowTask> res = new ArrayList<FlowTask>();
 		Page ip =  new Page();
 		try {
 			JSONObject data = JSONObject.fromObject(result);
@@ -209,20 +209,41 @@ public class ProcessController {
 					List tmplist = tmp.getJSONArray("vi");
 					for (Object obj : tmplist) {
 						JSONObject tmpo = JSONObject.fromObject(obj);
+						tmp.put(tmpo.get("name"), tmpo.get("textValue"));
 						String tmpname  = tmpo.getString("name");
+						Object vl = tmpo.get("textValue");
 						if(tmpname.equals("money")) {
-							Double db = tmpo.getDouble("dbValue");
-							if(db!=null && db !=0) {
-								tmp.put(tmpname, tmpo.getDouble("dbValue"));
-							}else {
-								tmp.put(tmpname, 0.00+tmpo.getLong("textValue"));
-							}
-						}else {
-							tmp.put(tmpname, tmpo.get("textValue"));
+							vl = StringUtil.isNotEmpty(vl) ? vl.toString() : 0;
+							vl = new BigDecimal(vl + "");
 						}
+//							Double db = tmpo.getDouble("dbValue");
+//							if(db!=null && db !=0) {
+//								tmp.put(tmpname, tmpo.getDouble("dbValue"));
+//							}else {
+//								tmp.put(tmpname, 0.00+tmpo.getLong("textValue"));
+//							}
+//						}else {
+//						}
+						tmp.put(tmpname, vl.toString());
 					}
-					Object o = JsonUtils.fromJsonToObject(JsonUtils.toJson(tmp),FlowTask.class);
-					res.add(o);
+					FlowTask task = new FlowTask();
+					task.setId(tmp.getString("id"));
+					task.setTaskKey(tmp.getString("taskKey"));
+					task.setProcessId(tmp.getString("processId"));
+					task.setBsncode(tmp.getString("bsncode"));
+					task.setTaskAssigin(tmp.getString("taskAssigin"));
+					task.setTaskName(tmp.getString("taskName"));
+					task.setStartTime(DateUtils.parseStringToDate(tmp.getString("startTime")));
+					task.setState(tmp.getString("state"));
+					task.setHeadline(tmp.getString("headline"));
+					task.setStarter(tmp.getString("starter"));
+					task.setProcessFormkey(tmp.getString("processFormkey"));
+					task.setCompany(tmp.getString("company"));
+					task.setUrgent(StringUtil.isNotEmpty(tmp.get("urgent"))?tmp.getString("urgent"):"");
+					task.setProcessKey(tmp.getString("processKey"));
+					task.setMoney(new BigDecimal(tmp.getString("money")));
+//					Object o = JsonUtils.fromJsonToObject(JsonUtils.toJson(jsonobj),FlowTask.class);
+					res.add(task);
 				}
 				if (tspl.size() == 0) {
 					totals = 0;

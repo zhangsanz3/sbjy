@@ -598,7 +598,7 @@ public class IFinanceServiceImpl implements IFinanceService {
                     approvalEndTime = flowformtask.getCreateDate();
                 }
             }catch (Exception e){
-
+                approvalEndTime = new Date();
             }
             pending.setTffpApprovaletime(approvalEndTime);
             financeMapper.savePending(pending);

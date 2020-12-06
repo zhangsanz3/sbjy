@@ -70,7 +70,10 @@ public class TfContractController {
 	 private ITfApplyService tfApplyService;
 	 @Autowired
 	 private IFlowPositionUserService flowPositionUserService;
-	/**
+	 @Autowired
+	 private ITfFinanceCostobjectService tfFinanceCostobjectService;
+
+	 /**
 	 * 分页列表查询
 	 *
 	 * @param tfContract
@@ -88,7 +91,6 @@ public class TfContractController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		QueryWrapper<TfContract> queryWrapper = QueryGenerator.initQueryWrapper(tfContract, req.getParameterMap());
-		
 		Page<TfContract> page = new Page<TfContract>(pageNo, pageSize);
 		queryWrapper.orderByDesc("tfc_company","tfc_projectclassify","create_time");
 		IPage<TfContract> pageList = tfContractService.page(page, queryWrapper);
@@ -160,30 +162,49 @@ public class TfContractController {
 	 }
 
 
-	 @AutoLog(value = "获取合同单的成本对象")
-	 @ApiOperation(value="获取合同单的成本对象", notes="获取合同单的成本对象")
+	 @AutoLog(value = "获取合同单的成本对象,合同编号和公司,优先查询合同编号的,没有选择公司的")
+	 @ApiOperation(value="获取合同单的成本对象,合同编号和公司,优先查询合同编号的,没有选择公司的", notes="获取合同单的成本对象,合同编号和公司,优先查询合同编号的,没有选择公司的")
 	 @GetMapping(value = "/getContractCost")
-	 public Result<?> getContractCost(@RequestParam(name="contractnum",required=true) String contractnum){
+	 public Result<?> getContractCost(@RequestParam(name="contractnum",required=false) String contractnum,
+	                                  @RequestParam(name="company",required=false) String company){
 	 	TfContract contract = financeService.getContractByNum(contractnum);
-	 	if(contract == null || !contract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
-	 		return Result.ok();
+		 List<Map<String, Object>> list = new ArrayList<>();
+		 if(contract == null && StringUtil.isNotEmpty(company)){
+		 	queryCompanyCostObj(list, company);
+			return Result.ok(list);
 		}
-		 List<Map<String, Object>> list = financeService.getContractCost(contract.getId());
-		 for (Map<String,Object> map : list) {
-			 map.put("title",map.get("text"));
-		 }
-//	 	List<TfCostobject> tfCostobjectList = tfCostobjectService.selectByMainId(contract.getId());
-//	 	List<Map<String,Object>> list = new ArrayList<>();
-//		 for (TfCostobject cost: tfCostobjectList) {
-//			 Map<String,Object> map = new HashMap<>();
-//			 map.put("text",cost.getTfcoName());
-//			 map.put("value",cost.getId());
-//			 map.put("disabled",false);
-////			 map.put(cost.getId(),cost.getTfcoName());
-//			 list.add(map);
-//		 }
-		 return Result.ok(list);
+		if(StringUtil.isNotEmpty(contractnum)){
+			list = financeService.getContractCost(contract.getId());
+			if(list.size() == 0){
+				queryCompanyCostObj(list, contract.getTfcCompany());
+			}else{
+				for (Map<String,Object> map : list) {
+					map.put("title",map.get("text"));
+				}
+			}
+			return Result.ok(list);
+		}
+		 return Result.error("编号不存在");
 	 }
+
+	 /**
+	  * 某公司的成本对象
+	  * @param list
+	  * @param company
+	  */
+	 private void queryCompanyCostObj(List<Map<String, Object>> list, String company) {
+		 QueryWrapper<TfFinanceCostobject> queryWrapper = new QueryWrapper<>();
+		 queryWrapper.eq("tffc_company", company);
+		 List<TfFinanceCostobject> costlist = tfFinanceCostobjectService.list(queryWrapper);
+		 for (TfFinanceCostobject cost: costlist) {
+			 Map<String,Object> map = new HashMap<>();
+			 map.put("value", cost.getId());
+			 map.put("text", cost.getTffcConstname());
+			 map.put("title", cost.getTffcConstname());
+			 list.add(map);
+		 }
+	 }
+
 	 @AutoLog(value = "获取合同单的成本对象的初始金额")
 	 @ApiOperation(value="获取合同单的成本对象的初始金额", notes="获取合同单的成本对象的初始金额")
 	 @GetMapping(value = "/getCostAmount")
@@ -203,6 +224,8 @@ public class TfContractController {
 	 	}
 		return Result.ok(decimal);
 	 }
+
+
 	/**
 	 *  编辑
 	 *

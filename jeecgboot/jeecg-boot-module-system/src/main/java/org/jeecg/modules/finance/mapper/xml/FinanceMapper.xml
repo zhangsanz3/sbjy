@@ -121,9 +121,9 @@
     <insert id="savePending">
         insert into
         tf_finance_pending
-        (id,create_by,create_time,tffp_amount,tffp_billtype,tffp_company,tffp_user,tffp_status,tffp_title,tffp_num,tffp_infotypeid)
+        (id,create_by,create_time,tffp_amount,tffp_billtype,tffp_company,tffp_user,tffp_status,tffp_title,tffp_num,tffp_infotypeid,tffp_approvaletime)
         values
-        (#{id},#{createBy},#{createTime},#{tffpAmount},#{tffpBilltype},#{tffpCompany},#{tffpUser},#{tffpStatus},#{tffpTitle},#{tffpNum},#{tffpInfotypeid})
+        (#{id},#{createBy},#{createTime},#{tffpAmount},#{tffpBilltype},#{tffpCompany},#{tffpUser},#{tffpStatus},#{tffpTitle},#{tffpNum},#{tffpInfotypeid},#{tffpApprovaletime})
     </insert>
     <select id="getLoanFlowingByContractNum" resultType="java.math.BigDecimal">
         SELECT
@@ -473,8 +473,5 @@
          where
          tsf_id = #{infotypeid}
          and tsf_bsncode = #{bsncode}
-
-
-
     </select>
 </mapper>

@@ -128,7 +128,7 @@ public class DictAspect {
                             item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, textValue);
                         }
                     if(field.getType().getName().equals("java.math.BigDecimal")||field.getType().getName().equals("BigDecimal")) {
-                    	item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, fmtMicrometer((BigDecimal) item.get(field.getName())));
+                    	item.put(field.getName() + CommonConstant.DICT_TEXT_SUFFIX, fmtMicrometer(item.getBigDecimal(field.getName())));
                     }	
                         //date类型默认转换string格式化日期
                         if (field.getType().getName().equals("java.util.Date")&&field.getAnnotation(JsonFormat.class)==null&&item.get(field.getName())!=null){
