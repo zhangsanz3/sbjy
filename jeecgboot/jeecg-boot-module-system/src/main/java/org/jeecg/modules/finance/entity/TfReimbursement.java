@@ -195,4 +195,12 @@ public class TfReimbursement implements Serializable {
     @Excel(name = "年", width = 15)
     @ApiModelProperty(value = "年")
     private java.lang.String currentYear;
+    /**决算金额*/
+    @Excel(name = "决算金额", width = 15)
+    @ApiModelProperty(value = "决算金额")
+    private java.math.BigDecimal tfrSettamount;
+    /**在途金额*/
+    @Excel(name = "在途金额", width = 15)
+    @ApiModelProperty(value = "在途金额")
+    private java.math.BigDecimal tfrOnetheway;
 }

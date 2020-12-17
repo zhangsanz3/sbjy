@@ -735,8 +735,13 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
     @Override
-    public TfFinanceSettlement getStatement(String contractnum) {
-        return financeMapper.getStatement(contractnum);
+    public BigDecimal getStatement(String contractnum) {
+        List<TfFinanceSettlement> list = financeMapper.getStatement(contractnum);
+        BigDecimal result = BigDecimal.ZERO;
+        for (TfFinanceSettlement sett : list) {
+            result = BigDecimalUtil.safeAdd(result,sett.getTffsSamount());
+        }
+        return result;
     }
 
     @Override
@@ -767,7 +772,6 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public List<Map<String, Object>> getContractCost(String id) {
         return financeMapper.getContractCost(id);
-
     }
 
     @Override

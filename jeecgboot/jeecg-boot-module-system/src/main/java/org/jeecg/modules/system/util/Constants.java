@@ -16,6 +16,7 @@ public class Constants {
 	public static final String FLOWABLE_REFUSE = "3";// 驳回
 	public static final String FLOWABLE_CALLBACK = "4";// 撤销
 	public static final String FLOWABLE_REPULSE = "5";// 打回
+	public static final String FLOWABLE_END = "6";// 结束
 
 	public static final String OUTSIDE_THE_PLAN = "outplan";//计划外审批流
 	public static final String PLAN_OUT = "0";//计划外审批流状态
@@ -56,4 +57,5 @@ public class Constants {
     public static final String BSNCODE = "bsncode";//业务编码字典key
     public static final String CONTRACT = "contract";
     public static final String APPLT_TYPE_CODE = "B03";
+	public static final String CONTRACT_RELIEVE = "ctrelieve";//合同解除协议
 }

@@ -462,10 +462,10 @@ public class TfLoanController {
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;
 			 //取结算单
-			 TfFinanceSettlement statement = financeService.getStatement(loan.getTflContractnum());
-			 if(statement != null){
+			 BigDecimal statementsure = financeService.getStatement(loan.getTflContractnum());
+			 if(statementsure.compareTo(BigDecimal.ZERO) > 0){
 				 //结算 - 已付
-				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
+				 unamount =  BigDecimalUtil.safeSubtract(false,statementsure,alreadyamount);
 			 }else{
 				 //获取产值
 				 BigDecimal repval = financeService.getcostobj(loan.getTflContractnum());

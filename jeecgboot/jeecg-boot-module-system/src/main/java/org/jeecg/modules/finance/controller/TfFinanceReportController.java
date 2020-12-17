@@ -71,8 +71,6 @@ public class TfFinanceReportController {
 	 private IFlowPositionUserService flowPositionUserService;
 	 @Autowired
 	 private IFinanceService financeService;
-	 @Autowired
-	 private ITfFinanceSettlementService tfFinanceSettlementService;
 	/**
 	 * 分页列表查询
 	 *
@@ -398,10 +396,10 @@ public class TfFinanceReportController {
 		 //结算单
 		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
 		 wapper.eq("tffs_contract", contractnum);
-		 TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
-		 if(sett != null){
+		 BigDecimal settsur = financeService.getStatement(contractnum);
+		 if(settsur.compareTo(BigDecimal.ZERO) > 0){
 			 //结算 - 已付
-		 	return BigDecimalUtil.safeSubtract(false,sett.getTffsSamount(),alreadyAmount);
+		 	return BigDecimalUtil.safeSubtract(false,settsur,alreadyAmount);
 		 }else{
 			 //产值 - 已付
 			 BigDecimal repamount = financeService.getcostobj(contract.getTfcProjectnum());

@@ -375,6 +375,8 @@
          from
          tf_finance_settlement
          where
+         flowstatus = '2'
+         AND
          tffs_contract = #{contractnum}
     </select>
     <select id="getRAmountByCostAndContractNum" resultType="org.jeecg.modules.finance.entity.TfCostobject">

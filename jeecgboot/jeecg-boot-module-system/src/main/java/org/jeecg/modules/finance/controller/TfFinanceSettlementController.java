@@ -162,7 +162,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		tfFinanceSettlementService.updateById(lf);
 		lf =  tfFinanceSettlementService.getById(lf.getId());
 		if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){//
-			addAmountByBook(lf.getTffsContract(), lf);
+			addAmountByBook(lf.getTffsContract());
 			//出纳
 //			financeService.addCashierTodo(lf.getTffsAmount(), lf.getBsncode(), lf.getTffsCompany(), lf.getTffsTitle(), lf.getTffsNum(),lf.getId());
 			//提醒
@@ -258,14 +258,23 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper<>();
 		wapper.eq("tffs_contract", num);
 		int count = tfFinanceSettlementService.count(wapper);
-		if(count > 0){
-			return Result.error("该合同已经结算!");
-		}
 		TfContract contract = financeService.getContractByNum(num);
 		if(contract==null) {
 			return Result.error("未找到合同单据数据");
 		}
+		if(count > 0){
+			if(contract.getTfcAmount().compareTo(BigDecimal.ZERO) > 0 ){
+				return Result.error("该合同已经结算!");
+			}
+		}
 		return Result.ok(contract);
+	}
+
+	@AutoLog(value = "合同编号查询->结算金额")
+	@ApiOperation(value="合同编号查询->结算金额", notes="合同编号查询->结算金额")
+	@DeleteMapping(value = "/gettamount")
+	public Result<?> gettamount(@RequestParam(name="contractnum",required=true) String contractnum) {
+		return Result.ok(financeService.getStatement(contractnum));
 	}
 
 	public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
@@ -328,13 +337,13 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	/**
 	 * 审批完成录入合同台账
 	 */
-	private void addAmountByBook(String tfsbCnum, TfFinanceSettlement tfFinanceSettlement){
+	private void addAmountByBook(String contractnum){
 		QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
-		wrapper.eq("tfsb_cnum",tfsbCnum);
+		wrapper.eq("tfsb_cnum",contractnum);
 		tfStandingBookService.getOne(wrapper);
 		TfStandingBook book = tfStandingBookService.getOne(wrapper);
 		wrapper.setEntity(book);
-		book.setTfsbSamount(tfFinanceSettlement.getTffsSamount());
+		book.setTfsbSamount(financeService.getStatement(contractnum));
 		tfStandingBookService.updateById(book);
 	}
 

@@ -82,6 +82,8 @@ public class TfReimbursementController {
 	 private ITfApplyService tfApplyService;
 	 @Autowired
 	 private ITfStandingBookService tfStandingBookService;
+	 @Autowired
+	 private ITfLoanService tfLoanService;
 	/**
 	 * 分页列表查询
 	 *
@@ -636,10 +638,10 @@ public class TfReimbursementController {
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;
 			 //取结算单
-			 TfFinanceSettlement statement = financeService.getStatement(lf.getTfrContractno());
-			 if(statement != null){
+			 BigDecimal statementsur = financeService.getStatement(lf.getTfrContractno());
+			 if(statementsur.compareTo(BigDecimal.ZERO) > 0){
 				 //结算 - 已付
-				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
+				 unamount =  BigDecimalUtil.safeSubtract(false,statementsur,alreadyamount);
 			 }else{
 				 //获取产值
 				 BigDecimal repval = financeService.getcostobj(lf.getTfrContractno());
@@ -670,7 +672,68 @@ public class TfReimbursementController {
 
 	 }
 
-    /**
+	 @AutoLog(value = "获取在途金额,请示编号/合同编号")
+	 @ApiOperation(value="获取在途金额,请示编号/合同编号", notes="获取在途金额,请示编号/合同编号")
+	 @DeleteMapping(value = "/getOntheway")
+	 public Result<?> getOntheway(@RequestParam(name="contractnum",required=false) String contractnum,
+								  @RequestParam(name="applynum",required=false) String applynum) {
+	 	BigDecimal result = BigDecimal.ZERO;
+	 	if(StringUtil.isEmpty(applynum) && StringUtil.isEmpty(contractnum)){
+			return Result.ok(result);
+		}
+	 	if(StringUtil.isNotEmpty(applynum)){
+	 		//报销
+			QueryWrapper<TfReimbursement> wapper = new QueryWrapper();
+			wapper.eq("tfr_applynum", applynum);
+			wapper.eq("flowstatus", Constants.FLOWABLE_RUNNING);
+			List<TfReimbursement> list = tfReimbursementService.list(wapper);
+			result = BigDecimalUtil.safeAdd(result, getAll(list));
+			//借款
+			QueryWrapper<TfLoan> lwapper = new QueryWrapper();
+			lwapper.eq("tfl_applynum", applynum);
+			lwapper.eq("flowstatus", Constants.FLOWABLE_RUNNING);
+			List<TfLoan> llist = tfLoanService.list(lwapper);
+			result = BigDecimalUtil.safeAdd(result, getAllBill(llist));
+
+			return Result.ok(result);
+		}
+	 	if(StringUtil.isNotEmpty(contractnum)){
+			//报销
+			QueryWrapper<TfReimbursement> wapper = new QueryWrapper();
+			wapper.eq("tfr_contractno", contractnum);
+			wapper.eq("flowstatus", Constants.FLOWABLE_RUNNING);
+			List<TfReimbursement> list = tfReimbursementService.list(wapper);
+			result = BigDecimalUtil.safeAdd(result, getAll(list));
+			//借款
+			QueryWrapper<TfLoan> lwapper = new QueryWrapper();
+			lwapper.eq("tfl_contractnum", contractnum);
+			lwapper.eq("flowstatus", Constants.FLOWABLE_RUNNING);
+			List<TfLoan> llist = tfLoanService.list(lwapper);
+			result = BigDecimalUtil.safeAdd(result, getAllBill(llist));
+		 	return Result.ok(result);
+		}
+
+		return Result.ok(result);
+	 }
+
+	 private BigDecimal getAllBill(List<TfLoan> llist) {
+		BigDecimal result = BigDecimal.ZERO;
+	 	for (TfLoan l: llist ) {
+			result = BigDecimalUtil.safeAdd(result, l.getTflAmount());
+		}
+		return result;
+	 }
+
+	 private BigDecimal getAll(List<TfReimbursement> list) {
+		 BigDecimal result = BigDecimal.ZERO;
+		 for (TfReimbursement r : list) {
+			 result = BigDecimalUtil.safeAdd(result, r.getTfrAmount());
+		 }
+	 	return result;
+	 }
+
+
+	 /**
     * 通过excel导入数据
     *
     * @param request

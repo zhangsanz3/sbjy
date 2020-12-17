@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.*;
@@ -173,7 +174,7 @@ public class TfContractController {
 		 	queryCompanyCostObj(list, company);
 			return Result.ok(list);
 		}
-		if(StringUtil.isNotEmpty(contractnum)){
+		if(StringUtils.isNotEmpty(contractnum)){
 			list = financeService.getContractCost(contract.getId());
 			if(list.size() == 0){
 				queryCompanyCostObj(list, contract.getTfcCompany());

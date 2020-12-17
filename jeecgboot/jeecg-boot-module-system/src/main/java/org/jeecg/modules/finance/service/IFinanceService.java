@@ -115,7 +115,7 @@ public interface IFinanceService {
 
     BigDecimal getPaidByApplyNum(String applynum);
 
-    TfFinanceSettlement getStatement(String tfnaContractno);
+    BigDecimal getStatement(String tfnaContractno);
 
     BigDecimal getLoanAmountByCostAndContractNum(String contractnum, String tfcoName);
 

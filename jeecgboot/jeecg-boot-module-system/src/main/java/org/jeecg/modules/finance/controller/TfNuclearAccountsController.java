@@ -411,10 +411,10 @@ public class TfNuclearAccountsController {
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;
 			 //取结算单
-			 TfFinanceSettlement statement = financeService.getStatement(lf.getTfnaContractno());
-			 if(statement != null){
+			 BigDecimal statementsur = financeService.getStatement(lf.getTfnaContractno());
+			 if(statementsur.compareTo(BigDecimal.ZERO) > 0 ){
 				 //结算 - 已付
-				 unamount =  BigDecimalUtil.safeSubtract(false,statement.getTffsSamount(),alreadyamount);
+				 unamount =  BigDecimalUtil.safeSubtract(false,statementsur,alreadyamount);
 			 }else{
 				 //获取产值
 				 BigDecimal repval = financeService.getcostobj(lf.getTfnaContractno());

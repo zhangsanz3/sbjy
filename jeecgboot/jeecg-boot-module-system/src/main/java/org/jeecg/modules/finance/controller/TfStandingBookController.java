@@ -62,8 +62,6 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 	 @Autowired
 	 private ITfContractManagementService tfContractManagementService;
 	 @Autowired
-	 private ITfFinanceSettlementService tfFinanceSettlementService;
-	 @Autowired
 	 private ITfFinanceDeductionService tfFinanceDeductionService;
 	 @Autowired
 	 private ITfLoanService tfLoanService;
@@ -339,10 +337,8 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 			  * 2.未付金额
 			  */
 			 BigDecimal unamount = BigDecimal.ZERO;//未付金额
-			 QueryWrapper<TfFinanceSettlement> wrapper = new QueryWrapper<TfFinanceSettlement>();
-			 wrapper.eq("tffs_contract", contractnum);
-			 TfFinanceSettlement statement = tfFinanceSettlementService.getOne(wrapper);
-			 if (statement == null) {//无结算金额
+			 BigDecimal statementsur = financeService.getStatement(contractnum);
+			 if (statementsur.compareTo(BigDecimal.ZERO) == 0) {//无结算金额
 				 //获取产值
 				 BigDecimal repval = financeService.getcostobj(contractnum);
 				 /*
@@ -357,9 +353,9 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 					 unamount = BigDecimalUtil.safeSubtract(false, repval, alreadyamount);
 				 }
 			 } else {
-				 book.setTfsbSamount(statement.getTffsSamount());
+				 book.setTfsbSamount(statementsur);
 				 //结算 - 已付
-				 unamount = BigDecimalUtil.safeSubtract(false, statement.getTffsSamount(), alreadyamount);
+				 unamount = BigDecimalUtil.safeSubtract(false, statementsur, alreadyamount);
 			 }
 			 book.setTfsbUamount(unamount);
 			 /*

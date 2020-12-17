@@ -89,8 +89,6 @@ public class TfApplyController {
 	@Autowired
 	private ITfContractManagementService tfContractManagementService;
 	@Autowired
-	private ITfFinanceSettlementService tfFinanceSettlementService;
-	@Autowired
 	private ISysCategoryService sysCategoryService;
 	/**
 	 * 分页列表查询
@@ -562,14 +560,13 @@ public class TfApplyController {
 			/**
 			 * 获取结算单金额
 			 */
-			QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
-			wapper.eq("tffs_contract", contractnum);
-			TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
+
+			BigDecimal settsur = financeService.getStatement(contractnum);
 			//已付金额
 			BigDecimal alreadyAmount = financeService.getPaidByContractNum(contractnum);
-			if (StringUtil.isNotEmpty(sett)) {
+			if (settsur.compareTo(BigDecimal.ZERO) > 0) {
 				//结算减去已付减去扣款
-				return BigDecimalUtil.safeSubtract(false,sett.getTffsSamount(),alreadyAmount,deductionDecimal);
+				return BigDecimalUtil.safeSubtract(false,settsur,alreadyAmount,deductionDecimal);
 			}
 			/**
 			 * 产值
@@ -613,12 +610,9 @@ public class TfApplyController {
 			/**
 			 * 结算金额
 			 */
-			QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
-			wapper.eq("tffs_contract", contract.getTfcProjectnum());
-			TfFinanceSettlement sett = tfFinanceSettlementService.getOne(wapper);
-
-			if (StringUtil.isNotEmpty(sett)) {
-				return BigDecimalUtil.safeSubtract(false,sett.getTffsSamount(),alreadyAmount);
+			BigDecimal settsur = financeService.getStatement(contractnum);
+			if (settsur.compareTo(BigDecimal.ZERO) > 0) {
+				return BigDecimalUtil.safeSubtract(false,settsur,alreadyAmount);
 			}
 			/**
 			 * 产值
