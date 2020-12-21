@@ -206,8 +206,26 @@ public class IFinanceServiceImpl implements IFinanceService {
      */
     @Override
     public String OutPlanFlowKey(String company, String bsncode, String code){
-        String flowkey = companyShortName(company) + bsncode + code;
-        return flowkey.toLowerCase();
+        if(false) {
+        	String flowkey = companyShortName(company) + bsncode + code;
+        	return flowkey.toLowerCase();
+        }else {
+        	String flowkey = "outplan";
+        	if(code.indexOf("gc")!=-1) {//工程类
+        		if(code.indexOf("contract")!=-1) {
+        			flowkey += "gcht";
+        		}else if(code.indexOf("apply")!=-1) {
+        			flowkey += "gcqs";
+        		}else{
+        			flowkey += "gcfk";
+        		}
+        	}else {
+        		flowkey += "fy";
+        	}
+        	
+        	return flowkey;
+        }
+        
     }
     /**
      * 集团审批流
