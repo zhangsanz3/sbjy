@@ -191,6 +191,14 @@ public class TfFinanceRelieveController extends JeecgController<TfFinanceRelieve
 		return Result.ok(tfFinanceRelieve);
 	}
 
+	 public void getApplyMapAfter(HttpServletRequest req, net.sf.json.JSONObject data, String id, String entity) {
+		 String flowid = (String) data.get("flowid");
+		 String status = (String) data.get("status");
+		 TfFinanceRelieve lf = tfFinanceRelieveService.getById(id);
+		 lf.setFlowid(flowid);
+		 lf.setFlowstatus(status);
+		 tfFinanceRelieveService.saveOrUpdate(lf);
+	 }
 	 public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
 		 Map<String, Object> map = new HashMap<String, Object>();
 		 String id = req.getParameter("id");
