@@ -523,6 +523,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		return Result.ok("文件导入失败！");
 	}
 
+
+
+
+
 	 /**
 	  *
 	  * 合同导入
@@ -543,7 +547,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 invoicecode = reversal(financeService.getDictByCode("Invoicetype"));//发票
 		 contracttype = reversal(financeService.getDictByCode("contracttype"));//合同分类
 		 partbmap = financeService.getpartBmap();//合作单位
-
+		 List<TfContractManagement> managecontractlist = new ArrayList<>();
+		 List<TfContract> contractlist = new ArrayList<>();
+		 List<TfStandingBook> booklist = new ArrayList<>();
 		 String filename = part.getName();
 		 Workbook book = new XSSFWorkbook(part.getInputStream());
 		 int num = book.getNumberOfSheets();
@@ -604,6 +610,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 //				 }
 				 Object dataval = cellval;
 				 if(StringUtil.isNotEmpty(cellval)){
+
 					 if(str.contains("金额") || str.equals("合同不含税价") || str.equals("进项税额") || str.equals("发票不含税价") || str.equals("发票进项税") || str.equals("印花税额")){
 //						try{
 							dataval = new BigDecimal(cellval);
@@ -627,20 +634,24 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 //生成管理合同数据
 			 TfContractManagement manager = new TfContractManagement();
 			 getMap(TfContractManagement.class,manager,data);
+			 if(StringUtil.isEmpty(manager.getTfcmNum())){
+			 	continue;
+			 }
 			 manager.setCurrentYear(getNumYear(manager.getTfcmNum()));
-			 tfContractManagementService.save(manager);
+			 managecontractlist.add(manager);
+
 			 //生成合同数据
 			 TfContract contract = new TfContract();
 			 getMap(TfContract.class,contract,data);
 			 contract.setCurrentYear(getNumYear(contract.getTfcProjectnum()));
 			 contract.setFlowstatus(Constants.FLOWABLE_PASS);
+			 contractlist.add(contract);
 
-			 tfContractService.save(contract);
 			 //生成合同台账数据
 			 TfStandingBook contractbook = new TfStandingBook();
 			 getMap(TfStandingBook.class,contractbook,data);
 			 contractbook.setCurrentYear(getNumYear(contractbook.getTfsbCnum()));
-			 tfStandingBookService.save(contractbook);
+			 booklist.add(contractbook);
 			 if(data.isEmpty()){
 				 continue;
 			 }
@@ -652,6 +663,15 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 //		 }
 //		 System.out.println(JSONArray.toJSONString(datalist));
 	 }
+		 managecontractlist.forEach(manager ->{
+			 tfContractManagementService.save(manager);
+		 });
+		 contractlist.forEach(contract ->{
+			 tfContractService.save(contract);
+		 });
+		 booklist.forEach(contractbook ->{
+			 tfStandingBookService.save(contractbook);
+		 });
 		 return Result.ok();
 	 }
 

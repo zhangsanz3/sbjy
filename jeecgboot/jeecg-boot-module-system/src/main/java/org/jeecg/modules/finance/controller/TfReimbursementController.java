@@ -638,7 +638,7 @@ public class TfReimbursementController {
 			 //未付金额
 			 BigDecimal unamount = BigDecimal.ZERO;
 			 //取结算单
-			 BigDecimal statementsur = financeService.getStatement(lf.getTfrContractno());
+			 BigDecimal statementsur = financeService.getStatement(lf.getTfrContractno(),null);
 			 if(statementsur.compareTo(BigDecimal.ZERO) > 0){
 				 //结算 - 已付
 				 unamount =  BigDecimalUtil.safeSubtract(false,statementsur,alreadyamount);

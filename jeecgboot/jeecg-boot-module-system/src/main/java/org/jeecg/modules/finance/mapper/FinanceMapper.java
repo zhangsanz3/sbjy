@@ -107,4 +107,6 @@ public interface FinanceMapper {
     void updatecontractmanage(String id, String code);
 
     TsFlowformtask getFlowFormTask(String infotypeid, String bsncode);
+
+    List<TfFinanceSettlement> getStatementByApplyNum(String applynm);
 }

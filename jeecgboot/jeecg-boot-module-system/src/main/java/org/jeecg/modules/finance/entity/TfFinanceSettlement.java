@@ -68,6 +68,10 @@ public class TfFinanceSettlement implements Serializable {
 	@Excel(name = "合同编号", width = 15)
     @ApiModelProperty(value = "合同编号")
     private java.lang.String tffsContract;
+    /**请示编号*/
+    @Excel(name = "请示编号", width = 15)
+    @ApiModelProperty(value = "请示编号")
+    private java.lang.String tffsApplynum;
 	/**公司名称*/
 	@Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")

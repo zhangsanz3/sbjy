@@ -328,6 +328,29 @@ public class TfApplyController {
 		return Result.error("请填写请示编号或者合同编号");
 	}
 
+	@AutoLog(value = "通过请示编号查询信息")
+	@ApiOperation(value="通过请示编号查询信息", notes="通过请示编号查询信息")
+	@GetMapping(value = "/querryApply")
+	public Result<?> querryApply(@RequestParam(name="applynum",required=true) String applynum){
+		TfApply apply = financeService.getApplyByNum(applynum);
+		if(apply==null || !apply.getFlowstatus().equals(Constants.FLOWABLE_PASS)) {
+			return Result.error("未找到对应数据");
+		}
+		Map<String,Object> resultMap = new HashMap<>();
+		TfContract contract = financeService.getContractByApplyNum(applynum);
+		resultMap.put("apply", apply);
+		resultMap.put("contract", contract);
+		return Result.ok(resultMap);
+	}
+
+	@AutoLog(value = "通过合同编号查询请示信息")
+	@ApiOperation(value="通过合同编号查询请示编号", notes="通过合同编号查询请示编号")
+	@GetMapping(value = "/queryContract")
+	public Result<?> queryContract(@RequestParam(name="contractnum",required=true) String contractnum){
+		String applynum = financeService.getApplyNumByContractNum(contractnum);
+		return Result.ok(applynum);
+	}
+
 	/**
 	 * 依据请示编号获取请示信息
 	 */
@@ -553,7 +576,6 @@ public class TfApplyController {
 	 */
 	private BigDecimal getsur(String applynum, String contractnum) {
 		//合同编号
-
 		if (StringUtil.isNotEmpty(contractnum) && !contractnum.equals("undefined")) {
 			//扣款金额(扣款单)
 			BigDecimal deductionDecimal = financeService.getDeductionlist(contractnum);
@@ -561,7 +583,7 @@ public class TfApplyController {
 			 * 获取结算单金额
 			 */
 
-			BigDecimal settsur = financeService.getStatement(contractnum);
+			BigDecimal settsur = financeService.getStatement(contractnum,applynum);
 			//已付金额
 			BigDecimal alreadyAmount = financeService.getPaidByContractNum(contractnum);
 			if (settsur.compareTo(BigDecimal.ZERO) > 0) {
@@ -610,7 +632,7 @@ public class TfApplyController {
 			/**
 			 * 结算金额
 			 */
-			BigDecimal settsur = financeService.getStatement(contractnum);
+			BigDecimal settsur = financeService.getStatement(contractnum, applynum);
 			if (settsur.compareTo(BigDecimal.ZERO) > 0) {
 				return BigDecimalUtil.safeSubtract(false,settsur,alreadyAmount);
 			}

@@ -270,11 +270,12 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		return Result.ok(contract);
 	}
 
-	@AutoLog(value = "合同编号查询->结算金额")
-	@ApiOperation(value="合同编号查询->结算金额", notes="合同编号查询->结算金额")
+	@AutoLog(value = "合同编号/请示编号查询->结算金额")
+	@ApiOperation(value="合同编号/请示编号查询->结算金额", notes="合同编号/请示编号查询->结算金额")
 	@DeleteMapping(value = "/gettamount")
-	public Result<?> gettamount(@RequestParam(name="contractnum",required=true) String contractnum) {
-		return Result.ok(financeService.getStatement(contractnum));
+	public Result<?> gettamount(@RequestParam(name="contractnum",required=false) String contractnum,
+								@RequestParam(name="applynum",required=false) String applynum) {
+		return Result.ok(financeService.getStatement(contractnum,applynum));
 	}
 
 	public Map<String,Object> getApplyMapStart(HttpServletRequest req) {
@@ -343,7 +344,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		tfStandingBookService.getOne(wrapper);
 		TfStandingBook book = tfStandingBookService.getOne(wrapper);
 		wrapper.setEntity(book);
-		book.setTfsbSamount(financeService.getStatement(contractnum));
+		book.setTfsbSamount(financeService.getStatement(contractnum,null));
 		tfStandingBookService.updateById(book);
 	}
 

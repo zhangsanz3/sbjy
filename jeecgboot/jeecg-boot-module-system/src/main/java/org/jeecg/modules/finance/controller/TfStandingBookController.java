@@ -337,7 +337,7 @@ public class TfStandingBookController extends JeecgController<TfStandingBook, IT
 			  * 2.未付金额
 			  */
 			 BigDecimal unamount = BigDecimal.ZERO;//未付金额
-			 BigDecimal statementsur = financeService.getStatement(contractnum);
+			 BigDecimal statementsur = financeService.getStatement(contractnum,null);
 			 if (statementsur.compareTo(BigDecimal.ZERO) == 0) {//无结算金额
 				 //获取产值
 				 BigDecimal repval = financeService.getcostobj(contractnum);

@@ -752,9 +752,20 @@ public class IFinanceServiceImpl implements IFinanceService {
         return BigDecimalUtil.safeAdd(BigDecimalUtil.safeSubtract(false,ldecimal,adecimal),rdecimal);
     }
 
+    /**
+     * 获取结算金额
+     * @param contractnum
+     * @param applynm
+     * @return
+     */
     @Override
-    public BigDecimal getStatement(String contractnum) {
-        List<TfFinanceSettlement> list = financeMapper.getStatement(contractnum);
+    public BigDecimal getStatement(String contractnum, String applynm) {
+        List<TfFinanceSettlement> list = null;
+        if(StringUtil.isNotEmpty(contractnum)){
+            list = financeMapper.getStatement(contractnum);
+        }else{
+            list = financeMapper.getStatementByApplyNum(applynm);
+        }
         BigDecimal result = BigDecimal.ZERO;
         for (TfFinanceSettlement sett : list) {
             result = BigDecimalUtil.safeAdd(result,sett.getTffsSamount());

@@ -476,4 +476,14 @@
          tsf_id = #{infotypeid}
          and tsf_bsncode = #{bsncode}
     </select>
+    <select id="getStatementByApplyNum" resultType="org.jeecg.modules.finance.entity.TfFinanceSettlement">
+         select
+         *
+         from
+         tf_finance_settlement
+         where
+         flowstatus = '2'
+         AND
+         tffs_applynum = #{applynum}
+    </select>
 </mapper>

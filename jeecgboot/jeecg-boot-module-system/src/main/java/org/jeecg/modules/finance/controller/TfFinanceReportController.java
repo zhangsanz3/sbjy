@@ -386,17 +386,17 @@ public class TfFinanceReportController {
 
 
 	 /**
-	  * 获取合同编号未付金额
+	  * 获取未付金额
 	  * @param contract
 	  * @return
 	  */
-	 private BigDecimal getContractUpayAmount(TfContract contract){
+	 private BigDecimal getContractUpayAmount(TfContract contract, String applynum){
 	 	 String contractnum = contract.getTfcProjectnum();
 		 BigDecimal alreadyAmount = financeService.getPaidByContractNum(contractnum);
 		 //结算单
 		 QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper();
 		 wapper.eq("tffs_contract", contractnum);
-		 BigDecimal settsur = financeService.getStatement(contractnum);
+		 BigDecimal settsur = financeService.getStatement(contractnum, applynum);
 		 if(settsur.compareTo(BigDecimal.ZERO) > 0){
 			 //结算 - 已付
 		 	return BigDecimalUtil.safeSubtract(false,settsur,alreadyAmount);
