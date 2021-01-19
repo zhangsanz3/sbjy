@@ -211,6 +211,9 @@ public class TfFinanceReportController {
 	@ApiOperation(value="产值上报-通过id删除", notes="产值上报-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		tfFinanceReportService.delMain(id);
 		return Result.ok("删除成功!");
 	}
@@ -225,6 +228,9 @@ public class TfFinanceReportController {
 	@ApiOperation(value="产值上报-批量删除", notes="产值上报-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		this.tfFinanceReportService.delBatchMain(Arrays.asList(ids.split(",")));
 		return Result.ok("批量删除成功！");
 	}

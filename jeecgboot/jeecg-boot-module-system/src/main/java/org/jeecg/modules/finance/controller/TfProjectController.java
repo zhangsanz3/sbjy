@@ -18,6 +18,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.system.util.Constants;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -132,6 +133,9 @@ public class TfProjectController extends JeecgController<TfProject, ITfProjectSe
 	@ApiOperation(value="项目-通过id删除", notes="项目-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		tfProjectService.removeById(id);
 		return Result.ok("删除成功!");
 	}
@@ -146,6 +150,9 @@ public class TfProjectController extends JeecgController<TfProject, ITfProjectSe
 	@ApiOperation(value="项目-批量删除", notes="项目-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		this.tfProjectService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.ok("批量删除成功!");
 	}

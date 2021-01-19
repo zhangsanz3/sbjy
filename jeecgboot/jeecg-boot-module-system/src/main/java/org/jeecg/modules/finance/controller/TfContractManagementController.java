@@ -347,6 +347,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-通过id删除", notes="合同管理-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		tfContractManagementService.delMain(id);
 		return Result.ok("删除成功!");
 	}
@@ -361,6 +364,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-批量删除", notes="合同管理-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		this.tfContractManagementService.delBatchMain(Arrays.asList(ids.split(",")));
 		return Result.ok("批量删除成功!");
 	}

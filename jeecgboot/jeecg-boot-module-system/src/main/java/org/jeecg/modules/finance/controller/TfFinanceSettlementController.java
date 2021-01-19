@@ -215,6 +215,9 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	@ApiOperation(value="结算单-通过id删除", notes="结算单-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		tfFinanceSettlementService.removeById(id);
 		return Result.ok("删除成功!");
 	}
@@ -229,6 +232,9 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	@ApiOperation(value="结算单-批量删除", notes="结算单-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		this.tfFinanceSettlementService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.ok("批量删除成功!");
 	}

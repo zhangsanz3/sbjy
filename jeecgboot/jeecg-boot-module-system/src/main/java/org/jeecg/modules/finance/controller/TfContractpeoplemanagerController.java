@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.jeecg.modules.finance.entity.TfContractpeoplemanager;
 import org.jeecg.modules.finance.service.ITfContractpeoplemanagerService;
+import org.jeecg.modules.system.util.Constants;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -110,6 +111,9 @@ public class TfContractpeoplemanagerController extends JeecgController<TfContrac
 	@ApiOperation(value="合同员关系维护表-通过id删除", notes="合同员关系维护表-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="id",required=true) String id) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		tfContractpeoplemanagerService.removeById(id);
 		return Result.ok("删除成功!");
 	}
@@ -124,6 +128,9 @@ public class TfContractpeoplemanagerController extends JeecgController<TfContrac
 	@ApiOperation(value="合同员关系维护表-批量删除", notes="合同员关系维护表-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<?> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		if(Constants.DELAPI_CLOSE){
+			return Result.ok("接口已关闭，禁止删除!");
+		}
 		this.tfContractpeoplemanagerService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.ok("批量删除成功!");
 	}
