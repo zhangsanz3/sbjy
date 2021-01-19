@@ -588,7 +588,6 @@ public class TfApplyController {
 			/**
 			 * 获取结算单金额
 			 */
-
 			BigDecimal settsur = financeService.getStatement(contractnum,applynum);
 			//已付金额
 			BigDecimal alreadyAmount = financeService.getPaidByContractNum(contractnum);
