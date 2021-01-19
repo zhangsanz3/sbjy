@@ -275,8 +275,17 @@ public class TfFinanceReportController {
 		 map.put("headline", tfFinanceReport.getTffrTitle());
 		 map.put("projectname",tfFinanceReport.getProjectname());//项目名称
 		 map.put("company",tfFinanceReport.getCompany());//公司名称
-		 map.put("money",tfFinanceReport.getTffrRval());//假上报产值金额
+		 map.put("money",submoney(tfFinanceReport));//假上报产值金额
 		 return map;
+	 }
+
+	 private BigDecimal submoney(TfFinanceReport tfFinanceReport) {
+		List<TfCostobject>  li = tfCostobjectService.selectByMainId(tfFinanceReport.getId());
+		BigDecimal result = BigDecimal.ZERO;
+		 for (TfCostobject tfCostobject : li) {
+			 result = BigDecimalUtil.safeAdd(result, tfCostobject.getTfcoMrepval());
+		 }
+		return result;
 	 }
 
 	 public void getApplyMapAfter(HttpServletRequest req, net.sf.json.JSONObject data, String id, String entity) {
