@@ -6,7 +6,10 @@ public class Constants {
 	 * (财务)是否是测试状态,禁止作为常量使用
 	 */
 	public static final boolean IS_TEST = false;
-
+	/**
+	 * (财务删除) 是否关闭删除接口
+	 */
+	public static final boolean DELAPI_CLOSE = true;
 	/*
 	 * 审批流程状态
 	 */

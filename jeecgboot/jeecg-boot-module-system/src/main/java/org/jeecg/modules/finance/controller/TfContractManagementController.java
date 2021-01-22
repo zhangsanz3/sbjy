@@ -116,22 +116,12 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			tfContractManagement.setTfcmNum(num);
 			tfContractManagementPage.setTfcmNum(num);
 		}else{
+			TfContract supplContract = financeService.getContractByNum(tfContractManagement.getTfcSupplementnum());
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
-			wapper.eq("current_year", LocalDate.now().getYear());
+			wapper.eq("current_year", supplContract.getCurrentYear());
 			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
-			int count = tfContractManagementService.count(wapper) + 1;
-			String contractnum = tfContractManagement.getTfcSupplementnum();
-			int len = count-1+"".toCharArray().length;
-			if(len < 3){
-				if(len == 1){
-					contractnum = contractnum + "补00" + count;
-				}
-				if(len == 2){
-					contractnum = contractnum + "补0" + count;
-				}
-			}else{
-				contractnum = contractnum + "补" +count;
-			}
+			int count = tfContractManagementService.count(wapper);
+			String contractnum = tfContractManagement.getTfcSupplementnum() + "补0" + count;
 			tfContractManagement.setTfcmNum(contractnum);
 			tfContractManagementPage.setTfcmNum(contractnum);
 		}
