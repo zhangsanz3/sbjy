@@ -267,7 +267,13 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 	
 	public  Object callbackMethod(HttpServletRequest request) {
 		String beanname = request.getParameter("bean");
-		FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, beanname));
+		String bsncode = request.getParameter("bsncode");
+		FlowInterface flowInterface = new FlowInterface();
+		if(bsncode!=null&& !bsncode.equalsIgnoreCase("") && (bsncode.equalsIgnoreCase("reimbursement") || bsncode.equalsIgnoreCase("loan"))){
+			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, beanname).eq(FlowInterface::getBsnCode, bsncode));
+		}else {
+			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, beanname));
+		}
 		if(flowInterface==null) {
 			return  Result.error("未找到接口");
 		}

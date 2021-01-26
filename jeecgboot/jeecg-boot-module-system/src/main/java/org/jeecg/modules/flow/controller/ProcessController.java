@@ -93,6 +93,10 @@ public class ProcessController {
 			String id = request.getParameter("id");
 			String processKey = request.getParameter("processKey");
 			String bsncode = request.getParameter("bsncode");
+			if(processKey.indexOf("settlement")!=-1) {
+				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
+				processKey = processKey.substring(0,xs+12);
+			}
 			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey).eq(FlowInterface::getBsnCode, bsncode));
 			if(flowInterface==null) {
 				return Result.error("未找到审批流程，请联系管理员！");
@@ -489,7 +493,7 @@ public class ProcessController {
 		String result = HttpUtil.getData(request, JsonUtils.toJson(map), flowInterface);
 		
 		
-		result = result.replaceAll("null", "0");
+		result = result.replaceAll("null", "--");
 		System.out.println("result=="+result);
 		
 		JSONObject data = JSONObject.fromObject(result); 
