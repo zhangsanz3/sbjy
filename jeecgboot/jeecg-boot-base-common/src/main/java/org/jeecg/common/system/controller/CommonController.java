@@ -142,6 +142,7 @@ public class CommonController {
 			}else{
 				fileName = orgName+ "_" + System.currentTimeMillis();
 			}
+			fileName = fileName.replace("#", "号");
 			att.setFilename(fileName);
 			att.setSize((double)file.length());
 			String savePath = file.getPath() + File.separator + fileName;
