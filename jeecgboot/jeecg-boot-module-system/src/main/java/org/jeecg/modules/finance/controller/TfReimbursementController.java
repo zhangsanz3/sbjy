@@ -373,12 +373,13 @@ public class TfReimbursementController {
 			 map.put("hascontract",apply.getTfaHascontract());
 		 }
 		 
-		 map.put("gbmfzr", financeService.getgbmfzr(null));
+		// map.put("gbmfzr", financeService.getgbmfzr(null));//为什么？！
 		 map.put("headline", lf.getTfrTitle());
 		 map.put("urgent",lf.getUrgent());
 		 map.put("projectname",lf.getProjectname());//项目名称
 		 map.put("company",lf.getCompany());//公司名称
 		 map.put("money",lf.getTfrAmount());//金额
+		 map.put("budget",lf.getTfrBudgettype());//预算内外0 内1 外
 		 return map;
 	 }
 

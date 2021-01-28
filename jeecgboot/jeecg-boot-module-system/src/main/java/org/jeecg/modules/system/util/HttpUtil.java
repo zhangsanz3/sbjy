@@ -57,7 +57,7 @@ public class HttpUtil {
         
         String responseData = getRequest(req,data,url,flowableInterface.getMethod());
         logger.info("response---------------->"+responseData);
-        responseData =  responseData.replaceAll("null", "0");
+        responseData =  responseData.replaceAll("null", "--");
         return responseData;
     }
 

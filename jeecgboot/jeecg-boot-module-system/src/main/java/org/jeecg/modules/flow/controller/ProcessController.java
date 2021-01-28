@@ -93,6 +93,10 @@ public class ProcessController {
 			String id = request.getParameter("id");
 			String processKey = request.getParameter("processKey");
 			String bsncode = request.getParameter("bsncode");
+			if(processKey.indexOf("settlement")!=-1) {
+				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
+				processKey = processKey.substring(0,xs+12);
+			}
 			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey).eq(FlowInterface::getBsnCode, bsncode));
 			if(flowInterface==null) {
 				return Result.error("未找到审批流程，请联系管理员！");
@@ -193,7 +197,7 @@ public class ProcessController {
 		}
 		FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey,"taskType"));
 		String result = HttpUtil.getData(request, JsonUtils.toJson(map), flowInterface);
-		List<FlowTask> res = new ArrayList<FlowTask>();
+		List<Object> res = new ArrayList<Object>();
 		Page ip =  new Page();
 		try {
 			JSONObject data = JSONObject.fromObject(result);
@@ -209,41 +213,30 @@ public class ProcessController {
 					List tmplist = tmp.getJSONArray("vi");
 					for (Object obj : tmplist) {
 						JSONObject tmpo = JSONObject.fromObject(obj);
-						tmp.put(tmpo.get("name"), tmpo.get("textValue"));
 						String tmpname  = tmpo.getString("name");
-						Object vl = tmpo.get("textValue");
 						if(tmpname.equals("money")) {
-							vl = StringUtil.isNotEmpty(vl) ? vl.toString() : 0;
-							vl = new BigDecimal(vl + "");
+							try {
+								
+								String dbvalue = tmpo.getString("dbValue");
+								Double db = 0d;
+								if(dbvalue!=null&&!dbvalue.equals("null")&&!dbvalue.equals("--")) {
+									db = tmpo.getDouble("dbValue");
+								}
+								if(db!=null && db !=0) {
+									tmp.put(tmpname, tmpo.getDouble("dbValue"));
+								}else {
+									tmp.put(tmpname, 0.00+tmpo.getLong("textValue"));
+								}
+							} catch (Exception e) {
+								// TODO: handle exception
+								tmp.put("money","0");
+							}
+						}else {
+							tmp.put(tmpname, tmpo.get("textValue"));
 						}
-//							Double db = tmpo.getDouble("dbValue");
-//							if(db!=null && db !=0) {
-//								tmp.put(tmpname, tmpo.getDouble("dbValue"));
-//							}else {
-//								tmp.put(tmpname, 0.00+tmpo.getLong("textValue"));
-//							}
-//						}else {
-//						}
-						tmp.put(tmpname, vl.toString());
 					}
-					FlowTask task = new FlowTask();
-					task.setId(tmp.getString("id"));
-					task.setTaskKey(tmp.getString("taskKey"));
-					task.setProcessId(tmp.getString("processId"));
-					task.setBsncode(tmp.getString("bsncode"));
-					task.setTaskAssigin(tmp.getString("taskAssigin"));
-					task.setTaskName(tmp.getString("taskName"));
-					task.setStartTime(DateUtils.parseStringToDate(tmp.getString("startTime")));
-					task.setState(tmp.getString("state"));
-					task.setHeadline(tmp.getString("headline"));
-					task.setStarter(tmp.getString("starter"));
-					task.setProcessFormkey(tmp.getString("processFormkey"));
-					task.setCompany(tmp.getString("company"));
-					task.setUrgent(StringUtil.isNotEmpty(tmp.get("urgent"))?tmp.getString("urgent"):"");
-					task.setProcessKey(tmp.getString("processKey"));
-					task.setMoney(new BigDecimal(tmp.getString("money")));
-//					Object o = JsonUtils.fromJsonToObject(JsonUtils.toJson(jsonobj),FlowTask.class);
-					res.add(task);
+					Object o = JsonUtils.fromJsonToObject(JsonUtils.toJson(tmp),FlowTask.class);
+					res.add(o);
 				}
 				if (tspl.size() == 0) {
 					totals = 0;
@@ -487,10 +480,6 @@ public class ProcessController {
 		map.put("processId", processId);
 		FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "historyLog"));
 		String result = HttpUtil.getData(request, JsonUtils.toJson(map), flowInterface);
-		
-		
-		result = result.replaceAll("null", "0");
-		System.out.println("result=="+result);
 		
 		JSONObject data = JSONObject.fromObject(result); 
 		int status = data.optInt("respCode"); 
