@@ -79,7 +79,7 @@ public class TreeSelectModel implements Serializable {
 	public void setCode(String code) {
 		this.code = code;
 	}
-	
+
 	private List<TreeSelectModel> children;
 
 	public List<TreeSelectModel> getChildren() {

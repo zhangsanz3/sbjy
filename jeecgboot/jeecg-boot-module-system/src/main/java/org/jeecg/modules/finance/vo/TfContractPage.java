@@ -196,6 +196,10 @@ public class TfContractPage {
     @Excel(name = "年", width = 15)
     @ApiModelProperty(value = "年")
     private java.lang.String currentYear;
+    /**d导入合同标志*/
+    @Excel(name = "导入合同标志", width = 15)
+    @ApiModelProperty(value = "导入合同标志")
+    private java.lang.String tfcInclude;
 	@ExcelCollection(name="成本对象")
 	@ApiModelProperty(value = "成本对象")
 	private List<TfCostobject> tfCostobjectList;

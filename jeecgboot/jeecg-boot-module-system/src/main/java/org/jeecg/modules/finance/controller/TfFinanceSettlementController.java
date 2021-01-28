@@ -278,7 +278,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 
 	@AutoLog(value = "合同编号/请示编号查询->结算金额")
 	@ApiOperation(value="合同编号/请示编号查询->结算金额", notes="合同编号/请示编号查询->结算金额")
-	@DeleteMapping(value = "/gettamount")
+	@GetMapping(value = "/gettamount")
 	public Result<?> gettamount(@RequestParam(name="contractnum",required=false) String contractnum,
 								@RequestParam(name="applynum",required=false) String applynum) {
 		return Result.ok(financeService.getStatement(contractnum,applynum));

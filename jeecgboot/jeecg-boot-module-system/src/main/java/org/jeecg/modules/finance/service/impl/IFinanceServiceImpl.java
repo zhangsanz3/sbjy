@@ -212,9 +212,9 @@ public class IFinanceServiceImpl implements IFinanceService {
         }else {
         	String flowkey = "outplan";
         	if(code.indexOf("gc")!=-1) {//工程类
-        		if(code.indexOf("contract")!=-1) {
+        		if(bsncode.indexOf("contract")!=-1) {
         			flowkey += "gcht";
-        		}else if(code.indexOf("apply")!=-1) {
+        		}else if(bsncode.indexOf("apply")!=-1) {
         			flowkey += "gcqs";
         		}else{
         			flowkey += "gcfk";
@@ -681,6 +681,12 @@ public class IFinanceServiceImpl implements IFinanceService {
      */
     @Override
     public BigDecimal getPaidByContractNum(String contractnum) {
+        TfContract contract = getContractByNum(contractnum);
+        if(StringUtil.isNotEmpty(contract.getTfcInclude()) && contract.getTfcInclude().equals("0")){//导入合同
+            BigDecimal bookalready = getBookByContractNum(contractnum);
+            return bookalready;
+        }
+
         //获取所有的借款单
         List<TfLoan> loanlist = financeMapper.getLoanByContractNum(contractnum);
         BigDecimal ldecimal = BigDecimal.ZERO;
@@ -709,6 +715,19 @@ public class IFinanceServiceImpl implements IFinanceService {
         BigDecimal sur = BigDecimalUtil.safeSubtract(false,ldecimal,adecimal);
         BigDecimal add = BigDecimalUtil.safeAdd(ldecimal,rdecimal);
         return BigDecimalUtil.safeSubtract(false,add,sur);
+    }
+
+    /**
+     * 获取合同台账结算金额
+     * @param contractnum
+     * @return
+     */
+    private BigDecimal getBookByContractNum(String contractnum) {
+        TfStandingBook book = financeMapper.getbookByContractNum(contractnum);
+        if(book == null){
+            return BigDecimal.ZERO;
+        }
+        return (book.getTfsbAmountpaid() == null) ?  BigDecimal.ZERO : book.getTfsbAmountpaid();
     }
 
     /**

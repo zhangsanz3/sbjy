@@ -121,6 +121,7 @@ public class TfContractController {
 		TfContract tfContract = new TfContract();
 		BeanUtils.copyProperties(tfContractPage, tfContract);
 		tfContract.setFlowkey(financeService.getFlowKeyByApplyNum(tfContract.getTfcApplynum(), tfContract.getBsncode()));
+		tfContract.setTfcInclude("1");
 		tfContractService.saveMain(tfContract, tfContractPage.getTfCostobjectList());
 		if(Constants.IS_TEST){test(tfContract);}
 		return Result.ok("添加成功！");
@@ -244,6 +245,7 @@ public class TfContractController {
 			return Result.error("未找到对应数据");
 		}
 		tfContract.setFlowkey(financeService.getFlowKeyByApplyNum(tfContract.getTfcApplynum(), tfContract.getBsncode()));
+		tfContract.setTfcInclude("1");
 		tfContractService.updateMain(tfContract, tfContractPage.getTfCostobjectList());
 		return Result.ok("编辑成功!");
 	}

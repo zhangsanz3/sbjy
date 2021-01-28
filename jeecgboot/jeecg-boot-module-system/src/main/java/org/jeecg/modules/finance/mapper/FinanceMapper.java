@@ -109,4 +109,6 @@ public interface FinanceMapper {
     TsFlowformtask getFlowFormTask(String infotypeid, String bsncode);
 
     List<TfFinanceSettlement> getStatementByApplyNum(String applynm);
+
+    TfStandingBook getbookByContractNum(String contractnum);
 }

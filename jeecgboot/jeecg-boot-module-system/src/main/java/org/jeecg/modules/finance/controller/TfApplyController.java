@@ -580,7 +580,7 @@ public class TfApplyController {
 	 * @param contractnum
 	 * @return
 	 */
-	private BigDecimal getsur(String applynum, String contractnum) {
+	private BigDecimal  getsur(String applynum, String contractnum) {
 		//合同编号
 		if (StringUtil.isNotEmpty(contractnum) && !contractnum.equals("undefined")) {
 			//扣款金额(扣款单)

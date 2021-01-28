@@ -663,6 +663,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			 tfContractManagementService.save(manager);
 		 });
 		 contractlist.forEach(contract ->{
+		 	contract.setTfcInclude("0");//导入合同状态
 			 tfContractService.save(contract);
 		 });
 		 booklist.forEach(contractbook ->{

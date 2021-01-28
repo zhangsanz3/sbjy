@@ -486,4 +486,14 @@
          AND
          tffs_applynum = #{applynum}
     </select>
+    <select id="getbookByContractNum" resultType="org.jeecg.modules.finance.entity.TfStandingBook">
+         select
+         *
+         from
+         tf_standing_book
+         where
+        tfsb_cnum = #{contractnum}
+
+
+    </select>
 </mapper>
