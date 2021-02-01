@@ -113,9 +113,8 @@ public class TfContractController {
 		for (TfCostobject cost: list) {
 			cost.setId(UUID.randomUUID().toString().replaceAll("-",""));
 		}
-		Result res = queryByNum(tfContractPage.getTfcProjectnum());
-		TfContract con = (TfContract) res.getResult();
-		if(con != null){
+		boolean fg = hasContractByNum(tfContractPage.getTfcProjectnum());
+		if(fg){
 			Result.ok("失败,合同编号已经存在！");
 		}
 		TfContract tfContract = new TfContract();
@@ -126,6 +125,22 @@ public class TfContractController {
 		if(Constants.IS_TEST){test(tfContract);}
 		return Result.ok("添加成功！");
 	}
+
+	 /**
+	  * 是否有已审批的合同
+	  * @param contractnum
+	  * @return
+	  */
+	 private boolean hasContractByNum(String contractnum) {
+		 QueryWrapper<TfContract> wrapper = new QueryWrapper<TfContract>();
+		 wrapper.eq("tfc_projectnum",contractnum);
+		 wrapper.eq("flowstatus",Constants.FLOWABLE_PASS);
+		 int count = tfContractService.count(wrapper);
+		 if(count > 0){
+		 	return true;
+		 }
+		 return false;
+	 }
 
 	 private void test(TfContract con) {
 		con.setFlowstatus(Constants.FLOWABLE_PASS);
