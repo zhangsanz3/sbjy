@@ -141,15 +141,27 @@ public class SysDictController {
 					return result;
 				}
 				//SQL注入校验（只限制非法串改数据库）
-				final String[] sqlInjCheck = {params[0],params[1],params[2]};
+				String text = params[1];
+				if(text.indexOf("&")!=-1) {
+					String[] texts  = text.split("\\&");
+					int length = texts.length;
+					text = "CONCAT(";
+					for (String string : texts) {
+						text += string +",'  ',";
+					}
+					text = text.substring(0,text.length()-1);
+					text += ")";
+				}
+				
+				final String[] sqlInjCheck = {params[0],text,params[2]};
 				SqlInjectionUtil.filterContent(sqlInjCheck);
 				
 				if(params.length==4) {
 					//SQL注入校验（查询条件SQL 特殊check，此方法仅供此处使用）
 					SqlInjectionUtil.specialFilterContent(params[3]);
-					ls = sysDictService.queryTableDictItemsByCodeAndFilter(params[0],params[1],params[2],params[3]);
+					ls = sysDictService.queryTableDictItemsByCodeAndFilter(params[0],text,params[2],params[3]);
 				}else if (params.length==3) {
-					ls = sysDictService.queryTableDictItemsByCode(params[0],params[1],params[2]);
+					ls = sysDictService.queryTableDictItemsByCode(params[0],text,params[2]);
 				}else{
 					result.error500("字典Code格式不正确！");
 					return result;
@@ -251,10 +263,11 @@ public class SysDictController {
 					result.error500("字典Code格式不正确！");
 					return result;
 				}
+				
 				List<String> texts = sysDictService.queryTableDictByKeys(params[0], params[1], params[2], key.split(","));
 
 				result.setSuccess(true);
-				result.setResult(texts);
+				result.setResult(texts);	
 				log.info(result.toString());
 			}else {
 				result.error500("字典Code格式不正确！");
