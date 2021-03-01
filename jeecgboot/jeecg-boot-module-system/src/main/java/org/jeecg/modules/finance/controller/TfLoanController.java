@@ -391,6 +391,7 @@ public class TfLoanController {
 //		 if(StringUtil.isEmpty(gbmfzr)){
 //			 gbmfzr = "";
 //		 }
+		 map.put("budget", loan.getTflType());
 		 map.put("gbmfzr", gbmfzr);
 		 map.put("headline", loan.getTflTitle());
 		 map.put("urgent",loan.getUrgent());
