@@ -292,7 +292,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	@ApiOperation(value="合同管理-编辑", notes="合同管理-编辑")
 	@PutMapping(value = "/edit")
 	public Result<?> edit(@RequestBody TfContractManagementPage tfContractManagementPage) {
-		tfContractManagementPage.setTfcmApplynum(tfContractManagementPage.getTfcmApplynum().trim());
+		String applynum = tfContractManagementPage.getTfcmApplynum();
+		if(StringUtil.isNotEmpty(applynum)){
+			tfContractManagementPage.setTfcmApplynum(applynum.trim());
+		}
 		TfContractManagement tfContractManagement = new TfContractManagement();
 		BeanUtils.copyProperties(tfContractManagementPage, tfContractManagement);
 		tfContractManagement.setTfcApplycode(getApplyCode(tfContractManagement));
@@ -807,6 +810,21 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 //			 System.out.println(pro.value());
 //		 }
 //	 }
+
+
+
+
+
+
+	@AutoLog(value = "线下合同管理-添加")
+	@ApiOperation(value="线下合同管理-添加", notes="线下合同管理-添加")
+	@PostMapping(value = "/outLineAdd")
+	public Result<?> outLineAdd(@RequestBody TfContractManagementPage tfContractManagementPage) {
+
+
+
+		return Result.ok();
+	}
 
 
 
