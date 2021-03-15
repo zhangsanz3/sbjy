@@ -135,4 +135,10 @@ public class TfFinanceSettlement implements Serializable {
     @Excel(name = "年", width = 15)
     @ApiModelProperty(value = "年")
     private java.lang.String currentYear;
+    
+    /**权限*/
+	@Excel(name = "经办部门", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @ApiModelProperty(value = "经办部门")
+	private java.lang.String jingban;
 }

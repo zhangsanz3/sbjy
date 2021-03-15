@@ -70,8 +70,13 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 				List<Map<String,Object>> maps  = flowPositionUserService.queryFlowUsers(company);
 				for (Map<String, Object> map2 : maps) {
 					String code = (String)map2.get("roleCode");
-					if(StringUtil.isNotEmpty(code)&&code.equals("gcbgcs")) {
-						map.put("gcs", map2.get("userName"));
+					if(StringUtil.isNotEmpty(code)) {
+						if(code.equals("gcbgcs")) {
+							map.put("gcs", map2.get("userName"));
+						}
+						if(code.equals("yxjl")) {
+							map.put("yxbjl", map2.get("userName"));
+						}
 					}
 					map.put(code, map2.get("userName"));
 				}
@@ -101,6 +106,12 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 				map.put("headline", flowInterface.getKeyDescribe());
 			}
 			map.put("bsncode", bsncode);
+			
+			
+			if(processKey.indexOf("settlement")!=-1) {
+				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
+				processKey = processKey.substring(0,xs+12);
+			}
 			map.put("processKey", processKey);
 			map.put("company", company);
 			map.put("status", Constants.FLOWABLE_PASS);
@@ -267,6 +278,12 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 	
 	public  Object callbackMethod(HttpServletRequest request) {
 		String beanname = request.getParameter("bean");
+		if(beanname.indexOf("settlement")!=-1) {
+			int xs = beanname.indexOf("settlement");//销售类/管理类去掉类型
+			beanname = beanname.substring(0,xs+12);
+			System.out.println("------------------"+beanname);
+		}
+		
 		String bsncode = request.getParameter("bsncode");
 		FlowInterface flowInterface = new FlowInterface();
 		if(bsncode!=null&& !bsncode.equalsIgnoreCase("") && (bsncode.equalsIgnoreCase("reimbursement") || bsncode.equalsIgnoreCase("loan"))){
