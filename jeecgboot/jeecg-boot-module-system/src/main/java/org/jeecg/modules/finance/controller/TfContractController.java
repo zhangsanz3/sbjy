@@ -340,6 +340,7 @@ public class TfContractController {
      public Result<?> queryByNum(@RequestParam(name="num",required=true) String num) {
          QueryWrapper<TfContract> wrapper = new QueryWrapper<TfContract>();
          wrapper.eq("tfc_projectnum",num);
+         wrapper.eq("flowstatus",Constants.FLOWABLE_PASS);
          tfContractService.getOne(wrapper);
          TfContract tfContract = tfContractService.getOne(wrapper);
          if(tfContract==null) {
