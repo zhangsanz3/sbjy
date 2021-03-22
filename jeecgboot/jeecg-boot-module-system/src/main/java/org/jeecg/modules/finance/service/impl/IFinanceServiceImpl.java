@@ -102,7 +102,16 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
     @Override
     public TfContract getContractByNum(String contractnum) {
-        return financeMapper.getContractByNum(contractnum);
+        List<TfContract> list = financeMapper.getContractByNum(contractnum);
+        for (TfContract contract : list) {
+            if(contract.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
+                return contract;
+            }
+        }
+        if(list.size() > 0){
+            return list.get(0);
+        }
+        return null;
     }
     /**
      * 获取flowkey

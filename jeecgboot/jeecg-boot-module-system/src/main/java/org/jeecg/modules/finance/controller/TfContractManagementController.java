@@ -120,8 +120,10 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
 			wapper.eq("current_year", supplContract.getCurrentYear());
 			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
-			int count = tfContractManagementService.count(wapper);
-			String contractnum = tfContractManagement.getTfcSupplementnum() + "补0" + count;
+			List<TfContractManagement> list = tfContractManagementService.list(wapper);
+			String contractnum = getSupplementNum(list,tfContractManagement.getTfcSupplementnum());
+//			int count = tfContractManagementService.count(wapper);
+//			String contractnum = tfContractManagement.getTfcSupplementnum() + "补0" + count;
 			tfContractManagement.setTfcmNum(contractnum);
 			tfContractManagementPage.setTfcmNum(contractnum);
 		}
@@ -135,6 +137,23 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		tfContractManagement.setTfcApplycode(getApplyCode(tfContractManagement));
 		tfContractManagementService.saveMain(tfContractManagement, tfContractManagementPage.getTfCostobjectList());
 		return Result.ok("添加成功！");
+	}
+
+	/**
+	 * 获取补充编号
+	 */
+	private String getSupplementNum(List<TfContractManagement> list,String contractnum) {
+		if(list.size() == 1){
+			return list.get(0).getTfcSupplementnum() + "补01";
+		}
+		int i = 1;
+		for (TfContractManagement entity: list) {
+			String num = entity.getTfcmNum();
+			if(num.contains("补")){
+				i++;
+			}
+		}
+		return contractnum + "补0" +  i;
 	}
 
 	/*

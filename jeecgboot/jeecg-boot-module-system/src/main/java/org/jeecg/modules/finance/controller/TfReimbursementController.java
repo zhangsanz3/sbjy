@@ -682,7 +682,7 @@ public class TfReimbursementController {
 
 	 @AutoLog(value = "获取在途金额,请示编号/合同编号")
 	 @ApiOperation(value="获取在途金额,请示编号/合同编号", notes="获取在途金额,请示编号/合同编号")
-	 @DeleteMapping(value = "/getOntheway")
+	 @GetMapping(value = "/getOntheway")
 	 public Result<?> getOntheway(@RequestParam(name="contractnum",required=false) String contractnum,
 								  @RequestParam(name="applynum",required=false) String applynum) {
 	 	BigDecimal result = BigDecimal.ZERO;

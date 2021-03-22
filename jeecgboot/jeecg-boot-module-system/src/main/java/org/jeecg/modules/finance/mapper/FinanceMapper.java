@@ -52,7 +52,7 @@ public interface FinanceMapper {
 
     List<DictModel> getDictByCode(String code);
 
-    TfContract getContractByNum(String num);
+    List<TfContract> getContractByNum(String num);
 
     List<SysUser> getAllUser();
 
