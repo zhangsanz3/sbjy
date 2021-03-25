@@ -117,6 +117,9 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 			tfContractManagementPage.setTfcmNum(num);
 		}else{
 			TfContract supplContract = financeService.getContractByNum(tfContractManagement.getTfcSupplementnum());
+			if(supplContract == null){
+				return Result.error("失败,未找到合同编号:" + tfContractManagementPage.getTfcSupplementnum()+"请核对!");
+			}
 			QueryWrapper<TfContractManagement> wapper = getnumwapper(tfContractManagement);
 			wapper.eq("current_year", supplContract.getCurrentYear());
 			wapper.like("tfcm_num",tfContractManagement.getTfcSupplementnum());
