@@ -75,8 +75,8 @@ import lombok.experimental.Accessors;
     @ApiModelProperty(value = "项目名称")
     private java.lang.String tffcProjectname;
 	/**资金类别*/
-	@Excel(name = "资金类别", width = 15, dicCode = "fundcategory")
-	@Dict(dicCode = "fundcategory")
+	@Excel(name = "资金类别", width = 15, dicCode = "fcategory")
+	@Dict(dicCode = "fcategory")
     @ApiModelProperty(value = "资金类别")
     private java.lang.String tffcFundCategory;
 	/**汇出单位*/
@@ -94,7 +94,7 @@ import lombok.experimental.Accessors;
     private java.lang.String tffcRemitnum;
 	/**汇入单位*/
     @ApiModelProperty(value = "汇入单位")
-    @Excel(name = "汇入单位", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
+    @Excel(name = "汇入单位", width = 15, dictTable = "sys_depart", dicText = "dtffsPnameepart_name", dicCode = "id")
     @Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     private java.lang.String tffcRemittance;
 	/**汇入开户行*/

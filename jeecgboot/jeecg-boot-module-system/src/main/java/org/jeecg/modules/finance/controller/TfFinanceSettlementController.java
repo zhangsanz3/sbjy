@@ -268,9 +268,12 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		if(contract==null) {
 			return Result.error("未找到合同单据数据");
 		}
+
 		if(count > 0){
 			if(contract.getTfcAmount().compareTo(BigDecimal.ZERO) > 0 ){
-				return Result.error("该合同已经结算!");
+				Result res = Result.ok(contract);
+				res.setMessage("该合同已经结算");
+				return res;
 			}
 		}
 		return Result.ok(contract);

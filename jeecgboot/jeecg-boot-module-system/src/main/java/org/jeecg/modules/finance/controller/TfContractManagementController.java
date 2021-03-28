@@ -147,7 +147,7 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 	 */
 	private String getSupplementNum(List<TfContractManagement> list,String contractnum) {
 		if(list.size() == 1){
-			return list.get(0).getTfcSupplementnum() + "补01";
+			return list.get(0).getTfcmNum() + "补01";
 		}
 		int i = 1;
 		for (TfContractManagement entity: list) {
