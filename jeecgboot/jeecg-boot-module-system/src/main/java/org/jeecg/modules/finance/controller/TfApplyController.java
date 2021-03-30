@@ -623,7 +623,7 @@ public class TfApplyController {
 			}
 			//已付金额
 			BigDecimal alreadyAmount = financeService.getPaidByApplyNum(applynum);
-			if (!apply.getTfaHascontract().equals(Constants.Y)) {//不签订合同
+			if (StringUtil.isEmpty(apply.getTfaHascontract()) || !apply.getTfaHascontract().equals(Constants.Y)) {//不签订合同
 				//请示金额 - 已付金额
 				return BigDecimalUtil.safeSubtract(false,apply.getTfaApplytotal(),alreadyAmount);
 			}
