@@ -9,14 +9,21 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.SpringContextUtils;
+import org.jeecg.common.util.UUIDGenerator;
 import org.jeecg.modules.finance.entity.TfReimbursement;
+import org.jeecg.modules.finance.service.ActRuTaskService;
+import org.jeecg.modules.finance.service.ICommentService;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.finance.service.ITfReimbursementService;
+import org.jeecg.modules.flow.entity.ActRuTaskEntity;
+import org.jeecg.modules.flow.entity.CommentEntity;
 import org.jeecg.modules.flow.entity.FlowInterface;
 import org.jeecg.modules.flow.entity.FlowLog;
 import org.jeecg.modules.flow.entity.FlowProcess;
@@ -26,6 +33,7 @@ import org.jeecg.modules.flow.service.IFlowInterfaceService;
 import org.jeecg.modules.flow.service.IProcessService;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
 import org.jeecg.modules.quartz.entity.QuartzJob;
+import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.HttpUtil;
 import org.jeecg.modules.system.util.JsonUtils;
 import org.jeecg.modules.system.util.StringUtil;
@@ -71,6 +79,10 @@ public class ProcessController {
 	private IFinanceService financeService;
 	@Autowired
 	private ITfReimbursementService tfReimbursementService;
+	@Autowired
+	private ActRuTaskService actRuTaskService;
+	@Autowired
+	private ICommentService commentService;
 	
 	@Value(value = "${jeecg.path.upload}")
 	private String uploadpath;
@@ -96,6 +108,7 @@ public class ProcessController {
 			if(processKey.indexOf("settlement")!=-1) {
 				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
 				processKey = processKey.substring(0,xs+12);
+				System.out.println("------------------"+processKey);
 			}
 			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey).eq(FlowInterface::getBsnCode, bsncode));
 			if(flowInterface==null) {
@@ -408,6 +421,40 @@ public class ProcessController {
 		map.put("type", json.get("type"));
 		map.put("money",json.get("money"));
 		
+		String typeDan = json.get("type")+"";
+		/*
+		 * 单点打回逻辑
+		 * 1.修改当前task 改suspension state 为 7,已单点打回，等待starter重新发起
+		 * 2.添加comment 记录单点打回日志
+		 * 3.修改业务单状态为5 
+		 * 4.starter重新发起：添加comment，修改task suspension state 为1；修改业务单 状态为审核中。
+		 */
+		if(typeDan!=null && typeDan.equals("7")) {//单点打回
+			String flowkey = json.getString("flowkey");
+			String bsncode = json.getString("bsncode");
+			String id = json.getString("processKey");
+			ActRuTaskEntity task =  actRuTaskService.getById((String)json.get("taskid"));//.getOne(new LambdaQueryWrapper<ActRuTaskEntity>().eq(ActRuTaskEntity::getId_, json.get("taskid")));			
+			net.sf.json.JSONObject data =  new JSONObject();
+			data.put("flowid", task.getProcInstId());
+			
+			FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, flowkey).eq(FlowInterface::getBsnCode, bsncode));
+			
+			AfterMethod(flowInterface, request, data,id, flowInterface.getProcessEntity());//修改制单状态
+			task.setSuspensionState(2);
+			actRuTaskService.saveOrUpdate(task);
+			CommentEntity comment = new CommentEntity();
+			comment.setUserId_(JwtUtil.getUserNameByToken(request));
+			comment.setMessage_("9");//7已经被占用 9 单点打回，8 重新提交
+			comment.setFullMsg_((String)json.get("message"));
+			comment.setTime_(new Date());
+			comment.setType_(task.getName());
+			comment.setProcInstId_(task.getProcInstId());
+			comment.setId(UUIDGenerator.generate());
+			commentService.save(comment);
+			
+			return Result.ok();
+		}
+		
 		FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "complete"));
 		
 		String company = request.getParameter("company");//根据公司id查找流程人员
@@ -437,6 +484,22 @@ public class ProcessController {
 			return  Result.error("审批失败，请联系管理员");
 		}
 	
+	}
+	
+	private void AfterMethod(FlowInterface flowableInterface, HttpServletRequest request, JSONObject data,String id,String entity) {
+		String AfterMethod = flowableInterface.getStartingMethod() + "After";
+		Object obj = ApplicationContextUtil.getContext().getBean(flowableInterface.getStartingClass());
+		Method m = null;
+		try {
+			data.put("status", Constants.FLOWABLE_DANDIAN);
+			m = obj.getClass().getDeclaredMethod(AfterMethod, HttpServletRequest.class, JSONObject.class,String.class,String.class);
+			m.invoke(obj, request, data,id,entity);
+		} catch (NoSuchMethodException e) {
+			log.info("无执行方法" + e.getMessage());
+		} catch (Exception e) {
+			log.info("反射=>invoke==>失败" + e.getMessage());
+		}
+
 	}
 	@AutoLog(value = "工作流接口-单据详情")
 	@ApiOperation(value="工作流接口-单据详情", notes="工作流接口-单据详情")

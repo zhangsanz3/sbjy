@@ -1,6 +1,5 @@
 package org.jeecg.modules.finance.service;
 
-import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.finance.entity.TfTravelCityfee;
 import org.jeecg.modules.finance.entity.TfTravelOther;
 import org.jeecg.modules.finance.entity.TfTravelAllowance;

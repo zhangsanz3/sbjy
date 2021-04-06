@@ -1,6 +1,8 @@
 package org.jeecg.modules.flow.service.impl;
 
 import java.lang.reflect.Method;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,7 +10,13 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.util.ReflectHelper;
+import org.jeecg.common.util.UUIDGenerator;
+import org.jeecg.modules.finance.service.ActRuTaskService;
+import org.jeecg.modules.finance.service.ICommentService;
+import org.jeecg.modules.flow.entity.ActRuTaskEntity;
+import org.jeecg.modules.flow.entity.CommentEntity;
 import org.jeecg.modules.flow.entity.FlowInterface;
 import org.jeecg.modules.flow.mapper.FlowInterfaceMapper;
 import org.jeecg.modules.flow.service.IFlowInterfaceService;
@@ -50,6 +58,11 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 	private IFlowPositionUserService flowPositionUserService;
 	@Autowired
 	private ISysUserService sysUserService;
+	@Autowired
+	private ActRuTaskService actRuTaskService;
+	@Autowired
+	private ICommentService commentService;
+	
 	
 	@Transactional
 	@Override
@@ -60,9 +73,37 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 		String company = request.getParameter("company");//根据公司id查找流程人员
 		String jingban = request.getParameter("jingban");//经办部门id
 		String zhuban = request.getParameter("zhuban");//预算所属部门id
+		String flowstatus = request.getParameter("status");//制单状态  7单点打回
+		String flowid = request.getParameter("flowid");//制单状态  7单点打回
 		String message = "发起成功";
 		Map<String, Object> map = new HashMap<String, Object>();
 		try {
+			if(flowstatus!=null && flowstatus.equals("7")) {
+				//修改单子状态
+				//重启任务
+				//添加comment
+				net.sf.json.JSONObject data =  new JSONObject();
+				data.put("flowid",flowid);
+				data.put("status",Constants.FLOWABLE_RUNNING);
+				FlowInterface flowInterface2 = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey).eq(FlowInterface::getBsnCode, bsncode));
+				
+				AfterMethod(flowInterface, request, data,id, flowInterface2.getProcessEntity());//修改制单状态
+				ActRuTaskEntity task =  actRuTaskService.getOne(new LambdaQueryWrapper<ActRuTaskEntity>().eq(ActRuTaskEntity::getProcInstId, flowid).eq(ActRuTaskEntity::getSuspensionState, 2));			
+				task.setSuspensionState(1);
+				task.setCreateTime(new Date());
+				actRuTaskService.saveOrUpdate(task);
+				CommentEntity comment = new CommentEntity();
+				comment.setUserId_(JwtUtil.getUserNameByToken(request));
+				comment.setMessage_("8");
+				comment.setFullMsg_("已修改，请继续审批");
+				comment.setTime_(new Date());
+				comment.setType_(task.getName());
+				comment.setProcInstId_(task.getProcInstId());
+				comment.setId(UUIDGenerator.generate());
+				commentService.save(comment);
+				
+				return message;
+			}
 			/**
 			 * 取流程人员，可自定义
 			 * */
@@ -154,6 +195,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 //			pushMsg(bsncode, username, data);
 			//data.put("bid", id);//业务ID
 		} catch (Exception e) {
+			e.printStackTrace();
 			message = e.getMessage();
 			throw new RuntimeException(message);
 		}

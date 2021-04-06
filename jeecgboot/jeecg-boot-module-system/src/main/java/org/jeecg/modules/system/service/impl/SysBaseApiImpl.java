@@ -701,7 +701,7 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 				inputStream = new BufferedInputStream(new FileInputStream(fullPath));
 				response.addHeader("Content-Disposition", "attachment;fileName=" + new String(file.getName().getBytes("UTF-8"),"iso-8859-1"));
 			}
-			response.setContentType("application/force-download");// 设置强制下载不打开
+			//response.setContentType("application/force-download");// 设置强制下载不打开
 			outputStream = response.getOutputStream();
 			if(inputStream != null){
 				byte[] buf = new byte[1024];
