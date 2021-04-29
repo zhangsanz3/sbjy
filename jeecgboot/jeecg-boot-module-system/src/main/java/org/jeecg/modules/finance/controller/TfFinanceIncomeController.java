@@ -15,6 +15,8 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.TfFinanceDeduction;
 import org.jeecg.modules.finance.service.IFinanceService;
 import org.jeecg.modules.position.service.IFlowPositionUserService;
+import org.jeecg.modules.system.entity.SysDepart;
+import org.jeecg.modules.system.service.ISysDepartService;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecg.modules.system.util.StringUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -67,6 +69,8 @@ public class TfFinanceIncomeController {
 	 private IFinanceService financeService;
 	 @Autowired
 	 private IFlowPositionUserService flowPositionUserService;
+	 @Autowired
+	 private ISysDepartService sysDepartService;
 	/**
 	 * 分页列表查询
 	 *
@@ -104,12 +108,18 @@ public class TfFinanceIncomeController {
 		tfFinanceIncomePage.setCurrentYear(DateUtils.getYear()+"");
 		TfFinanceIncome tfFinanceIncome = new TfFinanceIncome();
 		BeanUtils.copyProperties(tfFinanceIncomePage, tfFinanceIncome);
-		String num = financeService.getNumX("JS",tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiPname(), StringUtil.getMoreOne(lastNum(tfFinanceIncome.getTffiCompany())));
+//		String num = financeService.getNumX("JS",tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiPname(), StringUtil.getMoreOne(lastNum(tfFinanceIncome.getTffiCompany())));
+		String num = createNum(tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiPname());
 		tfFinanceIncome.setTffiNum(num);
 		tfFinanceIncome.setFlowkey(financeService.getshortflowkey(tfFinanceIncome.getTffiCompany(),Constants.INCOME));
 		tfFinanceIncomeService.saveMain(tfFinanceIncome, tfFinanceIncomePage.getTfCostobjectList());
 		return Result.ok("添加成功！");
 	}
+
+	 private String createNum(String companyId , String projectd){
+		 SysDepart depart = sysDepartService.getById(companyId);
+		 return depart.getShortname() + "-" + financeService.getprojectCode(projectd) +"-JS-" + DateUtils.getYear() + "-" + DateUtils.getMonth() + "-" + StringUtil.getMoreOne(lastNum(companyId));
+	 }
 
 	 private String lastNum(String companyId) {
 		 Map m = tfFinanceIncomeService.getMap(getnumwapper(companyId));
