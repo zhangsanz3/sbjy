@@ -99,7 +99,6 @@ public class ProcessController {
 	@ApiOperation(value="工作流接口-启动", notes="工作流接口-启动")
 	@GetMapping(value = "/doStart")
 	public Result<?> doStart(HttpServletRequest request,FlowInterface flowInterface) {
-		ThreadLocal<String> strid = new ThreadLocal<String>(); 
 		String message = "发起成功";
 		try {
 			String id = request.getParameter("id");

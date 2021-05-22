@@ -785,5 +785,11 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 		// TODO Auto-generated method stub
 		attachmentService.saveOrUpdate(o);
 	}
+
+	@Override
+	public Attachment download(LambdaQueryWrapper<Attachment> wrapper) {
+		// TODO Auto-generated method stub
+		return attachmentService.getOne(wrapper);
+	}
 	
 }

@@ -2,6 +2,7 @@ package org.jeecg.common.system.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -9,6 +10,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.attachment.entity.Attachment;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.api.ISysBaseAPI;
+import org.jeecg.common.system.base.service.impl.JeecgServiceImpl;
 import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.util.CommonUtils;
 import org.jeecg.common.util.RedisUtil;
@@ -49,7 +51,6 @@ public class CommonController {
 
 	@Autowired
 	private ISysBaseAPI sysBaseAPI;
-	
 	@Autowired
 	private RedisUtil redisUtil;
 	
@@ -135,7 +136,6 @@ public class CommonController {
 			}
 			String orgName = mf.getOriginalFilename();// 获取文件名
 			orgName = CommonUtils.getFileName(orgName);
-			att.setFilenameO(orgName);
 			att.setExtend(orgName.substring(orgName.lastIndexOf(".")+1));
 			if(orgName.indexOf(".")!=-1){
 				fileName = orgName.substring(0, orgName.lastIndexOf(".")) + "_" + System.currentTimeMillis() + orgName.substring(orgName.lastIndexOf("."));
@@ -144,9 +144,11 @@ public class CommonController {
 			}
 			fileName = fileName.replace("#", "号");
 			att.setFilename(fileName);
+			att.setVersion("N");//未转pdf
 			att.setSize((double)file.length());
 			String savePath = file.getPath() + File.separator + fileName;
-			att.setPath(savePath);
+			att.setPath("文件转换中，如需要，请点击右侧下载图标"+savePath);
+			att.setFilenameO(savePath);
 			att.setInfopath(bizPath);
 			if(StringUtils.isNotEmpty(bizPath) && !bizPath.equals("temp")) {
 				sysBaseAPI.saveorupdateBase(att);
@@ -243,7 +245,7 @@ public class CommonController {
 				response.setStatus(404);
 				throw new RuntimeException("文件不存在..");
 			}
-			response.setContentType("application/force-download");// 设置强制下载不打开
+			//response.setContentType("application/force-download");// 设置强制下载不打开
 			response.addHeader("Content-Disposition", "attachment;fileName=" + new String(file.getName().getBytes("UTF-8"),"iso-8859-1"));
 			inputStream = new BufferedInputStream(new FileInputStream(filePath));
 			outputStream = response.getOutputStream();
@@ -274,6 +276,77 @@ public class CommonController {
 			}
 		}
 
+	}
+	/**
+	 * 预览图片&下载文件
+	 * 请求地址：http://localhost:8080/common/static/{user/20190119/e1fe9925bc315c60addea1b98eb1cb1349547719_1547866868179.jpg}
+	 *
+	 * @param request
+	 * @param response
+	 */
+	@GetMapping(value = "/download/**")
+	public void download(HttpServletRequest request, HttpServletResponse response) {
+		// ISO-8859-1 ==> UTF-8 进行编码转换
+		String imgPath = extractPathFromPattern(request);
+		if(oConvertUtils.isEmpty(imgPath) || imgPath=="null"){
+			return;
+		}
+		// 其余处理略
+		InputStream inputStream = null;
+		OutputStream outputStream = null;
+		try {
+			imgPath = imgPath.replace("..", "");
+			if (imgPath.endsWith(",")) {
+				imgPath = imgPath.substring(0, imgPath.length() - 1);
+			}
+			String filename = imgPath.substring(imgPath.lastIndexOf("/")+1);
+			Attachment att = sysBaseAPI.download(new LambdaQueryWrapper<Attachment>().eq(Attachment::getFilename, filename));
+			
+			
+			imgPath = att.getFilenameO();
+			String filePath = "";
+			if(imgPath.indexOf("upFiles")!=-1) {
+				filePath = "/" +imgPath;
+			}else {
+				filePath = uploadpath + File.separator + imgPath;
+			}
+			System.out.println(filePath+"=====文件路径2====");
+			File file = new File(filePath);
+			if(!file.exists()){
+				response.setStatus(404);
+				throw new RuntimeException("文件不存在..");
+			}
+			response.setContentType("application/force-download");// 设置强制下载不打开
+			response.addHeader("Content-Disposition", "attachment;fileName=" + new String(file.getName().getBytes("UTF-8"),"iso-8859-1"));
+			inputStream = new BufferedInputStream(new FileInputStream(filePath));
+			outputStream = response.getOutputStream();
+			byte[] buf = new byte[1024];
+			int len;
+			while ((len = inputStream.read(buf)) > 0) {
+				outputStream.write(buf, 0, len);
+			}
+			response.flushBuffer();
+		} catch (IOException e) {
+			log.error("预览文件失败" + e.getMessage());
+			response.setStatus(404);
+			e.printStackTrace();
+		} finally {
+			if (inputStream != null) {
+				try {
+					inputStream.close();
+				} catch (IOException e) {
+					log.error(e.getMessage(), e);
+				}
+			}
+			if (outputStream != null) {
+				try {
+					outputStream.close();
+				} catch (IOException e) {
+					log.error(e.getMessage(), e);
+				}
+			}
+		}
+		
 	}
 
 //	/**

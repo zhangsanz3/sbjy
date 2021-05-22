@@ -197,7 +197,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 			TfApply apply = financeService.getApplyByNum(contract.getTfcApplynum());
 			String code = financeService.getApplyOneType(apply.getTfaApplytype());
 			String flowkey = financeService.companyShortName(lf.getTffsCompany()) + Constants.SETTLEMENT + code;
-			return flowkey;
+			return flowkey.toLowerCase();
 		}
 		String code = financeService.getNoApplyContractCode(lf.getTffsContract());
 		//默认

@@ -1,9 +1,11 @@
 package org.jeecg.modules.flow.service.impl;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -97,7 +99,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 				comment.setMessage_("8");
 				comment.setFullMsg_("已修改，请继续审批");
 				comment.setTime_(new Date());
-				comment.setType_(task.getName());
+				comment.setType_("单点打回后重新提交");
 				comment.setProcInstId_(task.getProcInstId());
 				comment.setId(UUIDGenerator.generate());
 				commentService.save(comment);
@@ -157,6 +159,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			map.put("company", company);
 			map.put("status", Constants.FLOWABLE_PASS);
 			map.put("processFormkey", flowInterface.getProcessEntity() + "_" + id);
+			
 			/**
 			 * BrforMethod(处理私有的业务);
 			 */
@@ -165,6 +168,8 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 //				logger.info("走工作流之前的方法处理异常,业务异常" + processKey);
 //				throw new RuntimeException(CommUtils.getMsg("p90521"));
 //			}
+			
+			sameValueRemove(map,request);
 			/**
 			 * 处理启动
 			 */
@@ -201,6 +206,40 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 		}
 		return message;
     }
+
+
+	private void sameValueRemove(Map<String, Object> map,HttpServletRequest req) {
+		Iterator<Object> ite = map.values().iterator();
+		ArrayList StringList = new ArrayList(); 
+		while(ite.hasNext()){
+			Object item =  ite.next();
+			if(item instanceof String) {
+				StringList.add((String)item);
+			}
+		}
+		String starter = JwtUtil.getUserNameByToken(req);
+		for(Map.Entry<String, Object> entry : map.entrySet()){
+		    String mapKey = entry.getKey();
+		    Object mapValue = entry.getValue();
+		    
+		    if(mapValue instanceof String) {
+		    	int first = StringList.indexOf(mapValue);
+		    	int last = StringList.lastIndexOf(mapValue);
+		    	
+		    	if(first!=-1 && first!=last) {//判断两个值，如果都存在，把第一个置空，依次类推
+		    		entry.setValue(null);
+		    		StringList.set(first, null);
+		    	}
+		    	
+		    	if(first!=-1) {//starter全部移除
+		    		String val = (String) mapValue;
+		    		if(val.equals(starter)) {
+		    			entry.setValue(null);
+		    		}
+		    	}
+		    }
+		}
+	}
 	
 
 	/**

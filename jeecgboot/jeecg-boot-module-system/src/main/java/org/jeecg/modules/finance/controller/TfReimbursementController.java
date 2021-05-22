@@ -458,7 +458,7 @@ public class TfReimbursementController {
 				 return financeService.GroupFlowKey(code, Constants.REIMBURSEMENT);
 			 }
 			 //是否是计划外
-			 if(financeService.isoutplan(contract.getTfaPlan())){
+			 if(financeService.isoutplan(lf.getTfrPlan())){
 				 return financeService.OutPlanFlowKey(lf.getCompany(), Constants.REIMBURSEMENT, code);
 			 }
 			 //预算不满足走,计划外
@@ -478,7 +478,7 @@ public class TfReimbursementController {
 				 return financeService.getGroupFlowKey(financeService.getApplyOneType(apply.getTfaApplytype()), Constants.REIMBURSEMENT);
 			 }
 			 //是否是计划外
-			 if(financeService.isoutplan(apply.getTfaPlan())){
+			 if(financeService.isoutplan(lf.getTfrPlan())){
 				 return financeService.OutPlanFlowKey(lf.getCompany(),  Constants.REIMBURSEMENT, financeService.getApplyOneType(apply.getTfaApplytype()));
 			 }
 			 //预算是否满足,不满足走计划外

@@ -6,6 +6,8 @@ import java.util.Map;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
 import org.jeecg.common.attachment.entity.Attachment;
 import org.jeecg.common.system.vo.*;
@@ -307,8 +309,8 @@ public interface ISysBaseAPI {
 	 * @param response
 	 */
 	public void viewAndDownload(String filePath, String uploadpath, String uploadType,HttpServletResponse response);
-
-
+	
+	Attachment download(LambdaQueryWrapper<Attachment> lambdaQueryWrapper);
 	/**
 	 * 给指定用户发消息
 	 * @param userIds
