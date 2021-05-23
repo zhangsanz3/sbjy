@@ -67,7 +67,7 @@ public class TfFinanceRelieve implements Serializable {
     /**公司名称*/
     @Excel(name = "公司名称", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
-    @ApiModelProperty(value = "合同名称")
+    @ApiModelProperty(value = "公司名称")
     private java.lang.String tffcCompany;
 	/**流程状态*/
     @Excel(name = "流程状态", width = 15, dicCode = "flowstatus")

@@ -56,9 +56,9 @@ public class TfCostobject implements Serializable {
 	@Excel(name = "金额", width = 15)
 	@ApiModelProperty(value = "金额")
 	private java.math.BigDecimal tfcoAmount;
-	/**核账金额*/
-	@Excel(name = "核账金额", width = 15)
-	@ApiModelProperty(value = "核账金额")
+	/**核账/扣减金额*/
+	@Excel(name = "核账/扣减金额", width = 15)
+	@ApiModelProperty(value = "核账/扣减金额")
 	private java.math.BigDecimal tfcoAudited;
 	/**退还金额*/
 	@Excel(name = "退还金额", width = 15)

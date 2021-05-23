@@ -74,6 +74,8 @@ public class TfLoanController {
 	 private IFlowPositionUserService flowPositionUserService;
 	 @Autowired
 	 private ITfStandingBookService tfStandingBookService;
+	 @Autowired
+	 private ITfFinalaccountsService tfFinalaccountsService;
 	/**
 	 * 分页列表查询
 	 *
@@ -224,6 +226,14 @@ public class TfLoanController {
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 addMsg(lf);
+		 }
+		 try{
+			 List<TfCostobject>  costlist = tfCostobjectService.selectByMainId(lf.getId());
+			 for (TfCostobject cost : costlist) {
+				 tfFinalaccountsService.updateAmount(lf.getTflCompany(),lf.getTflPname(),cost.getTfcoBudget(),Integer.parseInt(lf.getCurrentYear()),lf.getCreateTime(),cost.getTfcoAmount(),true);
+			 }
+		 }catch (Exception e){
+			 log.info(Arrays.toString(e.getStackTrace()));
 		 }
 		 return Result.ok("成功!");
 	 }

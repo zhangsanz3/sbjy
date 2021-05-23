@@ -3,6 +3,9 @@ package org.jeecg.modules.finance.service;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.finance.entity.*;
+import org.jeecg.modules.finance.vo.TfLoanPage;
+import org.jeecg.modules.finance.vo.TfNuclearAccountsPage;
+import org.jeecg.modules.finance.vo.TfReimbursementPage;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -133,4 +136,15 @@ public interface IFinanceService {
 
     Map queryEntity(String tab, String id);
 
+    List<TfReimbursement> getRByContractNum(String contractnum);
+
+    String queryattachement(String acepptanceshet);
+
+    List<TfReimbursementPage> getReimbursementPage(int year);
+
+    List<TfLoanPage> getloanPage(Integer year);
+
+    List<TfNuclearAccountsPage> getclearPage(Integer year);
+
+    BigDecimal getContractLess(String contractnum);
 }

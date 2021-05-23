@@ -101,4 +101,20 @@ public class TfNuclearAccountsPage {
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
     @ApiModelProperty(value = "经办部门")
 	private java.lang.String jingban;
+	@Excel(name = "流程图", width = 15)
+	@ApiModelProperty(value = "流程图")
+	private java.lang.String flowkey;
+	/**业务类型*/
+	@Excel(name = "业务类型", width = 15)
+	@ApiModelProperty(value = "业务类型")
+	private java.lang.String bsncode;
+	/**流程id*/
+	@Excel(name = "流程id", width = 15)
+	@ApiModelProperty(value = "流程id")
+	private java.lang.String flowid;
+	/**流程状态*/
+	@Excel(name = "流程状态", width = 15)
+	@ApiModelProperty(value = "流程状态")
+	@Dict(dicCode = "flowstatus")
+	private java.lang.String flowstatus;
 }

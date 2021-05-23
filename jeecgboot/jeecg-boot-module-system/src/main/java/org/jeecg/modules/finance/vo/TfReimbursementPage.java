@@ -116,7 +116,7 @@ public class TfReimbursementPage {
 	@ApiModelProperty(value = "收款人")
 	private java.lang.String tfruser;
 	/**银行帐号*/
-	@Excel(name = "银行帐号", width = 15, dictTable = "tf_finance_relationship", dicText = "tffr_banknum", dicCode = "id")
+	@Excel(name = "银行帐号", width = 15, dictTable = "tf_finance_relationshiap", dicText = "tffr_banknum", dicCode = "id")
 	@Dict(dictTable = "tf_finance_relationship", dicText = "tffr_banknum", dicCode = "id")
 	@ApiModelProperty(value = "银行帐号")
 	private java.lang.String tfrBankaccount;

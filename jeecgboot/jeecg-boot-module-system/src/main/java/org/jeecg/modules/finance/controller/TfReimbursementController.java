@@ -84,6 +84,8 @@ public class TfReimbursementController {
 	 private ITfStandingBookService tfStandingBookService;
 	 @Autowired
 	 private ITfLoanService tfLoanService;
+	 @Autowired
+	 private ITfFinalaccountsService tfFinalaccountsService;
 	/**
 	 * 分页列表查询
 	 *
@@ -169,6 +171,14 @@ public class TfReimbursementController {
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 addMsg(lf);
+		 }
+		 try{
+			 List<TfCostobject>  costlist = tfCostobjectService.selectByMainId(lf.getId());
+			 for (TfCostobject cost : costlist) {
+				 tfFinalaccountsService.updateAmount(lf.getCompany(),lf.getProjectname(),cost.getTfcoBudget(),Integer.parseInt(lf.getCurrentYear()),lf.getCreateTime(),cost.getTfcoAmount(),true);
+			 }
+		 }catch (Exception e){
+		 	log.info(Arrays.toString(e.getStackTrace()));
 		 }
 		 return Result.ok("成功!");
 	 }
@@ -636,6 +646,9 @@ public class TfReimbursementController {
 
 	 private void addAmountByBook(TfReimbursement lf) {
 		 try{
+			if(StringUtil.isEmpty(lf.getTfrContractno())) {
+				return;
+			}
 			 QueryWrapper<TfStandingBook> wrapper = new QueryWrapper<TfStandingBook>();
 			 wrapper.eq("tfsb_cnum",lf.getTfrContractno());
 			 TfStandingBook book = tfStandingBookService.getOne(wrapper);

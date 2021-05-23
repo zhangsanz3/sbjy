@@ -178,6 +178,19 @@ public class TfContractController {
 		 return Result.ok("编辑成功!");
 	 }
 
+	 @AutoLog(value = "获取合同成本对象")
+	 @ApiOperation(value="获取合同成本对象", notes="获取合同成本对象")
+	 @GetMapping(value = "/getCostObjectByContractNum")
+	 public Result<?> getCostObjectByContractNum(@RequestParam(name="contractnum",required=true) String contractnum){
+		TfContract contract = financeService.getContractByNum(contractnum);
+		if(contract == null){
+			return Result.error("编号不存在,未找到合同审批单!");
+		}
+		List<Map<String, Object>> list = financeService.getContractCost(contract.getId());
+		return 	Result.ok(list);
+	 }
+
+
 
 	 @AutoLog(value = "获取合同单的成本对象,合同编号和公司,优先查询合同编号的,没有选择公司的")
 	 @ApiOperation(value="获取合同单的成本对象,合同编号和公司,优先查询合同编号的,没有选择公司的", notes="获取合同单的成本对象,合同编号和公司,优先查询合同编号的,没有选择公司的")

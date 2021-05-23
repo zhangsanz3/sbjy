@@ -68,7 +68,8 @@ public class TfNuclearAccountsController {
 	 private IFlowPositionUserService flowPositionUserService;
 	 @Autowired
 	 private ITfLoanService tfLoanService;
-
+	 @Autowired
+	 private ITfFinalaccountsService tfFinalaccountsService;
 	/**
 	 * 分页列表查询
 	 *
@@ -193,7 +194,14 @@ public class TfNuclearAccountsController {
 			 financeService.addFlowing(lf.getTfnaAuditedamount().negate(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno());
 //			 addAmountByBook(lf);
 		 }
-
+		 try{
+			 List<TfCostobject>  costlist = tfCostobjectService.selectByMainId(lf.getId());
+			 for (TfCostobject cost : costlist) {
+				 tfFinalaccountsService.updateAmount(lf.getTfnaCompany(),lf.getTfnaPname(),cost.getTfcoBudget(),Integer.parseInt(lf.getCurrentYear()),lf.getCreateTime(),cost.getTfcoAmount(),false);
+			 }
+		 }catch (Exception e){
+			 log.info(Arrays.toString(e.getStackTrace()));
+		 }
 		 return Result.ok("成功!");
 	 }
 //	 private void addPadAmount(TfNuclearAccounts accounts){

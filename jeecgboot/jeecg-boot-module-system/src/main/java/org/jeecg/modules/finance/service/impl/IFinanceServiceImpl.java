@@ -8,6 +8,9 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.mapper.FinanceMapper;
 import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.finance.vo.TfLoanPage;
+import org.jeecg.modules.finance.vo.TfNuclearAccountsPage;
+import org.jeecg.modules.finance.vo.TfReimbursementPage;
 import org.jeecg.modules.flow.entity.TsFlowformtask;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.entity.SysUser;
@@ -886,6 +889,31 @@ public class IFinanceServiceImpl implements IFinanceService {
         return financeMapper.queryEntity(tab,id);
     }
 
+    @Override
+    public List<TfReimbursement> getRByContractNum(String contractnum) {
+        return financeMapper.getRByContractNum(contractnum);
+    }
+
+    @Override
+    public String queryattachement(String acepptanceshet) {
+        return financeMapper.queryattachement(acepptanceshet);
+    }
+
+    @Override
+    public List<TfReimbursementPage> getReimbursementPage(int year) {
+        return financeMapper.getReimbursementPage(year);
+    }
+
+    @Override
+    public List<TfLoanPage> getloanPage(Integer year) {
+        return financeMapper.getloanPage(year);
+    }
+
+    @Override
+    public List<TfNuclearAccountsPage> getclearPage(Integer year) {
+        return financeMapper.getclearPage(year);
+    }
+
     private BigDecimal getReportCostAmount(String contractnum, String tfcoName) {
         List<TfCostobject>  costlist = queryCostByCostAndContractNum(contractnum,tfcoName);
         BigDecimal decimal = BigDecimal.ZERO;
@@ -895,4 +923,18 @@ public class IFinanceServiceImpl implements IFinanceService {
         return decimal;
     }
 
+    /**
+     * 合同扣减金额
+     * @param contractnum
+     * @return
+     */
+    @Override
+    public BigDecimal getContractLess(String contractnum) {
+        BigDecimal decimal = BigDecimal.ZERO;
+        List<TfFinanceContractless> list = financeMapper.getContractLess(contractnum);
+        for ( TfFinanceContractless less: list) {
+            decimal = BigDecimalUtil.safeAdd(decimal, less.getTffcAmount());
+        }
+        return decimal;
+    }
 }

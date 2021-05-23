@@ -2,6 +2,9 @@ package org.jeecg.modules.finance.mapper;
 
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.modules.finance.entity.*;
+import org.jeecg.modules.finance.vo.TfLoanPage;
+import org.jeecg.modules.finance.vo.TfNuclearAccountsPage;
+import org.jeecg.modules.finance.vo.TfReimbursementPage;
 import org.jeecg.modules.flow.entity.TsFlowformtask;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.entity.SysUser;
@@ -111,4 +114,14 @@ public interface FinanceMapper {
     List<TfFinanceSettlement> getStatementByApplyNum(String applynm);
 
     TfStandingBook getbookByContractNum(String contractnum);
+
+    String queryattachement(String acepptanceshet);
+
+    List<TfReimbursementPage> getReimbursementPage(int year);
+
+    List<TfLoanPage> getloanPage(Integer year);
+
+    List<TfNuclearAccountsPage> getclearPage(Integer year);
+
+    List<TfFinanceContractless> getContractLess(String contractnum);
 }

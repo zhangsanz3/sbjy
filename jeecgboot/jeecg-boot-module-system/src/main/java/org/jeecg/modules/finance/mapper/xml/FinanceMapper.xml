@@ -496,4 +496,120 @@
 
 
     </select>
+    <select id="queryattachement" resultType="java.lang.String">
+        select
+            GROUP_CONCAT(path) as "text"
+        from
+            attachment
+        where
+            infopath= #{acepptanceshet}
+    </select>
+
+
+    <select id="getReimbursementPage" resultMap="getrembursementpage">
+        select
+            r.id,
+            r.company,
+            r.projectname,
+            r.create_time,
+            r.current_year,
+            c.tfco_budget,
+            c.tfco_amount
+
+        from
+            tf_reimbursement r
+        left join
+            tf_costobject c
+         on r.id = c.tfco_infotypeid
+        where
+            r.flowstatus = '2'
+        and
+            r.current_year = #{year}
+    </select>
+    <resultMap id="getrembursementpage" type="org.jeecg.modules.finance.vo.TfReimbursementPage">
+        <id property="id" column="id"></id>
+        <result column="company" property="company"/>
+        <result column="projectname" property="projectname"/>
+        <result column="create_time" property="createTime"/>
+        <result column="current_year" property="currentYear"/>
+        <collection property="tfCostobjectList" ofType="org.jeecg.modules.finance.entity.TfCostobject">
+            <result column="tfco_budget" property="tfcoBudget"/>
+            <result column="tfco_amount" property="tfcoAmount"/>
+        </collection>
+    </resultMap>
+
+
+    <select id="getloanPage" resultMap="getloanpage">
+        select
+            l.id,
+            l.tfl_company,
+            l.tfl_pname,
+            l.create_time,
+            l.current_year,
+            c.tfco_budget,
+            c.tfco_amount
+        from
+            tf_loan  l
+        left join
+            tf_costobject c
+         on l.id = c.tfco_infotypeid
+        where
+            l.flowstatus = '2'
+        and
+            l.current_year = #{year}
+    </select>
+    <resultMap id="getloanpage" type="org.jeecg.modules.finance.vo.TfLoanPage">
+        <id property="id" column="id"></id>
+        <result column="tfl_company" property="tflCompany"/>
+        <result column="tfl_pname" property="tflPname"/>
+        <result column="create_time" property="createTime"/>
+        <result column="current_year" property="currentYear"/>
+        <collection property="tfCostobjectList" ofType="org.jeecg.modules.finance.entity.TfCostobject">
+            <result column="tfco_budget" property="tfcoBudget"/>
+            <result column="tfco_amount" property="tfcoAmount"/>
+        </collection>
+    </resultMap>
+
+
+    <select id="getclearPage" resultMap="getclearpage">
+        select
+            n.id,
+            n.tfna_company,
+            n.tfna_pname,
+            n.create_time,
+            n.current_year,
+            c.tfco_budget,
+            c.tfco_amount
+        from
+            tf_nuclear_accounts  n
+        left join
+            tf_costobject c
+         on n.id = c.tfco_infotypeid
+        where
+            n.flowstatus = '2'
+        and
+            n.current_year = #{year}
+    </select>
+    <resultMap id="getclearpage" type="org.jeecg.modules.finance.vo.TfNuclearAccountsPage">
+        <id property="id" column="id"></id>
+        <result column="tfna_company" property="tfnaCompany"/>
+        <result column="tfna_pname" property="tfnaPname"/>
+        <result column="create_time" property="createTime"/>
+        <result column="current_year" property="currentYear"/>
+        <collection property="tfCostobjectList" ofType="org.jeecg.modules.finance.entity.TfCostobject">
+            <result column="tfco_budget" property="tfcoBudget"/>
+            <result column="tfco_amount" property="tfcoAmount"/>
+        </collection>
+    </resultMap>
+
+    <select id="getContractLess" resultType="org.jeecg.modules.finance.entity.TfFinanceContractless">
+         select
+         *
+         from
+         tf_finance_contractless
+         where
+         flowstatus = '2'
+    </select>
+
+
 </mapper>

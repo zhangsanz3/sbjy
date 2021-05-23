@@ -73,6 +73,10 @@ public class TfSeal implements Serializable {
 	@Dict(dicCode = "yn")
     @ApiModelProperty(value = "是否为合同")
     private java.lang.String tfsContract;
+    /**编号*/
+    @Excel(name = "合同编号", width = 15, dicCode = "yn")
+    @ApiModelProperty(value = "合同编号")
+    private java.lang.String tfsContractnum;
 	/**公司*/
 	@Excel(name = "公司", width = 15, dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")
 	@Dict(dictTable = "sys_depart", dicText = "depart_name", dicCode = "id")

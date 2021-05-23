@@ -820,34 +820,31 @@ public class TfContractManagementController extends JeecgController<TfContractMa
 		 System.out.println(JSONObject.toJSONString(obj,true));
 	 }
 
-//	 public static void main(String[] args) {
-//		 TfContractManagement obj = new TfContractManagement();
-//		 Field[]  fields = PoiPublicUtil.getClassFields(TfContractManagement.class);
-//		 ReflectHelper reflectHelper = new ReflectHelper(obj);
-//		 for (Field field: fields ) {
-//			 ApiModelProperty pro = field.getAnnotation(ApiModelProperty.class);
-//			 if(pro ==null){
-//			 	continue;
-//			 }
-//			 System.out.println(pro.value());
-//		 }
-//	 }
 
 
-
-
-
-
-	@AutoLog(value = "线下合同管理-添加")
-	@ApiOperation(value="线下合同管理-添加", notes="线下合同管理-添加")
-	@PostMapping(value = "/outLineAdd")
-	public Result<?> outLineAdd(@RequestBody TfContractManagementPage tfContractManagementPage) {
-
-
-
-		return Result.ok();
+	@AutoLog(value = "查询合同验收单")
+	@ApiOperation(value="查询合同验收单", notes="查询合同验收单")
+	@GetMapping(value = "/acceptanceSheet")
+	public Result<?> acceptanceSheet(@RequestParam(name="contractnum",required=true) String contractnum) {
+		List<TfReimbursement> Rlist = financeService.getRByContractNum(contractnum);
+		String acepptanceshet = null;
+		for (TfReimbursement tf : Rlist) {
+			if(tf.getFlowstatus().equals(Constants.FLOWABLE_PASS)
+				&& StringUtil.isNotEmpty(tf.getTfrContractno())
+					&& StringUtil.isNotEmpty(tf.getTfrAcceptanceform())){
+					acepptanceshet = tf.getTfrAcceptanceform();
+					break;
+			}
+		}
+		if(StringUtil.isNotEmpty(acepptanceshet)){
+			String urls = financeService.queryattachement(acepptanceshet);
+			if(StringUtil.isNotEmpty(urls)){
+				return Result.ok((Object)urls);
+			}else{
+				return Result.error("验收单丢失,请联系管理员!");
+			}
+		}else{
+			return Result.error("未上传验收单!");
+		}
 	}
-
-
-
  }
