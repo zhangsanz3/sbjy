@@ -57,6 +57,7 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 @RequestMapping("/finance/tfFinalaccounts")
 @Slf4j
 public class TfFinalaccountsController extends JeecgController<TfFinalaccounts, ITfFinalaccountsService> {
+    @Autowired
 	private ITfFinalaccountsService tfFinalaccountsService;
 	@Autowired
 	private IFinanceService financeService;
