@@ -136,6 +136,9 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 	 @GetMapping(value = "/charesTdo")
 	 public Result<?> charesTdo(@RequestParam(name="id",required=true) String id) {
 		 TfFinancePending pending = tfFinancePendingService.getById(id);
+		 if(pending.getTffpStatus().equals(Constants.STATUS_OK)){
+			 return Result.ok("成功!");
+		 }
 		 pending.setTffpStatus(Constants.STATUS_OK);
 		 pending.setTffpTodo(new Date());
 		 tfFinancePendingService.updateById(pending);

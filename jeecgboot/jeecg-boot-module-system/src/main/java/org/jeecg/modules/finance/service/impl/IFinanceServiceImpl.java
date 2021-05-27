@@ -296,13 +296,14 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
     @Override
-    public String getCashierId(String companyid) {
+    public List<String> getCashierId(String companyid) {
         List<String> list = financeMapper.getCashierId(companyid,Constants.CASHIER);
-        if(list.size()==0){
-            return "";
-        }
-        Random rand = new Random();
-        return list.get(rand.nextInt(list.size()));
+        return list;
+//        if(list.size()==0){
+//            return "";
+//        }
+//        Random rand = new Random();
+//        return list.get(rand.nextInt(list.size()));
     }
 
     @Override
@@ -608,41 +609,41 @@ public class IFinanceServiceImpl implements IFinanceService {
     @Override
     public void addCashierTodo(BigDecimal amount, String bsncode, String companyid, String title, String num, String infotypeid){
         try{
-            TfFinancePending pending = new TfFinancePending();
-            String username = getCashierId(companyid);
-            pending.setId(UUID.randomUUID().toString().replaceAll("-",""));
-            pending.setCreateBy(username);
-            pending.setCreateTime(new Date());
-            pending.setTffpAmount(amount);
-            pending.setTffpBilltype(bsncode);
-            pending.setTffpCompany(companyid);
-            pending.setTffpUser(username);
-            pending.setTffpStatus(Constants.STATUS_TODO);
-            pending.setTffpTitle(title);
-            pending.setTffpNum(num);
-            pending.setTffpInfotypeid(infotypeid);
-            Date approvalEndTime = new Date();
-            try {
-                TsFlowformtask flowformtask = financeMapper.getFlowFormTask(infotypeid,bsncode);
-                if(flowformtask != null){
-                    approvalEndTime = flowformtask.getCreateDate();
+            List<String> usernames = getCashierId(companyid);
+            for (String username: usernames) {
+                TfFinancePending pending = new TfFinancePending();
+                pending.setId(UUID.randomUUID().toString().replaceAll("-",""));
+                pending.setCreateBy(username);
+                pending.setCreateTime(new Date());
+                pending.setTffpAmount(amount);
+                pending.setTffpBilltype(bsncode);
+                pending.setTffpCompany(companyid);
+                pending.setTffpUser(username);
+                pending.setTffpStatus(Constants.STATUS_TODO);
+                pending.setTffpTitle(title);
+                pending.setTffpNum(num);
+                pending.setTffpInfotypeid(infotypeid);
+                Date approvalEndTime = new Date();
+                try {
+                    TsFlowformtask flowformtask = financeMapper.getFlowFormTask(infotypeid,bsncode);
+                    if(flowformtask != null){
+                        approvalEndTime = flowformtask.getCreateDate();
+                    }
+                }catch (Exception e){
+                    approvalEndTime = new Date();
                 }
-            }catch (Exception e){
-                approvalEndTime = new Date();
+                pending.setTffpApprovaletime(approvalEndTime);
+                financeMapper.savePending(pending);
             }
-            pending.setTffpApprovaletime(approvalEndTime);
-            financeMapper.savePending(pending);
         }catch (Exception e){
 
         }
-
     }
 
     @Override
     public List<String> getacpersion(String contractusertype) {
         return financeMapper.getacpersion(contractusertype);
     }
-
     /**
      * 获取请示类型的编码
      * @param applytype

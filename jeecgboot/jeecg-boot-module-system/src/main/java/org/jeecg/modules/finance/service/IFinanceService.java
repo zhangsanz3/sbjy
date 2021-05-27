@@ -58,7 +58,7 @@ public interface IFinanceService {
 
     String outplanCode(String bsncode, TfApply apply, String contractnum);
 
-    String getCashierId(String tflCompany);
+    List<String> getCashierId(String tflCompany);
 
     LoginUser getLoginUser();
 
