@@ -81,7 +81,7 @@
             and
             p.id = #{cashier}
             and
-            u.del_flag='1'
+            u.del_flag='0'
     </select>
     <select id="getgbmfzr" parameterType="String" resultType="java.lang.String">
         select

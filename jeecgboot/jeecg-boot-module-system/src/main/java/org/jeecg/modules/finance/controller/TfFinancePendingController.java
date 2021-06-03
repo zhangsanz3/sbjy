@@ -1,9 +1,7 @@
 package org.jeecg.modules.finance.controller;
 
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDate;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -13,20 +11,14 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
-import org.jeecg.modules.finance.entity.TfContract;
-import org.jeecg.modules.finance.entity.TfCostobject;
-import org.jeecg.modules.finance.entity.TfFinancePending;
-import org.jeecg.modules.finance.entity.TfStandingBook;
-import org.jeecg.modules.finance.service.IFinanceService;
-import org.jeecg.modules.finance.service.ITfCostobjectService;
-import org.jeecg.modules.finance.service.ITfFinancePendingService;
+import org.jeecg.modules.finance.entity.*;
+import org.jeecg.modules.finance.service.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
-import org.jeecg.modules.finance.service.ITfStandingBookService;
 import org.jeecg.modules.system.util.Constants;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
@@ -58,10 +50,22 @@ import org.jeecg.common.aspect.annotation.PermissionData;
 public class TfFinancePendingController extends JeecgController<TfFinancePending, ITfFinancePendingService> {
 	@Autowired
 	private ITfFinancePendingService tfFinancePendingService;
+	 @Autowired
+	 private ITfFcapitalService tfFcapitalService;
+	 @Autowired
+	 private ITfReimbursementService tfReimbursementService;
+	 @Autowired
+	 private ITfFinanceIncomeService tfFinanceIncomeService;
+	 @Autowired
+	 private ITfNuclearAccountsService tfNuclearAccountsService;
+	 @Autowired
+	 private ITfLoanService tfLoanService;
 	@Autowired
  	private IFinanceService financeService;
 	 @Autowired
 	 private ITfCostobjectService tfCostobjectService;
+	 @Autowired
+	 private ITfFinanceDeductionService tfFinanceDeductionService;
 	/**
 	 * 分页列表查询
 	 *
@@ -187,6 +191,86 @@ public class TfFinancePendingController extends JeecgController<TfFinancePending
 		return Result.ok(tfFinancePending);
 	}
 
+
+
+	 @AutoLog(value = "手动同步到出纳表")
+	 @ApiOperation(value="手动同步到出纳表", notes="手动同步到出纳表")
+	 @GetMapping(value = "/syinpeng")
+	 public Result<?> syinpeng() {
+		//出纳代办
+		 List<TfFinancePending> pelist = tfFinancePendingService.list();
+		 Set<String> set = new HashSet<>();
+		 for(TfFinancePending lf : pelist){
+			 set.add(lf.getTffpNum());
+		 }
+		//扣款
+		 QueryWrapper<TfFinanceDeduction> wapper = new QueryWrapper<>();
+		 getdeductionwapper(wapper);
+		 List<TfFinanceDeduction> delist = tfFinanceDeductionService.list(wapper);
+		 for (TfFinanceDeduction tfFinanceDeduction: delist){
+		 	 if(set.contains(tfFinanceDeduction.getTffcNum())){
+		 	 	continue;
+			 }
+			 financeService.addCashierTodo(tfFinanceDeduction.getTffdAmount(), tfFinanceDeduction.getBsncode(), tfFinanceDeduction.getTffdCompany(), tfFinanceDeduction.getTffcTitle(), tfFinanceDeduction.getTffcNum(),tfFinanceDeduction.getId());
+		 }
+		 //资金单
+		 QueryWrapper<TfFcapital>fcawapper = new QueryWrapper<>();
+		 getdeductionwapper(fcawapper);
+		 List<TfFcapital> fcalist = tfFcapitalService.list(fcawapper);
+		 for (TfFcapital tfFcapital: fcalist){
+			 if(set.contains(tfFcapital.getTffcNum())){
+				 continue;
+			 }
+			 financeService.addCashierTodo(tfFcapital.getTffcAmount(), tfFcapital.getBsncode(), tfFcapital.getTffcCompany(), tfFcapital.getTffcTitle(), tfFcapital.getTffcNum(),tfFcapital.getId());
+		 }
+		 //报销
+		 QueryWrapper<TfReimbursement> reawapper = new QueryWrapper<>();
+		 getdeductionwapper(reawapper);
+		 List<TfReimbursement> relist = tfReimbursementService.list(reawapper);
+		 for (TfReimbursement lf: relist){
+			 if(set.contains(lf.getTfrNum())){
+				 continue;
+			 }
+			 financeService.addCashierTodo(lf.getTfrAmount(), lf.getBsncode(), lf.getCompany(), lf.getTfrTitle(), lf.getTfrNum(),lf.getId());
+		 }
+		 //借款
+		 QueryWrapper<TfLoan> loanwapper = new QueryWrapper<>();
+		 getdeductionwapper(loanwapper);
+		 List<TfLoan> loanlist = tfLoanService.list(loanwapper);
+		 for (TfLoan loan: loanlist){
+			 if(set.contains(loan.getTflNum())){
+				 continue;
+			 }
+			 financeService.addCashierTodo(loan.getTflAmount(), loan.getBsncode(), loan.getTflCompany(), loan.getTflTitle(), loan.getTflNum(),loan.getId());
+		 }
+		 //清账
+		 QueryWrapper<TfNuclearAccounts> clearwapper = new QueryWrapper<>();
+		 getdeductionwapper(clearwapper);
+		 List<TfNuclearAccounts> clearlist = tfNuclearAccountsService.list(clearwapper);
+		 for (TfNuclearAccounts lf: clearlist){
+			 if(set.contains(lf.getTfnaNum())){
+				 continue;
+			 }
+			 financeService.addCashierTodo(lf.getTfnaAuditedamount(), lf.getBsncode(), lf.getTfnaCompany(), lf.getTfnaTitle(), lf.getTfnaNum(),lf.getId());
+		 }
+		 //收入
+		 QueryWrapper<TfFinanceIncome> incomewapper = new QueryWrapper<>();
+		 getdeductionwapper(incomewapper);
+		 List<TfFinanceIncome> incomelist = tfFinanceIncomeService.list(incomewapper);
+		 for (TfFinanceIncome tfFinanceIncome: incomelist){
+			 if(set.contains(tfFinanceIncome.getTffiNum())){
+				 continue;
+			 }
+			 financeService.addCashierTodo(tfFinanceIncome.getTffiAmount(), tfFinanceIncome.getBsncode(), tfFinanceIncome.getTffiCompany(), tfFinanceIncome.getTffiTitle(), tfFinanceIncome.getTffiNum(),tfFinanceIncome.getId());
+		 }
+
+		 return Result.ok();
+	 }
+
+	 private void getdeductionwapper(QueryWrapper wapper){
+		 wapper.eq("flowstatus", Constants.FLOWABLE_PASS);
+		 wapper.gt("create_time", "2021-05-25");
+	 }
 
 	 /**
     * 导出excel
