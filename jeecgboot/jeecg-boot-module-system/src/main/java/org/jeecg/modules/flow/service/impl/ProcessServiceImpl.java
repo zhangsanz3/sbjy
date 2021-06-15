@@ -169,7 +169,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 //				throw new RuntimeException(CommUtils.getMsg("p90521"));
 //			}
 			
-			sameValueRemove(map,request);
+			//sameValueRemove(map,request);
 			/**
 			 * 处理启动
 			 */

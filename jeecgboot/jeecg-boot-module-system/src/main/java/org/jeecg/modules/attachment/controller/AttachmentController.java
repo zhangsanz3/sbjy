@@ -108,7 +108,11 @@ public class AttachmentController extends JeecgController<Attachment, IAttachmen
 	@DeleteMapping(value = "/delete")
 	public Result<?> delete(@RequestParam(name="filename",required=true) String filename) {
 		try {
-			attachmentService.remove(new LambdaQueryWrapper<Attachment>().eq(Attachment::getFilename, filename));
+			int ext = filename.lastIndexOf(".");
+			if(ext!=-1) {
+				filename = filename.substring(0,ext);
+			}
+			attachmentService.remove(new LambdaQueryWrapper<Attachment>().likeRight(Attachment::getFilename, filename));
 		}catch(Exception e) {
 			e.printStackTrace();
 			return Result.error("删除失败！");

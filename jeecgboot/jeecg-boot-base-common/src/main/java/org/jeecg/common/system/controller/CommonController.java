@@ -35,6 +35,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.net.URLDecoder;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * <p>
@@ -136,7 +138,8 @@ public class CommonController {
 			}
 			String orgName = mf.getOriginalFilename();// 获取文件名
 			orgName = CommonUtils.getFileName(orgName);
-			att.setExtend(orgName.substring(orgName.lastIndexOf(".")+1));
+			String extend = orgName.substring(orgName.lastIndexOf(".")+1);
+			att.setExtend(extend);
 			if(orgName.indexOf(".")!=-1){
 				fileName = orgName.substring(0, orgName.lastIndexOf(".")) + "_" + System.currentTimeMillis() + orgName.substring(orgName.lastIndexOf("."));
 			}else{
@@ -144,10 +147,17 @@ public class CommonController {
 			}
 			fileName = fileName.replace("#", "号");
 			att.setFilename(fileName);
-			att.setVersion("N");//未转pdf
 			att.setSize((double)file.length());
 			String savePath = file.getPath() + File.separator + fileName;
-			att.setPath("文件转换中，如需要，请点击右侧下载图标"+savePath);
+			String[] canExtend = {"doc","docx","txt","xls","xlsx","xml","png","jpg"};
+			List extendss = Arrays.asList(canExtend); 
+			if(extendss.contains(extend.toLowerCase())) {
+				att.setVersion("N");//未转pdf
+				att.setPath("文件转换中，如需要，请点击右侧下载图标"+savePath);
+			}else {
+				att.setVersion("Y");//未转pdf
+				att.setPath(savePath);
+			}
 			att.setFilenameO(savePath);
 			att.setInfopath(bizPath);
 			if(StringUtils.isNotEmpty(bizPath) && !bizPath.equals("temp")) {
@@ -300,8 +310,11 @@ public class CommonController {
 				imgPath = imgPath.substring(0, imgPath.length() - 1);
 			}
 			String filename = imgPath.substring(imgPath.lastIndexOf("/")+1);
-			Attachment att = sysBaseAPI.download(new LambdaQueryWrapper<Attachment>().eq(Attachment::getFilename, filename));
-			
+			int ext = filename.lastIndexOf(".");
+			if(ext!=-1) {
+				filename = filename.substring(0,ext);
+			}
+			Attachment att = sysBaseAPI.download(new LambdaQueryWrapper<Attachment>().likeRight(Attachment::getFilename, filename));
 			
 			imgPath = att.getFilenameO();
 			String filePath = "";
