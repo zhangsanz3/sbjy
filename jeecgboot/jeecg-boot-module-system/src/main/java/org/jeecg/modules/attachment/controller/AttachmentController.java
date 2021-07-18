@@ -112,6 +112,9 @@ public class AttachmentController extends JeecgController<Attachment, IAttachmen
 			if(ext!=-1) {
 				filename = filename.substring(0,ext);
 			}
+			if(filename==null||filename==""||filename.length()<13) {
+				return Result.error("删除失败！");
+			}
 			attachmentService.remove(new LambdaQueryWrapper<Attachment>().likeRight(Attachment::getFilename, filename));
 		}catch(Exception e) {
 			e.printStackTrace();
