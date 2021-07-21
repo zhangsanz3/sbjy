@@ -15,6 +15,7 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.util.DateUtils;
+import org.jeecg.common.util.ReflectHelper;
 import org.jeecg.common.util.SpringContextUtils;
 import org.jeecg.common.util.UUIDGenerator;
 import org.jeecg.modules.finance.entity.TfReimbursement;
@@ -113,7 +114,17 @@ public class ProcessController {
 			if(flowInterface==null) {
 				return Result.error("未找到审批流程，请联系管理员！");
 			}
-			
+			//判断是否发起
+			try{
+				Class clazz = Class.forName(flowInterface.getProcessEntity());
+				Map map = queryEntity(clazz, id);
+				String flowstatus = map.get("flowstatus").toString();
+				if(flowstatus.equals(Constants.FLOWABLE_PASS)){
+					return Result.ok();
+				}
+			}catch (Exception e){
+				e.printStackTrace();
+			}
 //			flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, processKey));
 			message = processService.doStart(request,flowInterface);
 		} catch (Exception e) {
@@ -585,14 +596,19 @@ public class ProcessController {
 		try {
 			String []  arr = processFormkey.split("_");
 			Class calzz = Class.forName(arr[0]);
-			TableName tabname = (TableName)calzz.getAnnotation(TableName.class);
-			String tab = tabname.value();
-			String id = "'" + arr[1] + "'";
-			Map obj = financeService.queryEntity(tab,id);
-			System.out.println(Result.ok(obj));
+			Map obj = queryEntity(calzz, arr[1]);
+			return Result.ok(obj);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return Result.ok("撤销成功");
+	}
+
+	private Map queryEntity(Class calzz, String id){
+		TableName tabname = (TableName)calzz.getAnnotation(TableName.class);
+		String tab = tabname.value();
+		id = "'" + id + "'";
+		Map obj = financeService.queryEntity(tab,id);
+		return obj;
 	}
 }
