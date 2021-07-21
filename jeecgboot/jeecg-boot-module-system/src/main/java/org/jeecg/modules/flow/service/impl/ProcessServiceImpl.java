@@ -151,7 +151,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			map.put("bsncode", bsncode);
 			
 			
-			if(processKey.indexOf("settlement")!=-1) {
+			if(processKey.indexOf("settlement")!=-1&&processKey.indexOf("settlementgc")==-1) {
 				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
 				processKey = processKey.substring(0,xs+12);
 			}
@@ -169,7 +169,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 //				throw new RuntimeException(CommUtils.getMsg("p90521"));
 //			}
 			
-			sameValueRemove(map,request);
+			//sameValueRemove(map,request);
 			/**
 			 * 处理启动
 			 */
@@ -324,6 +324,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 		// TODO Auto-generated method stub
 		try {
 			String flowid = (String) request.getParameter("flowid");
+			String bsncode  = (String)request.getParameter("bsncode");
 			if(StringUtils.isEmpty(flowid)) {
 				Result.error("无流程ID");
 			}
@@ -331,7 +332,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			map.put("flowid", flowid);
 			Result  o = (Result)callbackMethod(request);
 			if(o.isSuccess()){
-				FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "callback"));
+				FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "callback").eq( FlowInterface::getBsnCode, bsncode));
 				if(flowInterface==null) {
 					Result.error("未找到接口");
 				}

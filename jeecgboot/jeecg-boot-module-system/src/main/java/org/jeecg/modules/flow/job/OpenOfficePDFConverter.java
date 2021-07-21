@@ -37,7 +37,8 @@ public class OpenOfficePDFConverter implements PDFConverter,Job {
 
 	private static OfficeManager officeManager;
 	/** OpenOffice安装根目录 */
-	private static String OFFICE_HOME ="C://Program Files (x86)//OpenOffice 4";
+	//private static String OFFICE_HOME ="C://Program Files (x86)//OpenOffice 4";
+	private static String OFFICE_HOME ="//usr//lib64//libreoffice";
 	private static int[] port = { 8100 };
 
 	@Autowired
