@@ -127,11 +127,12 @@ public class TfFinanceRelieveController extends JeecgController<TfFinanceRelieve
 	 private void addParams(TfFinanceRelieve lf) {
 	 	QueryWrapper<TfFinanceRelieve> wapper = new QueryWrapper();
 		wapper.eq("tffc_contractnum",lf.getTffcContractnum());
-		wapper.eq("flowstatus", Constants.FLOWABLE_DRAFT);
-		wapper.or();
-		wapper.eq("flowstatus", Constants.FLOWABLE_RUNNING);
-		wapper.or();
-		wapper.eq("flowstatus",Constants.FLOWABLE_PASS);
+		wapper.apply("(flowstatus = '0' or flowstatus = '1' or flowstatus = '2')");
+//		wapper.eq("flowstatus", Constants.FLOWABLE_DRAFT);
+//		wapper.or();
+//		wapper.eq("flowstatus", Constants.FLOWABLE_RUNNING);
+//		wapper.or();
+//		wapper.eq("flowstatus",Constants.FLOWABLE_PASS);
 		TfFinanceRelieve relieve = tfFinanceRelieveService.getOne(wapper);
 		if (relieve != null){
 			throw new RuntimeException("该合同已经存在解除协议!");
