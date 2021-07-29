@@ -80,6 +80,10 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 		String message = "发起成功";
 		Map<String, Object> map = new HashMap<String, Object>();
 		try {
+			if(processKey.indexOf("settlement")!=-1&&processKey.indexOf("settlementgc")==-1) {
+				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
+				processKey = processKey.substring(0,xs+12);
+			}
 			if(flowstatus!=null && flowstatus.equals("7")) {
 				//修改单子状态
 				//重启任务
@@ -150,11 +154,6 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			}
 			map.put("bsncode", bsncode);
 			
-			
-			if(processKey.indexOf("settlement")!=-1&&processKey.indexOf("settlementgc")==-1) {
-				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
-				processKey = processKey.substring(0,xs+12);
-			}
 			map.put("processKey", processKey);
 			map.put("company", company);
 			map.put("status", Constants.FLOWABLE_PASS);
@@ -332,7 +331,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 			map.put("flowid", flowid);
 			Result  o = (Result)callbackMethod(request);
 			if(o.isSuccess()){
-				FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "callback").eq( FlowInterface::getBsnCode, bsncode));
+				FlowInterface flowInterface = flowInterfaceService.getOne(new LambdaQueryWrapper<FlowInterface>().eq(FlowInterface::getProcessKey, "callback"));//.eq( FlowInterface::getBsnCode, bsncode));
 				if(flowInterface==null) {
 					Result.error("未找到接口");
 				}
@@ -360,7 +359,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 	
 	public  Object callbackMethod(HttpServletRequest request) {
 		String beanname = request.getParameter("bean");
-		if(beanname.indexOf("settlement")!=-1) {
+		if(beanname.indexOf("settlement")!=-1&&beanname.indexOf("settlementgc")==-1) {
 			int xs = beanname.indexOf("settlement");//销售类/管理类去掉类型
 			beanname = beanname.substring(0,xs+12);
 			System.out.println("------------------"+beanname);

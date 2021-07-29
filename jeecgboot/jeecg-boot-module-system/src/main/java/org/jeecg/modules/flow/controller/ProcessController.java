@@ -105,7 +105,7 @@ public class ProcessController {
 			String id = request.getParameter("id");
 			String processKey = request.getParameter("processKey");
 			String bsncode = request.getParameter("bsncode");
-			if(processKey.indexOf("settlement")!=-1) {
+			if(processKey.indexOf("settlement")!=-1&&processKey.indexOf("settlementgc")==-1) {
 				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
 				processKey = processKey.substring(0,xs+12);
 				System.out.println("------------------"+processKey);
