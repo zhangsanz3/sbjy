@@ -228,13 +228,17 @@ public class TfFinanceRelieveController extends JeecgController<TfFinanceRelieve
 
 
 	 public Result<?> updatestatus(TfFinanceRelieve lf) {
+		 TfFinanceRelieve relieve = tfFinanceRelieveService.getById(lf.getId());
+		 relieve.setFlowstatus(lf.getFlowstatus());
+		 tfFinanceRelieveService.save(relieve);
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
-			TfContract contract = financeService.getContractByNum(lf.getTffcContractnum());
+			TfContract contract = financeService.getContractByNum(relieve.getTffcContractnum());
 			contract.setFlowstatus(Constants.FLOWABLE_END);
 		 	TfApply apply = financeService.getApplyByNum(contract.getTfcApplynum());
 		 	if(apply != null){
 		 		apply.setFlowstatus(Constants.FLOWABLE_END);
 			}
+
 		 	tfContractService.updateById(contract);
 			tfApplyService.updateById(apply);
 		 }
