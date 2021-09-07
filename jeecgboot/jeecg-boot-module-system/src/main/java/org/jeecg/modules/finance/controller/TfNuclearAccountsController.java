@@ -156,7 +156,8 @@ public class TfNuclearAccountsController {
 		 QueryWrapper<TfNuclearAccounts> wapper = new QueryWrapper<>();
 		 wapper.eq("tfna_company", company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
-		 wapper.select("max(tfna_num) as num");
+		 wapper.select("max(RIGHT(tfr_num, 6)) as num");
+//		 wapper.select("max(tfna_num) as num");
 		 return wapper;
 	 }
 

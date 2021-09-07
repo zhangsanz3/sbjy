@@ -121,7 +121,8 @@ public class TfFcapitalController extends JeecgController<TfFcapital, ITfFcapita
 		 QueryWrapper<TfFcapital> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
-		 wapper.select("max(tffc_num) as num");
+		 wapper.select("max(RIGHT(tfr_num, 6)) as num");
+//		 wapper.select("max(tffc_num) as num");
 		 return wapper;
 	 }
 	 /**

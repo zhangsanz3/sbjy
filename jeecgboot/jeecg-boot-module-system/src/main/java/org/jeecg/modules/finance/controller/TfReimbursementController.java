@@ -152,7 +152,7 @@ public class TfReimbursementController {
 		 QueryWrapper<TfReimbursement> wapper = new QueryWrapper<>();
 		 wapper.eq("company", company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
-		 wapper.select("max(tfr_num) as num");
+		 wapper.select("max(RIGHT(tfr_num, 6)) as num");
 		 return wapper;
 	 }
 
