@@ -136,6 +136,7 @@ public class TfFinanceCollectionController extends JeecgController<TfFinanceColl
 		 QueryWrapper<TfFinanceCollection> wapper = new QueryWrapper<>();
 		 wapper.eq("tffc_company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
+		 
 		 wapper.select("max(RIGHT(tffcnum, 6)) as num");
 //		 wapper.select("max(tffcnum) as num");
 		 return wapper;
