@@ -80,7 +80,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 		String message = "发起成功";
 		Map<String, Object> map = new HashMap<String, Object>();
 		try {
-			if(processKey.indexOf("settlement")!=-1&&processKey.indexOf("settlementgc")==-1) {
+			if(processKey.indexOf("settlement")!=-1&&processKey.indexOf("settlement")!=0&&processKey.indexOf("settlementgc")==-1) {
 				int xs = processKey.indexOf("settlement");//销售类/管理类去掉类型
 				processKey = processKey.substring(0,xs+12);
 			}
@@ -359,7 +359,7 @@ public class ProcessServiceImpl extends ServiceImpl<FlowInterfaceMapper, FlowInt
 	
 	public  Object callbackMethod(HttpServletRequest request) {
 		String beanname = request.getParameter("bean");
-		if(beanname.indexOf("settlement")!=-1&&beanname.indexOf("settlementgc")==-1) {
+		if(beanname.indexOf("settlement")!=-1&&beanname.indexOf("settlement")!=0&&beanname.indexOf("settlementgc")==-1) {
 			int xs = beanname.indexOf("settlement");//销售类/管理类去掉类型
 			beanname = beanname.substring(0,xs+12);
 			System.out.println("------------------"+beanname);

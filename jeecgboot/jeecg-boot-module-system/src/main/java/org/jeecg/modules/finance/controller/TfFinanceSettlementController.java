@@ -14,11 +14,15 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import net.sf.json.JSONObject;
+
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.finance.entity.*;
 import org.jeecg.modules.finance.service.IFinanceService;
+import org.jeecg.modules.finance.service.ITfApplyService;
+import org.jeecg.modules.finance.service.ITfContractService;
 import org.jeecg.modules.finance.service.ITfFinanceSettlementService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -67,6 +71,11 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 	private ITfStandingBookService tfStandingBookService;
 	@Autowired
 	private IFlowPositionUserService flowPositionUserService;
+	 @Autowired
+	 private ITfApplyService tfApplyService;
+	 
+	 @Autowired
+		private ITfContractService tfContractService;
 	/**
 	 * 分页列表查询
 	 *
@@ -194,6 +203,21 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 
 	private String getFlowKey(TfFinanceSettlement lf) {
 		TfContract contract = financeService.getContractByNum(lf.getTffsContract());
+		String result = "";
+		String plan = "1";//1计划内
+		if(contract!=null) {
+				plan = contract.getTfaPlan();
+		}else if(StringUtils.isNotEmpty(lf.getTffsApplynum())) {
+			TfApply app = financeService.getApplyByNum(lf.getTffsApplynum());
+			if(app!=null) {
+				plan = app.getTfaPlan();
+			}
+		}
+		if(plan.equals("0")) {
+			result = "settlementoutplan";
+			return result.toLowerCase();
+		}
+		
 		if(StringUtil.isNotEmpty(contract.getTfcApplynum())){
 			TfApply apply = financeService.getApplyByNum(contract.getTfcApplynum());
 			String code = financeService.getApplyOneType(apply.getTfaApplytype());
@@ -297,6 +321,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		}
 		String id = req.getParameter("id");
 		TfFinanceSettlement tfFinanceSettlement = tfFinanceSettlementService.getById(id);
+		
 		//map.put("gbmfzr", financeService.getgbmfzr(null));
 		map.put("plan", financeService.getContractByNum(tfFinanceSettlement.getTffsContract()).getTfaPlan());
 		map.put("headline", tfFinanceSettlement.getTffsTitle());
