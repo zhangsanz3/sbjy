@@ -145,7 +145,7 @@ public class TfFinanceReportController {
 		 QueryWrapper<TfFinanceReport> wapper = new QueryWrapper<>();
 		 wapper.eq("company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
-		 wapper.select("max(RIGHT(tfr_num, 6)) as num");
+		 wapper.select("max(RIGHT(tffr_num, 6)) as num");
 //		 wapper.select("max(tffr_num) as num");
 		 return wapper;
 	 }

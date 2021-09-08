@@ -148,7 +148,7 @@ public class TfFinanceDeductionController extends JeecgController<TfFinanceDeduc
 		 QueryWrapper<TfFinanceDeduction> wapper = new QueryWrapper<>();
 		 wapper.eq("tffd_company",company);
 		 wapper.eq("current_year", LocalDate.now().getYear());
-		 wapper.select("max(RIGHT(tfr_num, 6)) as num");
+		 wapper.select("max(RIGHT(tffc_num, 6)) as num");
 //		 wapper.select("max(tffc_num) as num");
 		 return wapper;
 	 }

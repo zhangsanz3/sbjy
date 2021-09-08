@@ -558,7 +558,7 @@ public class TfApplyController {
 		QueryWrapper<TfApply> wapper = new QueryWrapper<>();
 		wapper.eq("company",company);
 		wapper.eq("current_year", LocalDate.now().getYear());
-		wapper.select("max(RIGHT(tfr_num, 6)) as num");
+		wapper.select("max(RIGHT(tfa_num, 6)) as num");
 //		wapper.select("max(tfa_num) as num");
 		return wapper;
 	}

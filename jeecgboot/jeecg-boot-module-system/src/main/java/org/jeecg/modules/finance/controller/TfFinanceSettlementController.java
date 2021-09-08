@@ -149,7 +149,7 @@ public class TfFinanceSettlementController extends JeecgController<TfFinanceSett
 		QueryWrapper<TfFinanceSettlement> wapper = new QueryWrapper<>();
 		wapper.eq("tffs_company", company);
 		wapper.eq("current_year", LocalDate.now().getYear());
-		wapper.select("max(RIGHT(tfr_num, 6)) as num");
+		wapper.select("max(RIGHT(tffs_num, 6)) as num");
 //		wapper.select("max(tffs_num) as num");
 		return wapper;
 	}
