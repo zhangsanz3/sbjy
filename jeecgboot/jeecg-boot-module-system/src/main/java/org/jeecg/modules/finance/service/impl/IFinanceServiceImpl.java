@@ -340,10 +340,10 @@ public class IFinanceServiceImpl implements IFinanceService {
     }
 
     @Override
-    public void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum) {
+    public void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum, String username) {
         TfFinanceFlowing flowing = new TfFinanceFlowing();
         flowing.setId(UUID.randomUUID().toString().replaceAll("-",""));
-        flowing.setCreateBy(getLoginUser().getUsername());
+        flowing.setCreateBy(username);
         flowing.setCreateTime(new Date());
         flowing.setTfffAmount(amount);
         flowing.setTfffBsncode(bsncode);

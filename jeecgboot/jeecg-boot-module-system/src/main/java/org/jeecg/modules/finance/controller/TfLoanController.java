@@ -223,7 +223,7 @@ public class TfLoanController {
 		 lf = tfLoanService.getById(lf.getId());
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK) || lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE)){
 			 //添加到流水
-			 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum());
+			 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum(), lf.getCreateBy());
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 addMsg(lf);
@@ -425,7 +425,7 @@ public class TfLoanController {
 		 lf.setFlowstatus(status);
 		 tfLoanService.saveOrUpdate(lf);
 		 //添加到流水
-		 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum());
+		 financeService.addFlowing(lf.getTflAmount().negate(),lf.getBsncode(), lf.getId(), lf.getTflCompany(),lf.getTflApplynum(),lf.getTflContractnum(), financeService.getLoginUser().getUsername());
 	 }
 
 	 /**
@@ -436,7 +436,7 @@ public class TfLoanController {
 //		 TfLoan lf = tfLoanService.getById(id);
 //		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK) || lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE)){
 //			 //添加到流水
-//			 financeService.addFlowing(lf.getTflAmount(),lf.getBsncode(), lf.getId(), lf.getTflCompany());
+//			 financeService.addFlowing(lf.getTflAmount(),lf.getBsncode(), lf.getId(), lf.getTflCompany(), lf.getCreateBy());
 //		 }
 //		 String url = "/finance/tfLoan/queryById?id="+id;//单据信息
 //	 }

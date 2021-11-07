@@ -64,7 +64,7 @@ public interface IFinanceService {
 
     String getgbmfzr(String userid);
 
-    void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum);
+    void addFlowing(BigDecimal amount, String bsncode, String id, String company, String applynum, String contractnum, String username);
 
 //    BigDecimal getLoanFlowingByContractNum(String contractid);
 //

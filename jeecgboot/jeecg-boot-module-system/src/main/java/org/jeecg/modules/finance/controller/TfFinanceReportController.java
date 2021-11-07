@@ -311,7 +311,7 @@ public class TfFinanceReportController {
 		 	if(!StringUtil.isNotEmpty(contract)){
 				applynum = contract.getTfcApplynum();
 			 }
-//		 	financeService.addFlowing(costobj.getTfcoMpval().negate(),Constants.VALREPORT,costobj.getId(),costobj.getTfcoComapny(), applynum,costobj.getTfcoContractnum());
+//		 	financeService.addFlowing(costobj.getTfcoMpval().negate(),Constants.VALREPORT,costobj.getId(),costobj.getTfcoComapny(), applynum,costobj.getTfcoContractnum(), lf.getCreateBy());
 		 }
 	 }
 	 public Result<?> callback(HttpServletRequest req,String id) {

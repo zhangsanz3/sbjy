@@ -167,7 +167,7 @@ public class TfReimbursementController {
 		 lf = tfReimbursementService.getById(lf.getId());
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK) || lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE)){
 			 //添加流水
-			 financeService.addFlowing(lf.getTfrAmount(),lf.getBsncode(),lf.getId(),lf.getCompany(),lf.getTfrApplynum(),lf.getTfrContractno());
+			 financeService.addFlowing(lf.getTfrAmount(),lf.getBsncode(),lf.getId(),lf.getCompany(),lf.getTfrApplynum(),lf.getTfrContractno(), lf.getCreateBy());
 		 }
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 			 addMsg(lf);
@@ -417,7 +417,7 @@ public class TfReimbursementController {
 		 lf.setFlowstatus(status);
 		 tfReimbursementService.saveOrUpdate(lf);
 		 //添加流水
-		 financeService.addFlowing(lf.getTfrAmount().negate(),lf.getBsncode(),lf.getId(),lf.getCompany(),lf.getTfrApplynum(),lf.getTfrContractno());
+		 financeService.addFlowing(lf.getTfrAmount().negate(),lf.getBsncode(),lf.getId(),lf.getCompany(),lf.getTfrApplynum(),lf.getTfrContractno(), financeService.getLoginUser().getUsername());
 		 //进行预算校验
 //		 checkAmount(lf);
 

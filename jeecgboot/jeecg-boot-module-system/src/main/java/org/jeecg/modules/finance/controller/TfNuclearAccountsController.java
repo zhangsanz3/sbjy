@@ -192,7 +192,7 @@ public class TfNuclearAccountsController {
 		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_REFUSE) || lf.getFlowstatus().equals(Constants.FLOWABLE_CALLBACK)){
 			 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
 		 	//添加到流水
-			 financeService.addFlowing(lf.getTfnaAuditedamount().negate(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno());
+			 financeService.addFlowing(lf.getTfnaAuditedamount().negate(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno(), lf.getCreateBy());
 //			 addAmountByBook(lf);
 		 }
 		 try{
@@ -375,7 +375,7 @@ public class TfNuclearAccountsController {
 		 //添加流水
 		 String applynum = financeService.getApplyNumByContractNum(lf.getTfnaContractno());
 		 //添加到流水
-		 financeService.addFlowing(lf.getTfnaAuditedamount(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno());
+		 financeService.addFlowing(lf.getTfnaAuditedamount(),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(),applynum,lf.getTfnaContractno(), financeService.getLoginUser().getUsername());
 
 	 }
 
@@ -395,7 +395,7 @@ public class TfNuclearAccountsController {
 //		 TfNuclearAccounts lf = tfNuclearAccountsService.getById(id);
 //		 if(lf.getFlowstatus().equals(Constants.FLOWABLE_PASS)){
 //			 //添加到流水
-//			 financeService.addFlowing(lf.getTfnaLoanamount().subtract(lf.getTfnaAuditedamount()),lf.getBsncode(), lf.getId(), lf.getTfnaCompany());
+//			 financeService.addFlowing(lf.getTfnaLoanamount().subtract(lf.getTfnaAuditedamount()),lf.getBsncode(), lf.getId(), lf.getTfnaCompany(), lf.getCreateBy());
 //			 addAmountByBook(lf.getTfnaContractno());
 //		 }
 //		 String url = "/finance/tfNuclearAccounts/queryById?id="+id;//单据信息
